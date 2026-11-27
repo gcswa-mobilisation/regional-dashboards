@@ -784,6 +784,20 @@ aside.drawer:is(#bkDrawer,#drawer){max-height:calc(90vh / 1.1)!important;width:m
 :root:not([data-theme="dark"]) .dash-switch button{background:transparent!important;border-radius:0;padding:7px 10px;color:#5f5e5a}
 :root:not([data-theme="dark"]) .dash-switch button[aria-selected="true"]{color:var(--gcs-black);font-weight:800}
 :root:not([data-theme="dark"]) .dash-switch button[aria-selected="true"]::before{background:var(--gcs-red)}
+
+/* ===== Header: logo far left, full-width line above the tabs ===== */
+.topin{max-width:none!important;margin:0!important;padding:12px 28px 0!important;display:grid!important;grid-template-columns:1fr auto;align-items:center;row-gap:12px!important;column-gap:16px}
+.topin>.brand{justify-self:start}
+.topin>.dash-switch{justify-self:end}
+.topin>nav.tabs{grid-column:1/-1;margin:0 -28px!important;padding:0 16px!important;border-top:1px solid var(--line)!important;border-radius:0!important}
+.topin>nav.tabs[hidden]{display:none!important}
+.topin>nav.tabs button{padding-top:11px!important;padding-bottom:10px!important}
+
+/* selected top tab: light grey bubble instead of red underline */
+:root:not([data-theme="dark"]) .topin>nav.tabs{padding-top:7px!important;padding-bottom:7px!important;gap:4px!important}
+:root:not([data-theme="dark"]) .topin>nav.tabs button{border-bottom:0!important;border-radius:8px!important;padding:7px 12px!important;margin:0!important}
+:root:not([data-theme="dark"]) .topin>nav.tabs button:hover{background:#f4f2ee!important}
+:root:not([data-theme="dark"]) .topin>nav.tabs button[aria-selected="true"]{background:#ebe9e4!important;color:var(--gcs-black)!important}
 /* ===== Pending Approval: one page, red lines and strips (matches the forms) ===== */
 .hold-page{background:#fff;border:1.5px solid var(--ink);border-radius:10px;padding:20px 24px 6px;margin-top:4px}
 .hold-page .subtabs{padding:0 0 14px;margin:0 0 20px;border-bottom:1px solid var(--line)}
@@ -829,10 +843,10 @@ aside.drawer:is(#bkDrawer,#drawer){max-height:calc(90vh / 1.1)!important;width:m
       <button role="tab" id="tab-drafts" aria-selected="false" data-view="drafts">Saved Drafts <span class="tab-badge" id="draftCount" hidden></span></button>
       <button role="tab" id="tab-new" aria-selected="false" data-view="new">Mobilisation Request</button>
       <button role="tab" id="tab-change" aria-selected="false" data-view="change">Variation Request</button>
-      <button role="tab" id="tab-hold" aria-selected="false" data-view="hold">Pending Approval <span class="tab-badge" id="holdCount" hidden></span></button>
+      <button role="tab" id="tab-hold" aria-selected="false" data-view="hold">Pending Requests <span class="tab-badge" id="holdCount" hidden></span></button>
       <button role="tab" id="tab-tracker" aria-selected="true" data-view="tracker">Active Mobilisations</button>
     </nav>
-    <nav class="tabs" id="bkTabs" role="tablist" hidden><button role="tab" data-bview="new" aria-selected="false">Submit Booking</button><button role="tab" data-bview="hold" aria-selected="false">Pending Approval <span class="tab-badge" id="bkHoldCount" hidden></span></button><button role="tab" data-bview="tracker" aria-selected="true">Active Bookings</button></nav>
+    <nav class="tabs" id="bkTabs" role="tablist" hidden><button role="tab" data-bview="new" aria-selected="false">Submit Booking</button><button role="tab" data-bview="hold" aria-selected="false">Pending Requests <span class="tab-badge" id="bkHoldCount" hidden></span></button><button role="tab" data-bview="tracker" aria-selected="true">Active Bookings</button></nav>
   </div>
 </header>
 
@@ -878,7 +892,7 @@ aside.drawer:is(#bkDrawer,#drawer){max-height:calc(90vh / 1.1)!important;width:m
 
   <!-- NEW REQUEST -->
   <section id="view-hold" class="view" aria-labelledby="tab-hold">
-    <h2 style="margin:0 0 4px">Waiting for the Mobilisation Team</h2>
+    <h2 style="margin:0 0 4px">Pending Mobilisation Requests</h2>
     <p class="lead" style="margin:0 0 12px">New jobs, job changes and personnel changes wait here. Nothing reaches the tracker until someone in the Mobilisation Team accepts it.</p>
     <div class="hold-page">
     <div class="subtabs" role="tablist"><button type="button" data-sub="new" aria-selected="true">New Jobs <span class="tab-badge" id="cntNew" hidden></span></button><button type="button" data-sub="job" aria-selected="false">Job Changes <span class="tab-badge" id="cntJob" hidden></span></button><button type="button" data-sub="person" aria-selected="false">Personnel Changes <span class="tab-badge" id="cntPerson" hidden></span></button></div>
@@ -890,7 +904,7 @@ aside.drawer:is(#bkDrawer,#drawer){max-height:calc(90vh / 1.1)!important;width:m
 
   <section id="view-change" class="view" aria-labelledby="tab-change">
     <h2 style="margin:0 0 4px">Variation Request</h2>
-    <p class="lead" style="margin:0 0 14px">Find the job, make your changes and send them. Changes wait in <b>Pending Approval</b> until a Mobilisation Team member re-accepts them; the tracker keeps the current details until then.</p>
+    <p class="lead" style="margin:0 0 14px">Find the job, make your changes and send them. Changes wait in <b>Pending Requests</b> until a Mobilisation Team member re-accepts them; the tracker keeps the current details until then.</p>
     <div id="jcDone" class="notice ok" hidden></div>
     <div id="jcPick" class="jc-card jc-find"><div class="field"><label for="jcSearch">Find the job</label><input type="search" id="jcSearch" placeholder="Job number, client, site or person's name"></div><div id="jcResults"><p class="sub">Type a job number, client, site or person's name to find the job.</p></div></div>
     <div id="jcEditor" hidden>
@@ -1079,7 +1093,7 @@ aside.drawer:is(#bkDrawer,#drawer){max-height:calc(90vh / 1.1)!important;width:m
   </section>
 
   <section id="bkv-hold" class="bkview">
-    <h2 style="margin:0 0 4px">Waiting for the Mobilisation Team</h2>
+    <h2 style="margin:0 0 4px">Booking Requests - Pending Approval</h2>
     <p class="lead" style="margin:0 0 12px">New booking requests from planners wait here. Nothing reaches the Bookings tracker until someone in the Mobilisation Team accepts it.</p>
     <div class="hold-page"><div id="bkHoldList"></div></div>
   </section>
@@ -1987,7 +2001,7 @@ $("reqForm").addEventListener("submit",function(e){
     return write(function(){return refDoc.set(doc);}).then(function(){done.push(pf.personnelName);});
   });});},Promise.resolve()).then(function(){
     var jn=f.jobNumber;
-    formNotice((done.length>1?done.length+" requests for "+done.join(", "):"Request for "+done[0])+" on job "+jn+" submitted. The Mobilisation Team will accept "+(done.length>1?"them":"it")+" from Pending Approval into Active Mobilisations, usually within one business day.","ok");
+    formNotice((done.length>1?done.length+" requests for "+done.join(", "):"Request for "+done[0])+" on job "+jn+" submitted. The Mobilisation Team will accept "+(done.length>1?"them":"it")+" from Pending Requests into Active Mobilisations, usually within one business day.","ok");
     if(draftId){var did=draftId;draftId=null;$("draftBanner").hidden=true;try{write(function(){return db.doc("drafts/"+did).delete();}).catch(function(){});}catch(e){}}
     clearForm(true);clearPeople();window.scrollTo(0,0);lastJob=f;$("sameJob").hidden=false;$("sameJobTxt").textContent="Job "+jn;
   }).catch(function(err){formNotice((done.length?"Submitted "+done.join(", ")+", but the rest failed: ":"")+writeErr(err),"crit");if(done.length){var rows=xpRows();/* drop rows already saved */var saved=done.slice(1);rows.forEach(function(el){if(saved.indexOf(el.querySelector(".xp-name").value.trim())>=0)el.remove();});xpRenumber();}}).then(function(){$("submitBtn").disabled=!canWrite;});
@@ -3029,7 +3043,7 @@ $("bkForm").addEventListener("submit",function(e){
   nextRef().then(function(ref){
     var f=formFields(),bk={};f.types.forEach(function(k){bk[k]={status:"Not started"};});
     var doc=Object.assign({ref:ref,status:"new",createdAt:now,updatedAt:now,createdBy:myId||"",assignedTo:"",booking:bk},f,{history:[{at:now,by:myName(),text:"Request created ("+f.source+")"}]});
-    return write(function(){return db.collection("bookings").doc().set(doc);}).then(function(){formNotice("Booking request "+ref+" submitted. It is waiting in Pending Approval for the Mobilisation Team to accept.","ok");clearForm(true);window.scrollTo(0,0);});
+    return write(function(){return db.collection("bookings").doc().set(doc);}).then(function(){formNotice("Booking request "+ref+" submitted. It is waiting in Pending Requests for the Mobilisation Team to accept.","ok");clearForm(true);window.scrollTo(0,0);});
   }).catch(function(err){formNotice(writeErr(err),"crit");}).then(function(){$("bkSubmit").disabled=!canWrite;});
 });
 function canEditReq(r){if(!canWrite)return false;if(myId&&r.createdBy===myId)return true;try{if(user&&user.canEdit&&user.canEdit())return true;}catch(e){}return false;}
