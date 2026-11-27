@@ -798,6 +798,69 @@ aside.drawer:is(#bkDrawer,#drawer){max-height:calc(90vh / 1.1)!important;width:m
 :root:not([data-theme="dark"]) .topin>nav.tabs button{border-bottom:0!important;border-radius:8px!important;padding:7px 12px!important;margin:0!important}
 :root:not([data-theme="dark"]) .topin>nav.tabs button:hover{background:#f4f2ee!important}
 :root:not([data-theme="dark"]) .topin>nav.tabs button[aria-selected="true"]{background:#ebe9e4!important;color:var(--gcs-black)!important}
+
+/* ===== Job & booking pop-ups: original coloured boxes, stronger heading text ===== */
+:is(#bkDrawer,#drawer) .bk-card h4,:is(#bkDrawer,#drawer) .pnl>.section-h{color:var(--ink)!important;text-transform:none!important;letter-spacing:0!important;font-size:13.5px!important;font-weight:800!important;display:flex;align-items:center;gap:6px}
+:is(#bkDrawer,#drawer) .bk-card h4{padding-top:10px!important}
+:is(#bkDrawer,#drawer) .pnl>.section-h{padding-top:9px!important;padding-bottom:9px!important}
+:is(#bkDrawer,#drawer) .pnl>.section-h .sub{font-weight:500!important;color:var(--muted)}
+:is(#bkDrawer,#drawer) .pnl .field>label{color:#1a1a1a!important;font-weight:800!important}
+/* History: grey dots, click to open in its own pop-out */
+:is(#bkDrawer,#drawer) .p-hist{cursor:pointer}
+:is(#bkDrawer,#drawer) .p-hist>.section-h::after{content:"Open \2197";margin-left:auto;font-size:11.5px;font-weight:700;color:var(--muted)}
+:is(#bkDrawer,#drawer) .p-hist:hover>.section-h::after{color:var(--ink)}
+#histPop{position:fixed;inset:0;z-index:1000;background:rgba(15,21,25,.45);display:flex;align-items:center;justify-content:center;padding:20px}
+#histPop .hp-box{background:var(--surface);border:1.5px solid #1a1a1a;border-radius:12px;width:min(760px,94vw);max-height:calc(86vh / 1.1);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+#histPop .hp-h{display:flex;align-items:center;gap:10px;background:rgba(237,28,37,.14);padding:12px 16px}
+#histPop .hp-h b{font-size:16px;font-weight:800}
+#histPop .hp-h span{color:var(--muted);font-size:13px}
+#histPop .hp-h button{margin-left:auto}
+#histPop .hp-body{overflow:auto;padding:14px 18px 18px}
+#histPop .log li{font-size:14px;padding-bottom:12px}
+#histPop .log li::before{background:#9a9a9a!important}
+:is(#bkDrawer,#drawer) .p-hist .log{display:none}
+:is(#bkDrawer,#drawer) .hist-sum{font-size:12.5px;color:var(--muted);line-height:1.5}
+:is(#bkDrawer,#drawer) .hist-sum b{color:var(--ink)}
+:is(#bkDrawer,#drawer) .hist-sum .hs-t{display:block;color:var(--ink);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:is(#bkDrawer,#drawer) .hist-sum .hs-go{font-weight:700;color:var(--ink);text-decoration:underline;text-underline-offset:2px}
+#histPop .log{display:block!important}
+/* Pop-up: bigger Compliance checklist, compact Action */
+#drawer .p-comp{padding:0 16px 14px!important}
+#drawer .p-comp>.section-h{margin:0 -16px 14px!important;font-size:15px!important;padding:10px 16px!important}
+#drawer .p-comp .row{gap:14px 16px!important}
+#drawer .p-comp .field{margin-bottom:12px!important}
+#drawer .p-comp .field label{font-size:12.5px!important;margin-bottom:5px!important}
+#drawer .p-comp .field label .pill{font-size:11px!important}
+#drawer .p-comp select,#drawer .p-comp input{height:38px!important;font-size:14px!important;padding:6px 10px!important}
+#drawer .p-act{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:10px;align-items:start}
+#drawer .p-act>.section-h,#drawer .p-act>.actions,#drawer .p-act>:not(.row):not(.field):not(.section-h){grid-column:1/-1}
+#drawer .p-act>.row{display:contents}
+#drawer .p-act>.field{grid-column:span 2}
+#drawer .p-act .field{margin-bottom:6px!important}
+#drawer .p-act .field label{font-size:11px!important;margin-bottom:2px!important}
+#drawer .p-act select,#drawer .p-act input{height:30px!important;font-size:12.5px!important}
+#drawer .p-act textarea{height:34px!important;min-height:34px!important;font-size:12.5px!important}
+#drawer .p-act .field .hint,#drawer .p-act .field>.sub,#drawer .p-act .field>small{font-size:11px!important}
+/* Job pop-up: everything stacked full width */
+#drawer .bk-lower{grid-template-columns:minmax(0,1fr)!important}
+#drawer .bk-side{grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);align-items:stretch}
+#drawer .bk-side>.p-notes{order:1}
+#drawer .bk-side>.p-hist{order:2}
+#drawer .bk-side>.p-mail{order:3}
+#drawer .p-comp .crane-box>.row{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+@media (max-width:900px){#drawer .bk-side{grid-auto-flow:row}}
+/* Booking pop-up: stacked the same way */
+#bkDrawer .bk-lower{grid-template-columns:minmax(0,1fr)!important}
+#bkDrawer .bk-side{grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);align-items:stretch}
+@media (max-width:900px){#bkDrawer .bk-side{grid-auto-flow:row}}
+/* Red boxes: Job details, Dates & travel, Notes, History, Email */
+:is(#bkDrawer,#drawer) :is(.bk-job,.bk-dates,.p-notes,.p-hist,.p-mail){--sec:#ED1C25}
+:is(#bkDrawer,#drawer) :is(.bk-job,.bk-dates){border:1px solid color-mix(in srgb,#ED1C25 22%,var(--line))!important;border-top:3px solid #ED1C25!important;border-radius:10px!important}
+:is(#bkDrawer,#drawer) :is(.bk-job,.bk-dates)>h4{background:color-mix(in srgb,#ED1C25 10%,var(--surface));border-bottom:1px solid color-mix(in srgb,#ED1C25 15%,var(--line));padding:8px 12px!important;margin:0 0 8px!important}
+:is(#bkDrawer,#drawer) :is(.bk-job,.bk-dates)>h4::before{display:none}
+:is(#bkDrawer,#drawer) :is(.p-notes,.p-hist,.p-mail){border-color:color-mix(in srgb,#ED1C25 22%,var(--line))!important;border-top-color:#ED1C25!important}
+#drawer #dStatus+.hint{display:none!important}
+:is(#bkDrawer,#drawer) .p-act{--sec:#8A8F98}
 /* ===== Pending Approval: one page, red lines and strips (matches the forms) ===== */
 .hold-page{background:#fff;border:1.5px solid var(--ink);border-radius:10px;padding:20px 24px 6px;margin-top:4px}
 .hold-page .subtabs{padding:0 0 14px;margin:0 0 20px;border-bottom:1px solid var(--line)}
@@ -1446,6 +1509,7 @@ function chkClass(c,v){return c.ok.indexOf(v)>=0?"s-done":(/Requested|Pending|Se
 
 function initials(n){return String(n).trim().split(/\s+/).filter(function(p){return /^[A-Za-z]/.test(p);}).slice(0,2).map(function(p){return p[0]||"";}).join("").toUpperCase();}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+window.histSum=function(r){var n=(r.history||[]).length;return '<div class="hist-sum">'+(n?'<b>'+n+' update'+(n===1?'':'s')+'</b> · <span class="hs-go">Click to view</span>':'No history yet')+'</div>';};
 function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove("show");},2600);}
 function banner(msg,kind){var b=$("banner");if(!msg){b.className="banner";b.textContent="";return;}b.className="banner show "+(kind||"warn");b.textContent=msg;}
 function todayISO(){var d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10);}
@@ -1722,7 +1786,7 @@ function renderDrawer(){
     '<div class="actions"><button class="btn primary" type="button" id="dMailTrain">Request training from Training Team</button></div>'+
     '<p class="sub" style="margin:6px 0 0">Creates a draft to '+TRAINING_BOX+' in your Outlook Drafts folder, in the Training Team\'s request template, for you to review and send. It also marks Training / VOC as requested.</p>'+
     '<p class="sub" id="dMailMsg" style="margin:6px 0 0"></p></section>';
-  html+='</div><div class="bk-side">'+mailHtml+'<section class="pnl p-hist"><div class="section-h">History</div><ul class="log">'+(r.history||[]).slice().reverse().map(function(h){return '<li><time>'+fmtStamp(h.at)+(h.by?" · "+esc(h.by):"")+'</time>'+esc(h.text)+'</li>';}).join("")+'</ul></section>'+notesHtml+'</div></div>';
+  html+='</div><div class="bk-side">'+mailHtml+'<section class="pnl p-hist"><div class="section-h">History</div>'+histSum(r)+'<ul class="log">'+(r.history||[]).slice().reverse().map(function(h){return '<li><time>'+fmtStamp(h.at)+(h.by?" · "+esc(h.by):"")+'</time>'+esc(h.text)+'</li>';}).join("")+'</ul></section>'+notesHtml+'</div></div>';
   $("dBody").innerHTML=html;
   if($("tbSave")){$("tbName").addEventListener("change",function(){var p=PIDX[$("tbName").value.trim().toLowerCase()];if(!p)return;if(!$("tbEmp").value&&p.d)$("tbEmp").value=p.d;if(!$("tbErms").value&&p.e)$("tbErms").value=p.e;});
     $("tbSave").addEventListener("click",function(){var nm=$("tbName").value.trim(),f=$("tbName").closest(".field");if(!nm||/^TBA$/i.test(nm)){f.classList.add("invalid");$("tbName").focus();return;}f.classList.remove("invalid");
@@ -2867,7 +2931,7 @@ function renderDrawer(){
       '<p class="sub">Remember to cancel anything already booked with suppliers.</p>'+
       '<div class="actions" style="margin-top:10px"><button class="btn danger-solid" type="button" id="bkCConfirm">Cancel request</button><button class="btn" type="button" id="bkCBack">Keep request</button></div></div>'+
     '<p class="sub" id="bkDMsg" style="margin:8px 0 0"></p></div>'+
-    '<div class="bk-side"><div class="pnl p-hist"><div class="section-h">History</div><ul class="log">'+(r.history||[]).slice().reverse().map(function(h){return '<li><time>'+fmtStamp(h.at)+(h.by?" · "+esc(h.by):"")+'</time>'+esc(h.text)+'</li>';}).join("")+'</ul></div>'+
+    '<div class="bk-side"><div class="pnl p-hist"><div class="section-h">History</div>'+histSum(r)+'<ul class="log">'+(r.history||[]).slice().reverse().map(function(h){return '<li><time>'+fmtStamp(h.at)+(h.by?" · "+esc(h.by):"")+'</time>'+esc(h.text)+'</li>';}).join("")+'</ul></div>'+
     (r.notes?'<div class="pnl p-notes"><div class="section-h">Notes</div><p class="note-txt" style="margin:0;white-space:pre-wrap;font-size:13.5px">'+esc(r.notes)+'</p></div>':'')+'</div></div>';
   $("bkDBody").innerHTML=html;
   $("bkDSave").addEventListener("click",function(){save(r);});
@@ -3124,6 +3188,26 @@ function start(){
   fetch("data/personnel.json").then(function(r){return r.ok?r.json():null;}).then(function(d){if(d)renderPersonnel(d.people||[]);}).catch(function(){});
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
+})();
+</script>
+<script>
+/* History pop-out */
+(function(){
+  function close(){var p=document.getElementById("histPop");if(p)p.remove();}
+  document.addEventListener("click",function(e){
+    var h=e.target.closest&&e.target.closest("#drawer .p-hist, #bkDrawer .p-hist");
+    if(!h||e.target.closest("a,button,input,select,textarea"))return;
+    var log=h.querySelector(".log");if(!log)return;
+    var dr=h.closest("aside.drawer");var t=dr&&dr.querySelector("h2, .d-name, header h2");
+    close();
+    var p=document.createElement("div");p.id="histPop";
+    p.innerHTML='<div class="hp-box" role="dialog" aria-label="History"><div class="hp-h"><b>History</b><span></span><button type="button" class="btn">\u2715 Close</button></div><div class="hp-body"></div></div>';
+    p.querySelector(".hp-h span").textContent=t?t.textContent.trim():"";
+    p.querySelector(".hp-body").appendChild(log.cloneNode(true));
+    p.addEventListener("click",function(ev){if(ev.target===p||ev.target.closest(".hp-h button"))close();});
+    document.body.appendChild(p);
+  });
+  window.addEventListener("keydown",function(e){if(e.key==="Escape"&&document.getElementById("histPop")){close();e.stopImmediatePropagation();e.preventDefault();}},true);
 })();
 </script>
 </body>
