@@ -682,26 +682,53 @@ aside.drawer:is(#bkDrawer,#drawer).show{transform:translate(-50%,-50%);opacity:1
 #drawer .ck-date label{font-size:11px;color:var(--muted);display:block;margin-bottom:2px}
 #bkRows tr.bk-new td{background:#DDEBF7;color:#1F4E79}
 :root[data-theme="dark"] #bkRows tr.bk-new td{background:#1d3347;color:#a9cbea}
+
+.drafts-box{border:1.5px solid #1a1a1a;border-radius:10px;padding:12px 16px;margin:0 0 14px;background:var(--surface)}
+.drafts-h{margin-bottom:6px}.drafts-h .sub{display:block;font-size:12px}
+.draft-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+.draft-row.on b{color:#1F4E79}.draft-row .sub{font-size:12px}
+.draft-acts{display:flex;gap:6px;flex-shrink:0}
+
+.jc-add{display:block!important}
+.jc-arow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.jc-arow input,.jc-arow select{height:34px;font-size:13px;flex:1;min-width:130px}
+.jc-atrav{margin-top:6px;align-items:flex-end}
+.jc-atrav label{display:flex;flex-direction:column;gap:2px;flex:1;min-width:130px;font-size:11.5px;color:var(--muted);font-weight:600}
+.jc-atrav label input,.jc-atrav label select{min-width:0;width:100%;height:34px!important;box-sizing:border-box;padding-top:0;padding-bottom:0}
+
+/* one line per person: details + dates + travel */
+#reqForm>fieldset.s-person{grid-column:1/-1!important}
+#reqForm .p-line,#reqForm .xp{display:grid!important;grid-template-columns:1.4fr 1.2fr 1.1fr .8fr .9fr 1fr .8fr .8fr 1fr .8fr;gap:8px;align-items:start}
+#reqForm .xp>.row,#reqForm .xp-travel,#reqForm .xp-travel>.row{display:contents!important}
+#reqForm .xp>.xp-head{grid-column:1/-1;margin:0}
+#reqForm .xp-sub{display:none}
+#reqForm .p-line .hint:not(#pFound),#reqForm .xp .hint:not(.xp-found){display:none}
+#reqForm .p-line .field,#reqForm .xp .field{margin:0;min-width:0}
+#reqForm .p-line .field label,#reqForm .xp .field label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#reqForm .xp{border-top:1px dashed var(--line);padding-top:10px;margin-top:10px}
+#reqForm .p-line .tba-chk,#reqForm .xp .tba-chk{white-space:nowrap}
+@media (max-width:1200px){#reqForm .p-line,#reqForm .xp{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media (max-width:700px){#reqForm .p-line,#reqForm .xp{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
 <header class="top">
   <div class="topin">
     <div class="brand"><span class="logo-badge"><img src="img/logo.jpg" alt="General Crane Services (WA)"></span><div class="mark" aria-hidden="true"></div><div><h1 id="appTitle">Regional Mobilisation Dashboard</h1><span>General Crane Services WA</span></div></div>
-    <div class="dash-switch" role="tablist" aria-label="Choose dashboard"><button type="button" role="tab" data-dash="mob" aria-selected="true">Mobilisation</button><button type="button" role="tab" data-dash="bk" aria-selected="false">Bookings</button></div>
+    <div class="dash-switch" role="tablist" aria-label="Choose dashboard"><button type="button" role="tab" data-dash="mob" aria-selected="true">Mobilisation</button><button type="button" role="tab" data-dash="bk" aria-selected="false">Bookings</button><button type="button" role="tab" data-dash="stats" id="dashStats" aria-selected="false" hidden>Reporting</button></div>
     <nav class="tabs" id="mobTabs" role="tablist">
-      <button role="tab" id="tab-tracker" aria-selected="true" data-view="tracker">Tracker</button>
-      <button role="tab" id="tab-hold" aria-selected="false" data-view="hold">New Jobs &amp; Changes <span class="tab-badge" id="holdCount" hidden></span></button>
-      <button role="tab" id="tab-new" aria-selected="false" data-view="new">Job Request</button>
-      <button role="tab" id="tab-change" aria-selected="false" data-view="change">Change a Job</button>
-      <button role="tab" id="tab-stats" aria-selected="false" data-view="stats" hidden>Stats</button>
-      <button role="tab" id="tab-process" aria-selected="false" data-view="process">How it works</button>
+      <button role="tab" id="tab-drafts" aria-selected="false" data-view="drafts">Saved Drafts <span class="tab-badge" id="draftCount" hidden></span></button>
+      <button role="tab" id="tab-new" aria-selected="false" data-view="new">Mobilisation Request</button>
+      <button role="tab" id="tab-change" aria-selected="false" data-view="change">Variation Request</button>
+      <button role="tab" id="tab-hold" aria-selected="false" data-view="hold">Pending Approval <span class="tab-badge" id="holdCount" hidden></span></button>
+      <button role="tab" id="tab-tracker" aria-selected="true" data-view="tracker">Active Mobilisations</button>
     </nav>
-    <nav class="tabs" id="bkTabs" role="tablist" hidden><button role="tab" data-bview="tracker" aria-selected="true">Tracker</button><button role="tab" data-bview="hold" aria-selected="false">New Requests <span class="tab-badge" id="bkHoldCount" hidden></span></button><button role="tab" data-bview="new" aria-selected="false">Request a booking</button><button role="tab" id="bktab-stats" data-bview="stats" aria-selected="false" hidden>Stats</button><button role="tab" data-bview="process" aria-selected="false">How it works</button></nav>
+    <nav class="tabs" id="bkTabs" role="tablist" hidden><button role="tab" data-bview="new" aria-selected="false">Submit Booking</button><button role="tab" data-bview="hold" aria-selected="false">Pending Approval <span class="tab-badge" id="bkHoldCount" hidden></span></button><button role="tab" data-bview="tracker" aria-selected="true">Active Bookings</button></nav>
   </div>
 </header>
 
 <main>
+<div id="statsApp" class="stats-view" hidden><div id="statsBody"></div><div id="bkStatsBody" style="margin-top:34px;padding-top:24px;border-top:2px solid var(--line)"></div></div>
 <div id="mobApp">
   <div id="banner" class="banner"></div>
 
@@ -751,8 +778,8 @@ aside.drawer:is(#bkDrawer,#drawer).show{transform:translate(-50%,-50%);opacity:1
   </section>
 
   <section id="view-change" class="view" aria-labelledby="tab-change">
-    <h2 style="margin:0 0 4px">Change a Job</h2>
-    <p class="lead" style="margin:0 0 14px">Find the job, make your changes and send them. Changes wait in <b>New Jobs &amp; Changes</b> until a Mobilisation Team member re-accepts them; the tracker keeps the current details until then.</p>
+    <h2 style="margin:0 0 4px">Variation Request</h2>
+    <p class="lead" style="margin:0 0 14px">Find the job, make your changes and send them. Changes wait in <b>Pending Approval</b> until a Mobilisation Team member re-accepts them; the tracker keeps the current details until then.</p>
     <div id="jcDone" class="notice ok" hidden></div>
     <div id="jcPick" class="jc-card jc-find"><div class="field"><label for="jcSearch">Find the job</label><input type="search" id="jcSearch" placeholder="Job number, client, site or person's name"></div><div id="jcResults"><p class="sub">Type a job number, client, site or person's name to find the job.</p></div></div>
     <div id="jcEditor" hidden>
@@ -769,8 +796,9 @@ aside.drawer:is(#bkDrawer,#drawer).show{transform:translate(-50%,-50%);opacity:1
     <div class="formgrid">
       <form id="reqForm" novalidate>
         <div class="edit-banner" id="editBanner" hidden><div><b id="editTitle">Editing</b><span class="sub">Change any details below, then save. The request keeps its reference and status.</span></div><button type="button" class="btn small" id="editCancel">Cancel editing</button></div>
-        <h2 id="formTitle">Job Request</h2>
+        <h2 id="formTitle">Mobilisation Request</h2>
         <p class="lead">One request per person. People going to the same job are grouped under its job number in the tracker. After submitting, use <b>Add another person to this job</b> to keep the job details for the next person.</p>
+        <div id="draftBanner" class="notice" hidden></div>
         <div id="formNotice" class="notice" hidden></div>
         <div id="sameJob" class="notice" hidden><span>Adding more people to <b id="sameJobTxt"></b>?</span> <button type="button" class="btn small primary" id="sameJobBtn" style="margin-left:8px">Add another person to this job</button></div>
 
@@ -792,22 +820,25 @@ aside.drawer:is(#bkDrawer,#drawer).show{transform:translate(-50%,-50%);opacity:1
         </fieldset>
 
         <fieldset class="sec s-person">
-          <legend><span class="sec-no">3</span><span class="sec-t">Personnel<small>Who is mobilising – add as many people as are going to this job</small></span></legend>
-          <div class="xp-head" id="p1Label" hidden><b>Person 1</b></div>
-          <div class="row four">
+          <legend><span class="sec-no">3</span><span class="sec-t">Personnel, dates &amp; travel<small>One line per person – add as many people as are going to this job</small></span></legend>
+          <div class="xp-head" id="p1Label" hidden><b>Person 1</b><span class="hint">Person 1's dates and travel are the default for everyone on this job</span></div>
+          <div class="p-line" id="p1Line">
             <div class="field"><label for="pName">Personnel name <span class="req">*</span></label><input id="pName" list="personnelList" autocomplete="off" placeholder="Start typing a name"><datalist id="personnelList"></datalist><span class="hint" id="pFound" hidden></span><span class="err">Enter the person's name, or tick TBA.</span><label class="chk tba-chk"><input type="checkbox" class="tba-cb"> TBA – not manned yet</label></div>
             <div class="field"><label for="pDiv">Employer / labour hire</label><select id="pDiv"><option value="">Loading divisions…</option></select><input id="pEmployer" placeholder="Company name" hidden></div>
             <div class="field"><label for="pRole">Role <span class="req">*</span></label><input id="pRole" list="roles" placeholder="e.g. Crane Tech"><span class="err">Enter the role.</span>
               <datalist id="roles"><option>Operator</option><option>Operator/Rigger</option><option>Crane Operator</option><option>Crane Op/Builder</option><option>Crane Builder</option><option>Crane Tech</option><option>Rigger</option><option>Dogman</option><option>Supervisor</option></datalist></div>
             <div class="field"><label for="tonnage">Crane tonnage</label><input id="tonnage" list="tonnages" placeholder="e.g. 80T"><span class="hint">Crane size for this job, if applicable.</span>
               <datalist id="tonnages"><option>Franna</option><option>20T</option><option>25T</option><option>40T</option><option>55T</option><option>60T</option><option>80T</option><option>100T</option><option>130T</option><option>160T</option><option>220T</option><option>220T Crawler</option><option>300T</option><option>400T</option></datalist></div>
-          </div>
-          <div class="row">
             <div class="field"><label for="erms">BHP ERMS IO number</label><input id="erms" inputmode="numeric"><span class="hint">Filled from BambooHR when the person is found.</span></div>
-            <input id="phone" type="hidden">
+            <div class="field"><label for="mobDate">Mob date <span class="req">*</span></label><input id="mobDate" type="date"><span class="err">Choose the mob date.</span></div>
+            <div class="field"><label for="mobMethod">Mob method</label><select id="mobMethod"><option value="">Select…</option><option>FIA</option><option>FIP</option><option>DIA</option><option>DIP</option><option>Onsite</option></select></div>
+            <div class="field"><label for="shift">Shift</label><select id="shift"><option value="">Select…</option><option>DS</option><option>NS</option><option>DS/NS</option><option>NS/DS</option></select></div>
+            <div class="field"><label for="demobDate">Demob date</label><input id="demobDate" type="date"><span class="err">Demob date can't be before the mob date.</span></div>
+            <div class="field"><label for="demobMethod">Demob method</label><select id="demobMethod"><option value="">Select…</option><option>FOA</option><option>FOP</option><option>DOA</option><option>DOP</option><option>Onsite</option></select></div>
+            <input id="phone" type="hidden"><input id="depart" type="hidden"><input type="checkbox" id="needAccom" hidden>
           </div>
-          <div id="morePeople"></div>
-          <div class="actions" style="margin:2px 0 14px"><button type="button" class="btn small" id="addPersonBtn">+ Add another person to this job</button><span class="hint">Each extra person gets a travel box in section 4, next to their details. Each person gets their own line in the tracker.</span></div>
+          <div id="morePeople"></div><div id="moreTravel" hidden></div><div id="t1Label" hidden></div>
+          <div class="actions" style="margin:2px 0 14px"><button type="button" class="btn small" id="addPersonBtn">+ Add another person to this job</button><span class="hint">Each person gets their own line here and in the tracker. Leave an extra person's dates or methods blank to use Person 1's.</span></div>
         </fieldset>
 
         <fieldset class="sec s-req">
@@ -829,31 +860,15 @@ aside.drawer:is(#bkDrawer,#drawer).show{transform:translate(-50%,-50%);opacity:1
           </div>
         </fieldset>
 
-        <fieldset class="sec s-time">
-          <legend><span class="sec-no">4</span><span class="sec-t">Dates &amp; travel<small>When they go in and out</small></span></legend>
-          <div class="xp-head" id="t1Label" hidden><b>Person 1 travel</b><span class="hint">Also the default for everyone on this job</span></div>
-          <div class="row three">
-            <div class="field"><label for="mobDate">Mob date <span class="req">*</span></label><input id="mobDate" type="date"><span class="err">Choose the mob date.</span></div>
-            <div class="field"><label for="mobMethod">Mob method</label><select id="mobMethod"><option value="">Select…</option><option>FIA</option><option>FIP</option><option>DIA</option><option>DIP</option><option>Onsite</option></select></div>
-            <div class="field"><label for="shift">Shift</label><select id="shift"><option value="">Select…</option><option>DS</option><option>NS</option><option>DS/NS</option><option>NS/DS</option></select></div>
-          </div>
-          <div class="row three">
-            <div class="field"><label for="demobDate">Demob date</label><input id="demobDate" type="date"><span class="err">Demob date can't be before the mob date.</span></div>
-            <div class="field"><label for="demobMethod">Demob method</label><select id="demobMethod"><option value="">Select…</option><option>FOA</option><option>FOP</option><option>DOA</option><option>DOP</option><option>Onsite</option></select></div>
-            <input id="depart" type="hidden">
-          </div>
-          <input type="checkbox" id="needAccom" hidden>
-          <div id="moreTravel"></div>
-        </fieldset>
-
         <fieldset class="sec s-notes">
-          <legend><span class="sec-no">5</span><span class="sec-t">Notes &amp; contacts<small>Anything else, and who to copy in</small></span></legend>
+          <legend><span class="sec-no">4</span><span class="sec-t">Notes &amp; contacts<small>Anything else, and who to copy in</small></span></legend>
           <div class="notes-grid"><div class="field"><label for="notes">Notes / special instructions</label><textarea id="notes" rows="3" placeholder="e.g. Approved - accom Goldfields village"></textarea></div>
           <div class="field"><label for="cc">CC on mobilisation details</label><input id="cc" placeholder="Separate addresses with commas"><span class="hint">Everyone listed here is copied when the mobilisation details are sent.</span><span class="err">One of these addresses doesn't look right.</span></div></div>
         </fieldset>
 
         <div class="actions submit-bar">
           <button class="btn primary" type="submit" id="submitBtn">Submit request</button>
+          <button class="btn" type="button" id="saveDraftBtn">Save as draft</button>
           <button class="btn" type="button" id="clearBtn">Clear form</button>
           <button class="btn" type="button" id="editCancel2" hidden>Cancel editing</button>
         </div>
@@ -884,7 +899,7 @@ aside.drawer:is(#bkDrawer,#drawer).show{transform:translate(-50%,-50%);opacity:1
   </section>
 
   <!-- PROCESS -->
-  <section id="view-stats" class="view stats-view" aria-labelledby="tab-stats"><div id="statsBody"></div></section>
+  <section id="view-drafts" class="view" aria-labelledby="tab-drafts"><h2 style="margin:4px 0 4px">Saved Drafts</h2><p class="lead" style="margin:0 0 14px">Job requests you've started but not submitted yet. Open one to finish it in Mobilisation Request – the form is free for other jobs in the meantime.</p><div id="draftsBox" class="drafts-box"></div></section>
   <section id="view-process" class="view process" aria-labelledby="tab-process">
     <h2>Mobilisation request process</h2>
     <p>All mobilisation requests for GCS, KGC and labour hire personnel come through this portal, replacing the per-client tabs in the bookings tracker. Everyone sees the same list, so nothing sits in one person's inbox or spreadsheet.</p>
@@ -947,7 +962,7 @@ aside.drawer:is(#bkDrawer,#drawer).show{transform:translate(-50%,-50%);opacity:1
       <div id="bkEmpty" class="empty" hidden>
         <h3 id="bkEmptyTitle">Loading bookings…</h3>
         <p id="bkEmptyText"></p>
-        <div class="actions" style="justify-content:center" id="bkEmptyActions" hidden><button class="btn primary" type="button" data-bkgoto="new">Request a booking</button></div>
+        <div class="actions" style="justify-content:center" id="bkEmptyActions" hidden><button class="btn primary" type="button" data-bkgoto="new">Submit Booking</button></div>
       </div>
     </div>
   </section>
@@ -1055,7 +1070,6 @@ aside.drawer:is(#bkDrawer,#drawer).show{transform:translate(-50%,-50%);opacity:1
     </form>
   </section>
 
-  <section id="bkv-stats" class="bkview stats-view"><div id="bkStatsBody"></div></section>
   <section id="bkv-process" class="bkview process">
     <h2>Regional booking process</h2>
     <p>All logistics bookings for personnel attending regional works come through this dashboard. Planners request flights, accommodation and vehicles for personnel attending works, and the Mobilisation Team books them. It is for internal use only, not for clients.</p>
@@ -1220,15 +1234,14 @@ window.GCSStats=(function(){
   var VIEWERS=["chezarn.taylor@gcswa.com.au","laura.fallon@gcswa.com.au","emma.field@gcswa.com.au"];
   function gate(){
     Promise.resolve(window.claude&&window.claude.use?window.claude.use("user"):null)
-      .then(function(u){return u&&u.me?u.me():null;})
-      .then(function(me){
-        var em=((me&&me.email)||"").toLowerCase();api.allowed=VIEWERS.indexOf(em)>=0;
-        ["tab-stats","bktab-stats"].forEach(function(id){var b=document.getElementById(id);if(b)b.hidden=!api.allowed;});
-        if(api.allowed){window.dispatchEvent(new HashChangeEvent("hashchange"));}
-        else{var v=document.getElementById("view-stats"),bv=document.getElementById("bkv-stats");
-          if(v&&v.classList.contains("active")){var t=document.getElementById("tab-tracker");if(t)t.click();}
-          if(bv&&(bv.classList.contains("active")||/stats/.test(location.hash))){if(window.__bkShow)window.__bkShow("tracker");}
-          ["statsBody","bkStatsBody"].forEach(function(id){var el=document.getElementById(id);if(el)el.innerHTML="";});}
+      .then(function(u){return Promise.resolve(u&&u.me?u.me():null).then(function(me){var ce=false;try{ce=!!(u&&u.canEdit&&u.canEdit());}catch(e){}return {me:me,ce:ce};});})
+      .then(function(x){var me=x.me;
+        api.checked=true;var em=((me&&me.email)||"").toLowerCase();api.allowed=em?VIEWERS.indexOf(em)>=0:(!window.GCS_CONFIG&&x.ce);
+        var db_=document.getElementById("dashStats");if(db_)db_.hidden=!api.allowed;
+        var sa=document.getElementById("statsApp");
+        if(api.allowed){if(sa&&!sa.hidden){if(window.__mobStats)window.__mobStats();if(window.__bkStats)window.__bkStats();}}
+        else{["statsBody","bkStatsBody"].forEach(function(id){var el=document.getElementById(id);if(el)el.innerHTML="";});
+          if((sa&&!sa.hidden)||location.hash==="#stats"){if(window.__setDash)window.__setDash("mob");var t=document.getElementById("tab-tracker");if(t)t.click();}}
       }).catch(function(){});
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",gate);else setTimeout(gate,0);
@@ -1337,14 +1350,14 @@ function show(view){
   document.querySelectorAll("#mobTabs button").forEach(function(b){b.setAttribute("aria-selected",b.dataset.view===view?"true":"false");});
   document.querySelectorAll(".view").forEach(function(v){v.classList.toggle("active",v.id==="view-"+view);});
   if(location.hash!=="#"+view){try{history.replaceState(null,"","#"+view);}catch(e){}}
-  if(view==="stats")renderStats();
 }
-function renderStats(){var v=$("view-stats");if(!v||!v.classList.contains("active")||!window.GCSStats)return;
+window.__mobStats=function(){renderStats();};
+function renderStats(){var v=$("statsApp");if(!v||v.hidden||!window.GCSStats)return;
   GCSStats.mob($("statsBody"),{docs:requests,waiting:waiting,closed:CLOSED,assignees:ASSIGNEES,statusLabel:function(k){return st(k).l;},outstanding:function(r){return CHECKS.filter(function(c){return c.ok.indexOf(chkVal(r,c))<0;}).map(function(c){return c.l;});}});}
 document.querySelectorAll("#mobTabs button").forEach(function(b){b.addEventListener("click",function(){show(b.dataset.view);});});
 document.querySelectorAll("[data-goto]").forEach(function(b){b.addEventListener("click",function(){show(b.dataset.goto);});});
 $("emptyPaste").addEventListener("click",function(){show("new");$("pasteBox").focus();});
-function fromHash(){var h=(location.hash||"").slice(1);if(h==="new"||h==="process"||h==="tracker"||h==="hold"||h==="change"||h==="stats")show(h);}
+function fromHash(){var h=(location.hash||"").slice(1);if(h==="new"||h==="process"||h==="tracker"||h==="hold"||h==="change"||h==="drafts")show(h);}
 window.addEventListener("hashchange",fromHash);fromHash();
 
 /* ---------- filter options ---------- */
@@ -1440,7 +1453,7 @@ function mobCls(r){if(QUIET[r.status])return "";var d=daysUntil(r.mobDate);if(d=
 function render(){
   if(!$("thead").children.length)secHead();
   renderHold();
-  renderSummary();renderAssignees();renderStats();
+  renderSummary();renderAssignees();renderStats();renderDrafts();
   var list=filtered(),tb=$("rows"),NC=COLS.length;
   tb.innerHTML=groups(list).map(function(G){
     var f=G.items[0],closed=!!collapsed[G.key],n=G.items.length;
@@ -1809,12 +1822,12 @@ var editingId=null;
 function canEditReq(r){if(!canWrite)return false;if(myId&&r.createdBy===myId)return true;try{if(user&&user.canEdit&&user.canEdit())return true;}catch(e){}try{if(user&&user.isOwner&&user.isOwner())return true;}catch(e){}return false;}
 function setEditMode(r){
   editingId=r?r.id:null;
-  $("editBanner").hidden=!r;$("editCancel2").hidden=!r;$("clearBtn").hidden=!!r;
-  $("formTitle").textContent=r?"Edit request – "+r.personnelName:"Job Request";
+  $("editBanner").hidden=!r;$("editCancel2").hidden=!r;$("clearBtn").hidden=!!r;$("saveDraftBtn").hidden=!!r;
+  $("formTitle").textContent=r?"Edit request – "+r.personnelName:"Mobilisation Request";
   $("editTitle").textContent=r?"Editing "+r.personnelName+(r.jobNumber?" – Job "+r.jobNumber:""):"";
   $("submitBtn").textContent=r?"Save changes":"Submit request";
   if(r&&$("morePeople"))$("morePeople").innerHTML="";if($("addPersonBtn"))$("addPersonBtn").closest(".actions").hidden=!!r;if($("p1Label"))$("p1Label").hidden=true;if(r&&$("moreTravel"))$("moreTravel").innerHTML="";if($("t1Label"))$("t1Label").hidden=true;
-  document.getElementById("tab-new").textContent=r?"Edit request":"Job Request";
+  document.getElementById("tab-new").textContent=r?"Edit request":"Mobilisation Request";
 }
 function startEdit(r){
   closeDrawer();clearForm(false);formNotice("");setEditMode(r);
@@ -1864,12 +1877,68 @@ $("reqForm").addEventListener("submit",function(e){
     return write(function(){return refDoc.set(doc);}).then(function(){done.push(pf.personnelName);});
   });});},Promise.resolve()).then(function(){
     var jn=f.jobNumber;
-    formNotice((done.length>1?done.length+" requests for "+done.join(", "):"Request for "+done[0])+" on job "+jn+" submitted. The Mobilisation Team will accept "+(done.length>1?"them":"it")+" from New Jobs into the tracker, usually within one business day.","ok");
+    formNotice((done.length>1?done.length+" requests for "+done.join(", "):"Request for "+done[0])+" on job "+jn+" submitted. The Mobilisation Team will accept "+(done.length>1?"them":"it")+" from Pending Approval into Active Mobilisations, usually within one business day.","ok");
+    if(draftId){var did=draftId;draftId=null;$("draftBanner").hidden=true;try{write(function(){return db.doc("drafts/"+did).delete();}).catch(function(){});}catch(e){}}
     clearForm(true);clearPeople();window.scrollTo(0,0);lastJob=f;$("sameJob").hidden=false;$("sameJobTxt").textContent="Job "+jn;
   }).catch(function(err){formNotice((done.length?"Submitted "+done.join(", ")+", but the rest failed: ":"")+writeErr(err),"crit");if(done.length){var rows=xpRows();/* drop rows already saved */var saved=done.slice(1);rows.forEach(function(el){if(saved.indexOf(el.querySelector(".xp-name").value.trim())>=0)el.remove();});xpRenumber();}}).then(function(){$("submitBtn").disabled=!canWrite;});
 });
 function clearForm(keepRequester){F.forEach(function(id){if(keepRequester&&(id==="rqPick"||id==="rqName"||id==="rqTeam"||id==="rqCompany"||id==="rqEmail"||id==="source"||id==="rqAssign"))return;var el=$(id);if(el.tagName==="SELECT")el.selectedIndex=0;else el.value="";var f=el.closest(".field");if(f)f.classList.remove("invalid");});CBX.forEach(function(id){$(id).checked=false;});tbaReset();clientToggle();divChanged();$("pFound").hidden=true;autoP={erms:"",role:""};if(!keepRequester){pickChanged();teamChanged();}if(typeof mrlToggle==="function")mrlToggle();bhpToggle();}
-$("clearBtn").addEventListener("click",function(){$("sameJob").hidden=true;clearPeople();clearForm(false);formNotice("");prefillRequester();});
+
+/* ---------- drafts (planners save part-finished job requests) ---------- */
+var drafts=[],draftId=null;
+function myEmail(){return ((user&&user._email)||"").toLowerCase();}
+function myCircle(){var me=myEmail(),c=[me];(STAFF||[]).forEach(function(p){var em=(p.email||"").toLowerCase(),cc=(p.cc||[]).map(function(x){return x.toLowerCase();});if(em===me||cc.indexOf(me)>=0){c.push(em);cc.forEach(function(x){c.push(x);});}});return c.filter(Boolean);}
+function myDrafts(){var me=myEmail();return drafts.filter(function(d){if(d.kind!=="mob")return false;var oe=(d.ownerEmail||"").toLowerCase();if(oe&&me)return oe===me;return !!(d.ownerId&&myId&&d.ownerId===myId);}).sort(function(a,b){return (b.updatedAt||0)-(a.updatedAt||0);});}
+function draftSnap(){
+  var f={};$("reqForm").querySelectorAll("input[id],select[id],textarea[id]").forEach(function(el){if(el.type==="submit"||el.type==="button")return;f[el.id]=el.type==="checkbox"?el.checked:el.value;});
+  var p1=$("pName").closest(".field").querySelector(".tba-cb");
+  var xp=xpRows().map(function(el){var o={},all=[el,el._tb];all.forEach(function(box){if(!box)return;box.querySelectorAll("input,select").forEach(function(i){var c=(i.className||"").split(" ").filter(function(x){return /^xp-|^tba-cb$/.test(x);})[0];if(c)o[c]=i.type==="checkbox"?i.checked:i.value;});});return o;});
+  return {f:f,p1tba:!!(p1&&p1.checked),xp:xp};
+}
+function draftTitle(sn){var f=sn.f||{};var who=f.pName||(sn.p1tba?"TBA":"");var n=1+(sn.xp||[]).length;
+  return [f.jobNo?"Job "+f.jobNo:"",f.client==="Other"?f.clientOther:f.client,f.site,who?(who+(n>1?" +"+(n-1):"")):""].filter(Boolean).join(" · ")||"Untitled draft";}
+function renderDrafts(){
+  var box=$("draftsBox");if(!box)return;var list=myDrafts(),bd=$("draftCount");
+  if(bd){bd.hidden=!list.length;bd.textContent=list.length;}
+  if(!list.length){box.innerHTML='<div class="empty"><h3>No drafts</h3><p>On the Mobilisation Request tab, fill in what you know and click <b>Save as draft</b>. It will wait here until you\'re ready to finish it.</p></div>';return;}
+  box.innerHTML='<p class="sub" style="margin:0 0 6px">These are your own drafts – nobody else can see them. They don\'t appear in the tracker until submitted.</p>'+
+    list.map(function(d){var sn={};try{sn=JSON.parse(d.data||"{}");}catch(e){}var f=sn.f||{};
+      var ppl=[f.pName||(sn.p1tba?"TBA":"")].concat((sn.xp||[]).map(function(x){return x["tba-cb"]?"TBA":(x["xp-name"]||"");})).filter(Boolean);
+      var det=[f.mobDate?"Mob "+fmtDate(f.mobDate):"",f.mobMethod,f.demobDate?"Demob "+fmtDate(f.demobDate):"",ppl.length?ppl.length+" "+(ppl.length>1?"people":"person")+": "+ppl.join(", "):"No personnel yet"].filter(Boolean).join(" · ");
+      return '<div class="draft-row'+(d.id===draftId?' on':'')+'"><div><b>'+esc(d.title||draftTitle(sn))+'</b><div class="sub">'+esc(det)+'</div><div class="sub">Saved '+esc(fmtStamp(d.updatedAt||d.createdAt))+'</div></div>'+
+        '<div class="draft-acts"><button type="button" class="btn small primary" data-dopen="'+esc(d.id)+'">Open in Mobilisation Request</button><button type="button" class="btn small danger" data-ddel="'+esc(d.id)+'">Delete</button></div></div>';}).join("");
+  box.querySelectorAll("[data-dopen]").forEach(function(b){b.addEventListener("click",function(){openDraft(b.dataset.dopen);});});
+  box.querySelectorAll("[data-ddel]").forEach(function(b){b.addEventListener("click",function(){
+    if(!b.classList.contains("arm")){b.classList.add("arm");b.textContent="Confirm delete?";setTimeout(function(){if(b.isConnected){b.classList.remove("arm");b.textContent="Delete";}},4000);return;}
+    var id=b.dataset.ddel;b.disabled=true;write(function(){return db.doc("drafts/"+id).delete();}).then(function(){if(draftId===id){draftId=null;$("draftBanner").hidden=true;}toast("Draft deleted");}).catch(function(e){toast(writeErr(e));b.disabled=false;});});});
+}
+function openDraft(id){
+  var d=drafts.find(function(x){return x.id===id;});if(!d)return;var sn={};try{sn=JSON.parse(d.data||"{}");}catch(e){}
+  var f=sn.f||{};setEditMode(null);clearPeople();clearForm(false);formNotice("");$("sameJob").hidden=true;
+  function put(){Object.keys(f).forEach(function(k){var el=$(k);if(!el)return;if(el.type==="checkbox")el.checked=!!f[k];else el.value=f[k];});}
+  put();["rqPick","rqTeam","pDiv","client"].forEach(function(k){var el=$(k);if(el)el.dispatchEvent(new Event("change",{bubbles:true}));});put();
+  var p1=$("pName").closest(".field").querySelector(".tba-cb");if(p1&&sn.p1tba&&!p1.checked){p1.checked=true;p1.dispatchEvent(new Event("change",{bubbles:true}));}
+  (sn.xp||[]).forEach(function(o){addPersonRow();var rows=xpRows(),el=rows[rows.length-1];var q=function(c){return el.querySelector("."+c)||(el._tb&&el._tb.querySelector("."+c));};
+    Object.keys(o).forEach(function(c){var i=q(c);if(!i||c==="tba-cb")return;i.value=o[c];});
+    var dv=q("xp-div");if(dv)dv.dispatchEvent(new Event("change",{bubbles:true}));var em=q("xp-emp");if(em&&o["xp-emp"]!=null)em.value=o["xp-emp"];
+    if(o["tba-cb"]){var cb=q("tba-cb");if(cb&&!cb.checked){cb.checked=true;cb.dispatchEvent(new Event("change",{bubbles:true}));}}});
+  if(typeof mrlToggle==="function")mrlToggle();bhpToggle();
+  draftId=id;$("draftBanner").hidden=false;$("draftBanner").className="notice";$("draftBanner").textContent="Finishing a draft saved "+fmtStamp(d.updatedAt||d.createdAt)+". Save as draft again to keep your changes for later, or Submit request when it's complete (the draft is then removed from Drafts).";
+  renderDrafts();show("new");window.scrollTo(0,0);
+}
+$("saveDraftBtn").addEventListener("click",function(){
+  if(!db){formNotice("Drafts can't be saved here.","crit");return;}
+  var sn=draftSnap(),f=sn.f;var any=Object.keys(f).some(function(k){return ["source","rqAssign","rqPick","rqTeam","rqEmail","rqName","rqCompany"].indexOf(k)<0&&f[k]&&f[k]!==true;})||sn.xp.length||sn.p1tba;
+  if(!any){formNotice("Add some job or personnel details before saving a draft.","");return;}
+  var now=Date.now(),b=this,doc={kind:"mob",title:draftTitle(sn),data:JSON.stringify(sn),ownerEmail:myEmail(),ownerId:myId||"",ownerName:myName()||(sn.f&&sn.f.rqName)||"",updatedAt:now};
+  b.disabled=true;
+  var p=draftId&&drafts.some(function(x){return x.id===draftId;})?write(function(){return db.doc("drafts/"+draftId).update(doc);}):(function(){var ref=db.collection("drafts").doc();doc.createdAt=now;return write(function(){return ref.set(doc);}).then(function(){draftId=ref.id;});})();
+  p.then(function(){toast("Draft saved to Saved Drafts");draftId=null;$("draftBanner").hidden=true;$("sameJob").hidden=true;clearPeople();clearForm(false);prefillRequester();window.scrollTo(0,0);
+    formNotice("Draft saved to Saved Drafts. The form is clear for your next job – open the draft from Saved Drafts when you're ready to finish it.","ok");renderDrafts();})
+   .catch(function(e){formNotice(writeErr(e),"crit");}).then(function(){b.disabled=false;});
+});
+
+$("clearBtn").addEventListener("click",function(){draftId=null;$("draftBanner").hidden=true;$("sameJob").hidden=true;clearPeople();clearForm(false);formNotice("");prefillRequester();});
 
 var lastJob=null,JOBF=[["client","client"],["site","site"],["jobNo","jobNumber"],["project","project"],["siteSup","siteSup"],["mrlWorkgroup","mrlWorkgroup"],["mrlSup","mrlSup"],["mrlSams","mrlSams"],["mobDate","mobDate"],["mobMethod","mobMethod"],["shift","shift"],["demobDate","demobDate"],["demobMethod","demobMethod"],["depart","depart"]];
 function fillJob(r,msg){
@@ -1954,7 +2023,7 @@ function chgSummary(c){
   if(c.type==="job")return "Job change: "+Object.keys(c.fields||{}).map(function(k){var f=CJL.filter(function(x){return x[0]===k;})[0];return (f?f[1]:k)+" "+fmtVal(k,c.fields[k].from)+" → "+fmtVal(k,c.fields[k].to);}).join(", ");
   var np=c.newPerson||{};
   if(c.kind==="swap")return "Swap "+(c.oldName||"")+" → "+(np.personnelName||"")+(np.role?" ("+np.role+")":"");
-  if(c.kind==="add")return "Add "+(np.personnelName||"")+(np.role?" ("+np.role+")":"")+" to the job";
+  if(c.kind==="add"){var tv=[np.mobDate?"mob "+fmtDate(np.mobDate):"",np.mobMethod,np.shift,np.demobDate?"demob "+fmtDate(np.demobDate):"",np.demobMethod].filter(Boolean).join(" ");return "Add "+(np.personnelName||"")+(np.role?" ("+np.role+")":"")+" to the job"+(tv?" – "+tv:"");}
   if(c.kind==="remove")return "Remove "+(c.oldName||"")+" from the job";
   return "Change";
 }
@@ -2119,7 +2188,9 @@ function jcOpen(key){
 }
 function jcAddRow(){
   var n=++jcAddN,d=document.createElement("div");d.className="jc-add";
-  d.innerHTML='<input class="jc-aname" list="personnelList" placeholder="Name *"><input class="jc-arole" list="roles" placeholder="Role *"><input class="jc-aton" list="tonnages" placeholder="Crane tonnage"><select class="jc-adiv">'+divOptions()+'</select><button type="button" class="btn small danger">Remove</button>';
+  d.innerHTML='<div class="jc-arow"><input class="jc-aname" list="personnelList" placeholder="Name *"><input class="jc-arole" list="roles" placeholder="Role *"><input class="jc-aton" list="tonnages" placeholder="Crane tonnage"><select class="jc-adiv">'+divOptions()+'</select><button type="button" class="btn small danger">Remove</button></div>'+
+    '<div class="jc-arow jc-atrav"><label>Mob date<input type="date" class="jc-amob"></label><label>Mob method<select class="jc-amobm">'+methodOpts("mobMethod")+'</select></label><label>Shift<select class="jc-ashift">'+methodOpts("shift")+'</select></label><label>Demob date<input type="date" class="jc-ademob"></label><label>Demob method<select class="jc-ademobm">'+methodOpts("demobMethod")+'</select></label></div>'+
+    '<div class="hint" style="margin:2px 2px 0">Leave travel blank to use the job\'s dates and methods.</div>';
   $("jcAdds").appendChild(d);
   d.querySelector("button").addEventListener("click",function(){d.remove();});
   d.querySelector(".jc-aname").addEventListener("change",function(){var p=PIDX[d.querySelector(".jc-aname").value.trim().toLowerCase()];if(!p)return;if(!d.querySelector(".jc-arole").value)d.querySelector(".jc-arole").value=(p.t||"").replace(/^\[[^\]]*\]\s*/,"");if(p.d&&DIVS.indexOf(p.d)>=0)d.querySelector(".jc-adiv").value=p.d;});
@@ -2145,7 +2216,11 @@ function jcSubmit(btn){
       docs.push(Object.assign({},base,{type:"person",kind:"swap",targetIds:[r.id],oldName:r.personnelName,names:[r.personnelName],newPerson:{personnelName:nm,role:rl,tonnage:tr.querySelector(".jc-ston").value.trim(),employer:(p.d&&DIVS.indexOf(p.d)>=0)?p.d:"",bhpErms:p.e||"",phone:""}}));}
   });
   $("jcAdds").querySelectorAll(".jc-add").forEach(function(d){var nm=d.querySelector(".jc-aname").value.trim(),rl=d.querySelector(".jc-arole").value.trim();if(!nm&&!rl)return;if(!nm||!rl){bad=true;return;}var p=PIDX[nm.toLowerCase()]||{},dv=d.querySelector(".jc-adiv").value;
-    docs.push(Object.assign({},base,{type:"person",kind:"add",targetIds:[f.id],oldName:f.personnelName,names:[],newPerson:{personnelName:nm,role:rl,tonnage:d.querySelector(".jc-aton").value.trim(),employer:dv==="__other"?"":dv,bhpErms:p.e||"",phone:""}}));});
+    var np={personnelName:nm,role:rl,tonnage:d.querySelector(".jc-aton").value.trim(),employer:dv==="__other"?"":dv,bhpErms:p.e||"",phone:""};
+    [["jc-amob","mobDate"],["jc-amobm","mobMethod"],["jc-ashift","shift"],["jc-ademob","demobDate"],["jc-ademobm","demobMethod"]].forEach(function(x){var v=d.querySelector("."+x[0]).value;if(v)np[x[1]]=v;});
+    var md=np.mobDate||f.mobDate||"",dd=np.demobDate||f.demobDate||"";if(md&&dd&&dd<md){bad="dates";return;}
+    if(np.mobMethod||np.demobMethod)np.needFlights=/^F/i.test(np.mobMethod||f.mobMethod||"")||/^F/i.test(np.demobMethod||f.demobMethod||"");
+    docs.push(Object.assign({},base,{type:"person",kind:"add",targetIds:[f.id],oldName:f.personnelName,names:[],newPerson:np}));});
   if(bad==="dates"){m.textContent="A demob date can't be before that person's mob date.";return;}
   if(bad){m.textContent="Each swap or new person needs a name and role.";return;}
   if(!docs.length){m.textContent="Nothing has changed yet. Update the job details or the people first.";return;}
@@ -2201,7 +2276,7 @@ function addPersonRow(){
     '<div class="row three">'+
     '<div class="field"><label>Demob date</label><input class="xp-demob" type="date"><span class="err">Demob date can\'t be before the mob date.</span></div>'+
     '<div class="field"><label>Demob method</label><select class="xp-demobm">'+methodOpts("demobMethod")+'</select></div></div></div>';
-  $("morePeople").appendChild(el);$("moreTravel").appendChild(tb);el._tb=tb;
+  $("morePeople").appendChild(el);el.appendChild(tb);el._tb=tb;
   var q=function(c){return el.querySelector(c)||tb.querySelector(c);},auto={role:"",erms:""};
   function look(){
     var nm=q(".xp-name").value.trim(),p=PIDX[nm.toLowerCase()],h=q(".xp-found");
@@ -2220,7 +2295,7 @@ function addPersonRow(){
   xpRenumber();bhpToggle();q(".xp-erms").addEventListener("input",function(){q(".xp-erms").closest(".field").classList.remove("invalid");});q(".xp-name").focus();
 }
 function clearPeople(){$("morePeople").innerHTML="";$("moreTravel").innerHTML="";xpRenumber();}
-function alignTravel(){
+function alignTravel(){return;
   var rows=xpRows();rows.forEach(function(el){if(el._tb)el._tb.style.marginTop="";});
   rows.forEach(function(el){var tb=el._tb;if(!tb)return;var ra=el.getBoundingClientRect(),hd=el.querySelector(".xp-head").getBoundingClientRect(),z=(ra.height/el.offsetHeight)||1,d=(hd.top-tb.getBoundingClientRect().top)/z;
     if(d>0){var cur=parseFloat(getComputedStyle(tb).marginTop)||0;tb.style.marginTop=(cur+d)+"px";}});
@@ -2406,6 +2481,7 @@ function start(){
     db.doc("config/requesters").onSnapshot(function(d){var b=d.exists?d.data():null;renderStaff(b&&b.people||[]);renderDivs(b&&b.divisions||[]);},function(){renderStaff([]);renderDivs([]);});
 
     db.collection("changes").onSnapshot(function(snap){changes=snap.docs.map(function(d){var o=Object.assign({},d.data());o.id=d.id;return o;});render();},function(){});
+    db.collection("drafts").onSnapshot(function(snap){drafts=snap.docs.map(function(d){var o=Object.assign({},d.data());o.id=d.id;return o;});renderDrafts();},function(){});
     db.collection("requests").onSnapshot(function(snap){
       if(!snap.metadata.fromCache)clearTimeout(timer);
       loaded=true;
@@ -2422,10 +2498,11 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 /* ===================== dashboard switch ===================== */
 (function(){
 "use strict";
-var TITLES={mob:"Regional Mobilisation Dashboard",bk:"Regional Bookings Dashboard"};
+var TITLES={mob:"Regional Mobilisation Dashboard",bk:"Regional Bookings Dashboard",stats:"Regional Reporting Dashboard"};
 function setDash(d){
   document.querySelectorAll(".dash-switch button").forEach(function(b){b.setAttribute("aria-selected",b.dataset.dash===d?"true":"false");});
-  document.getElementById("mobApp").hidden=d!=="mob";document.getElementById("bkApp").hidden=d!=="bk";
+  document.getElementById("mobApp").hidden=d!=="mob";document.getElementById("bkApp").hidden=d!=="bk";document.getElementById("statsApp").hidden=d!=="stats";
+  if(d==="stats"){if(location.hash!=="#stats"){try{history.replaceState(null,"","#stats");}catch(e){}}setTimeout(function(){if(window.__mobStats)window.__mobStats();if(window.__bkStats)window.__bkStats();},0);}
   document.getElementById("mobTabs").hidden=d!=="mob";document.getElementById("bkTabs").hidden=d!=="bk";
   document.getElementById("appTitle").textContent=TITLES[d];
   document.title="GCSWA "+TITLES[d];
@@ -2433,10 +2510,11 @@ function setDash(d){
 }
 window.__setDash=setDash;
 document.querySelectorAll(".dash-switch button").forEach(function(b){b.addEventListener("click",function(){
+  if(b.dataset.dash==="stats"){setDash("stats");return;}
   if(b.dataset.dash==="bk"){setDash("bk");if(window.__bkShow)window.__bkShow("tracker");}
   else{setDash("mob");var t=document.querySelector('#mobTabs button[aria-selected="true"]')||document.getElementById("tab-tracker");t.click();}
 });});
-function fromHash(){var h=(location.hash||"").slice(1);setDash(/^bookings/.test(h)?"bk":"mob");}
+function fromHash(){var h=(location.hash||"").slice(1);var st=h==="stats"&&(!window.GCSStats||window.GCSStats.allowed||!window.GCSStats.checked);setDash(st?"stats":/^bookings/.test(h)?"bk":"mob");}
 window.addEventListener("hashchange",fromHash);fromHash();
 })();
 </script>
@@ -2506,14 +2584,14 @@ function show(view){
   document.querySelectorAll(".bkview").forEach(function(v){v.classList.toggle("active",v.id==="bkv-"+view);});
   var h="#bookings"+(view==="tracker"?"":"-"+view);if(location.hash!==h){try{history.replaceState(null,"",h);}catch(e){}}
   if(view==="new"&&!$("bkTravRows").children.length)addTrav();
-  if(view==="stats")renderStats();
 }
-function renderStats(){var v=$("bkv-stats");if(!v||!v.classList.contains("active")||!window.GCSStats)return;
+window.__bkStats=function(){renderStats();};
+function renderStats(){var v=$("statsApp");if(!v||v.hidden||!window.GCSStats)return;
   GCSStats.bk($("bkStatsBody"),{docs:rows,waiting:bwait,closed:CLOSED,assignees:ASSIGNEES,statusLabel:function(k){return st(k).l;},typeLabel:function(k){return tl(k).l;},startDate:startDate});}
 window.__bkShow=show;
 document.querySelectorAll("#bkTabs button").forEach(function(b){b.addEventListener("click",function(){show(b.dataset.bview);});});
 document.querySelectorAll("[data-bkgoto]").forEach(function(b){b.addEventListener("click",function(){show(b.dataset.bkgoto);});});
-function fromHash(){var m=/^#bookings(?:-(new|process|hold|stats))?$/.exec(location.hash||"");if(m)show(m[1]||"tracker");}
+function fromHash(){var m=/^#bookings(?:-(new|process|hold))?$/.exec(location.hash||"");if(m)show(m[1]||"tracker");}
 window.addEventListener("hashchange",fromHash);fromHash();
 STATUSES.forEach(function(s){var o=document.createElement("option");o.value=s.k;o.textContent=s.l;$("bkFStatus").appendChild(o);});
 /* ---------- holding ---------- */
@@ -2841,13 +2919,13 @@ $("bkForm").addEventListener("submit",function(e){
   nextRef().then(function(ref){
     var f=formFields(),bk={};f.types.forEach(function(k){bk[k]={status:"Not started"};});
     var doc=Object.assign({ref:ref,status:"new",createdAt:now,updatedAt:now,createdBy:myId||"",assignedTo:"",booking:bk},f,{history:[{at:now,by:myName(),text:"Request created ("+f.source+")"}]});
-    return write(function(){return db.collection("bookings").doc().set(doc);}).then(function(){formNotice("Booking request "+ref+" submitted. It is waiting in New Requests for the Mobilisation Team to accept.","ok");clearForm(true);window.scrollTo(0,0);});
+    return write(function(){return db.collection("bookings").doc().set(doc);}).then(function(){formNotice("Booking request "+ref+" submitted. It is waiting in Pending Approval for the Mobilisation Team to accept.","ok");clearForm(true);window.scrollTo(0,0);});
   }).catch(function(err){formNotice(writeErr(err),"crit");}).then(function(){$("bkSubmit").disabled=!canWrite;});
 });
 function canEditReq(r){if(!canWrite)return false;if(myId&&r.createdBy===myId)return true;try{if(user&&user.canEdit&&user.canEdit())return true;}catch(e){}return false;}
 function setEditMode(r){editingId=r?r.id:null;$("bkEditBanner").hidden=!r;$("bkEditCancel2").hidden=!r;$("bkClear").hidden=!!r;
   $("bkFormTitle").textContent=r?"Edit booking "+r.ref:"Booking request";$("bkEditTitle").textContent=r?"Editing "+r.ref+" – "+titleOf(r):"";$("bkSubmit").textContent=r?"Save changes":"Submit booking request";
-  document.querySelector('#bkTabs [data-bview="new"]').textContent=r?"Edit booking":"Request a booking";}
+  document.querySelector('#bkTabs [data-bview="new"]').textContent=r?"Edit booking":"Submit Booking";}
 function startEdit(r){
   closeDrawer();clearForm(false);formNotice("");setEditMode(r);
   var si=STAFF.findIndex(function(p){return p.name===r.requesterName;});$("bkRqPick").value=si>=0?String(si):"__other";$("bkRqName").hidden=si>=0;$("bkRqName").value=r.requesterName||"";
