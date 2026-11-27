@@ -583,6 +583,105 @@ main:has(#bkv-new.active){max-width:none}
 input.is-tba{background:#FFF4D6!important;font-weight:800;color:#7A4E00}
 .p-tba{--sec:#B0812A}
 .drawer .kv.kv-t{display:block}.drawer .kv.kv-t b{display:block;font-size:13.5px}
+
+/* ===== Bookings request page – calmer layout ===== */
+:is(#bkDrawer,#drawer) .bk-top{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin:0 0 16px}
+:is(#bkDrawer,#drawer) .bk-reqs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;align-items:stretch}
+:is(#bkDrawer,#drawer) .bk-job{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start}
+:is(#bkDrawer,#drawer) .bk-job h4{grid-column:1/-1}
+:is(#bkDrawer,#drawer) .bk-job .bk-sub-h{border-top:0;border-left:1px solid color-mix(in srgb,var(--line) 60%,transparent);padding-top:12px}
+:is(#bkDrawer,#drawer) .bk-job .bk-travs{border-left:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+@media (max-width:700px){:is(#bkDrawer,#drawer) .bk-job{grid-template-columns:minmax(0,1fr)}:is(#bkDrawer,#drawer) .bk-job .bk-travs{border-left:0;border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent)}}
+:is(#bkDrawer,#drawer) .bk-card{--sec:#8A8F98;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 2px rgba(0,0,0,.03);overflow:hidden}
+:is(#bkDrawer,#drawer) .bk-card h4{margin:0;padding:10px 16px 0;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:color-mix(in srgb,var(--sec) 80%,var(--ink));display:flex;align-items:center;gap:8px}
+:is(#bkDrawer,#drawer) .bk-card h4::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--sec)}
+:is(#bkDrawer,#drawer) .bk-card h4 .bt{margin-left:auto;text-transform:none;letter-spacing:0}
+:is(#bkDrawer,#drawer) .bk-job{--sec:#3F6E9A}
+:is(#bkDrawer,#drawer) .bk-t-fl{--sec:#2F8A7E}:is(#bkDrawer,#drawer) .bk-t-ac{--sec:#5B5FA8}:is(#bkDrawer,#drawer) .bk-t-ve{--sec:#B0812A}:is(#bkDrawer,#drawer) .bk-t-eq{--sec:#6B7280}
+:is(#bkDrawer,#drawer) .bk-notes{--sec:#B0812A}
+:is(#bkDrawer,#drawer) .bk-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px 18px;padding:12px 16px 14px}
+:is(#bkDrawer,#drawer) .bk-tile{display:flex;flex-direction:column;gap:2px;min-width:0}
+:is(#bkDrawer,#drawer) .bk-tile .l{font-size:11.5px;color:var(--muted)}
+:is(#bkDrawer,#drawer) .bk-tile .v{font-size:14px;font-weight:600;color:var(--ink);word-break:break-word}
+:is(#bkDrawer,#drawer) .bk-sub-h{font-size:11.5px;color:var(--muted);padding:10px 16px 4px;border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+:is(#bkDrawer,#drawer) .bt-trav{padding:4px 16px 10px}
+:is(#bkDrawer,#drawer) .bt-trav b{display:block;font-size:14px}
+:is(#bkDrawer,#drawer) .bt-trav span{font-size:12.5px;color:var(--muted)}
+:is(#bkDrawer,#drawer) .bk-notes .note-txt{margin:0;padding:10px 16px 14px;font-size:13.5px;white-space:pre-wrap}
+:is(#bkDrawer,#drawer) .bk-lower{display:grid;grid-template-columns:minmax(0,2fr) minmax(260px,1fr);gap:16px;align-items:start}
+:is(#bkDrawer,#drawer) .bk-lower .pnl{margin-bottom:0}
+:is(#bkDrawer,#drawer) .bk-side{display:grid;gap:16px}
+:is(#bkDrawer,#drawer) .p-notes{--sec:#B0812A}
+@media (max-width:900px){:is(#bkDrawer,#drawer) .bk-top,:is(#bkDrawer,#drawer) .bk-lower{grid-template-columns:minmax(0,1fr)}}
+
+/* Bookings request page as a centred pop-up */
+aside.drawer:is(#bkDrawer,#drawer){top:50%;left:50%;right:auto;width:min(1180px,94vw)!important;height:auto;max-height:90vh;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 24px 70px rgba(20,33,43,.28);transform:translate(-50%,-48%) scale(.97);opacity:0;visibility:hidden;transition:transform .18s ease,opacity .18s ease,visibility 0s linear .18s}
+aside.drawer:is(#bkDrawer,#drawer).show{transform:translate(-50%,-50%);opacity:1;visibility:visible;transition:transform .18s ease,opacity .18s ease}
+:is(#bkDrawer,#drawer) .dhead{padding:14px 22px}
+:is(#bkDrawer,#drawer) .dbody{padding:14px 22px 22px;overflow:auto;zoom:.9}
+#bkScrim.show{background:rgba(15,21,25,.45)}
+
+/* Bookings pop-up: compact top section */
+:is(#bkDrawer,#drawer) .bk-top{gap:10px;margin:0 0 12px}
+:is(#bkDrawer,#drawer) .bk-reqs{gap:10px}
+:is(#bkDrawer,#drawer) .bk-card{border-radius:10px}
+:is(#bkDrawer,#drawer) .bk-card h4{padding:8px 12px 0;font-size:10.5px}
+:is(#bkDrawer,#drawer) .bk-card h4::before{width:7px;height:7px}
+:is(#bkDrawer,#drawer) .bk-tiles{grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:6px 14px;padding:6px 12px 10px}
+:is(#bkDrawer,#drawer) .bk-tile{gap:0}
+:is(#bkDrawer,#drawer) .bk-tile .l{font-size:10.5px}
+:is(#bkDrawer,#drawer) .bk-tile .v{font-size:12.5px;line-height:1.35}
+:is(#bkDrawer,#drawer) .bk-job .bk-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+:is(#bkDrawer,#drawer) .bk-travs{padding:6px 0 8px}
+:is(#bkDrawer,#drawer) .bk-job .bk-sub-h{padding:0 12px 2px;font-size:10.5px}
+:is(#bkDrawer,#drawer) .bt-trav{padding:1px 12px 3px;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px}
+:is(#bkDrawer,#drawer) .bt-trav b{display:inline;font-size:12.5px}
+:is(#bkDrawer,#drawer) .bt-trav span{font-size:11.5px}
+
+/* Bookings pop-up: black outlines on top boxes */
+:is(#bkDrawer,#drawer) .bk-card{border:1.5px solid #1a1a1a;box-shadow:none}
+:root[data-theme="dark"] :is(#bkDrawer,#drawer) .bk-card{border-color:#e5e5e5}
+/* Bookings pop-up: compact Action / History / Notes */
+:is(#bkDrawer,#drawer) .bk-lower{gap:12px}
+:is(#bkDrawer,#drawer) .bk-side{gap:12px}
+:is(#bkDrawer,#drawer) .bk-lower .pnl{padding:0 12px 10px;border-radius:10px}
+:is(#bkDrawer,#drawer) .bk-lower .pnl>.section-h{margin:0 -12px 8px;padding:7px 12px;font-size:10.5px}
+:is(#bkDrawer,#drawer) .bk-lower .row{gap:10px}
+:is(#bkDrawer,#drawer) .bk-lower .field{margin-bottom:8px}
+:is(#bkDrawer,#drawer) .bk-lower .field label{font-size:11.5px;margin-bottom:3px}
+:is(#bkDrawer,#drawer) .bk-lower select,:is(#bkDrawer,#drawer) .bk-lower input{padding:4px 9px!important;font-size:13px!important;min-height:0!important;height:32px!important}
+:is(#bkDrawer,#drawer) .bk-lower textarea{padding:5px 9px!important;font-size:13px!important;min-height:40px!important;height:40px}
+:is(#bkDrawer,#drawer) .bkb{padding:8px 12px 2px;margin:0 0 8px}
+:is(#bkDrawer,#drawer) .bkb h5{margin:0 0 6px;font-size:12.5px}
+:is(#bkDrawer,#drawer) .bk-lower .actions{gap:8px;margin-top:2px}
+:is(#bkDrawer,#drawer) .bk-lower .actions .btn{padding:6px 12px;font-size:13px}
+:is(#bkDrawer,#drawer) .p-hist .log li{padding-bottom:6px;font-size:12.5px}
+:is(#bkDrawer,#drawer) .p-notes .note-txt{font-size:12.5px!important}
+
+/* Bookings pop-up: same font as the rest of the dashboard */
+:is(#bkDrawer,#drawer) .ref,:is(#bkDrawer,#drawer) .ref .pill,:is(#bkDrawer,#drawer) .mono{font-family:inherit!important;letter-spacing:0}
+:is(#bkDrawer,#drawer) .ref{font-weight:600;font-size:13px}
+#scrim.show{background:rgba(15,21,25,.45)}
+:is(#bkDrawer,#drawer) .bk-main{display:grid;gap:12px;min-width:0}
+#drawer .bk-job{--sec:#3F6E9A}#drawer .bk-dates{--sec:#2F8A7E}
+#drawer .bk-job .bk-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+#drawer .bk-per .bk-tiles{padding-top:2px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#drawer .bk-lower .pnl{margin:0}
+#drawer .crane-box .row{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important}
+#drawer .note-txt .nl{margin-bottom:6px}
+#drawer .bk-top{grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);align-items:stretch}
+#drawer .bk-reqs{grid-template-columns:minmax(0,1fr)}
+#drawer .bk-dates .bk-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+#drawer .bk-tile .v .tag{margin-left:4px;font-size:10.5px;padding:1px 6px;vertical-align:1px}
+#drawer .p-mail .actions{flex-direction:column;align-items:stretch}
+#drawer .p-mail .sub{font-size:11.5px}
+#drawer .p-comp .field label{font-size:11px}
+#drawer .p-comp .field label .pill{font-size:10.5px;padding:1px 7px 1px 6px}
+@media (max-width:900px){#drawer .bk-top{grid-template-columns:minmax(0,1fr)}}
+#drawer .ck-date{margin-top:6px}
+#drawer .ck-date label{font-size:11px;color:var(--muted);display:block;margin-bottom:2px}
+#bkRows tr.bk-new td{background:#DDEBF7;color:#1F4E79}
+:root[data-theme="dark"] #bkRows tr.bk-new td{background:#1d3347;color:#a9cbea}
 </style>
 </head>
 <body>
@@ -882,7 +981,7 @@ input.is-tba{background:#FFF4D6!important;font-weight:800;color:#7A4E00}
       <fieldset class="sec s-type">
         <legend><span class="sec-no">3</span><span class="sec-t">What needs booking?<small>Tick everything needed</small></span></legend>
         <div class="bk-types" id="bkTypes">
-          <label class="bk-type t-fl"><input type="checkbox" value="flights"><span><b>Flights</b><small>Commercial or charter</small></span></label>
+          <label class="bk-type t-fl"><input type="checkbox" value="flights"><span><b>Flights</b><small>Paid by GCSWA or client charter</small></span></label>
           <label class="bk-type t-ac"><input type="checkbox" value="accom"><span><b>Accommodation</b><small>Camp, village or hotel</small></span></label>
           <label class="bk-type t-ve"><input type="checkbox" value="vehicle"><span><b>Vehicles</b><small>Hire car, ute or bus</small></span></label>
         </div>
@@ -901,7 +1000,7 @@ input.is-tba{background:#FFF4D6!important;font-weight:800;color:#7A4E00}
         <div class="row three">
           <div class="field"><label for="flFrom">Depart from <span class="req">*</span></label><input id="flFrom" list="bkPorts" value="Perth"><span class="err">Enter where they fly from.</span></div>
           <div class="field"><label for="flTo">Fly to <span class="req">*</span></label><input id="flTo" list="bkPorts" placeholder="e.g. Newman"><span class="err">Enter where they fly to.</span></div>
-          <div class="field"><label for="flType">Flight type</label><select id="flType"><option>Commercial</option><option>Client charter</option><option>Either</option></select></div>
+          <div class="field"><label for="flType">Flight type</label><select id="flType"><option>GCSWA</option><option>Client charter</option><option>Either</option></select></div>
         </div>
         <div class="row three">
           <div class="field"><label for="flOut">Outbound date <span class="req">*</span></label><input id="flOut" type="date"><span class="err">Choose the outbound date.</span></div>
@@ -969,7 +1068,7 @@ input.is-tba{background:#FFF4D6!important;font-weight:800;color:#7A4E00}
     <div class="tablewrap" style="margin:10px 0 20px">
       <table class="sla"><thead><tr><th>Status</th><th>Means</th><th>Target</th></tr></thead>
         <tbody>
-          <tr><td><span class="pill bs-new">Awaiting acceptance</span></td><td>In New Requests, not yet accepted by the Mobilisation Team</td><td>Accept or decline within 1 business day</td></tr>
+          <tr><td><span class="pill bs-new">Awaiting acceptance</span></td><td>In New Requests, not yet accepted by the Mobilisation Team</td><td>Accept or decline within 1 business day</td></tr><tr><td><span class="pill bs-new">New</span></td><td>Accepted into the tracker (blue line), booking not started yet</td><td>Start booking – it moves to Booking in progress</td></tr>
           <tr><td><span class="pill bs-info">Info needed</span></td><td>Waiting on the requester for missing details</td><td>Follow up after 1 business day</td></tr>
           <tr><td><span class="pill bs-prog">Booking in progress</span></td><td>Being booked with suppliers</td><td>Booked at least 2 days before travel</td></tr>
           <tr><td><span class="pill bs-booked">Booked</span></td><td>Everything confirmed and details sent</td><td>Details sent same day as booking</td></tr>
@@ -994,7 +1093,7 @@ input.is-tba{background:#FFF4D6!important;font-weight:800;color:#7A4E00}
 <aside class="drawer" id="drawer" aria-hidden="true" aria-labelledby="dTitle">
   <div class="dhead">
     <div><div class="ref" id="dRef"></div><h2 id="dTitle"></h2><div class="sub" id="dSub"></div></div>
-    <button class="btn" type="button" id="dClose">← Back to tracker</button>
+    <button class="btn" type="button" id="dClose" aria-label="Close">✕ Close</button>
   </div>
   <div class="dbody" id="dBody"></div>
 </aside>
@@ -1002,7 +1101,7 @@ input.is-tba{background:#FFF4D6!important;font-weight:800;color:#7A4E00}
 <aside class="drawer" id="bkDrawer" aria-hidden="true" aria-labelledby="bkDTitle">
   <div class="dhead">
     <div><div class="ref" id="bkDRef"></div><h2 id="bkDTitle"></h2><div class="sub" id="bkDSub"></div></div>
-    <button class="btn" type="button" id="bkDClose">← Back to bookings</button>
+    <button class="btn" type="button" id="bkDClose" aria-label="Close">✕ Close</button>
   </div>
   <div class="dbody" id="bkDBody"></div>
 </aside>
@@ -1031,6 +1130,7 @@ var db=null,user=null,myId=null,canWrite=true,requests=[],openId=null,tileFilter
 var TEAM_BOX="onboarding@gcswa.com.au",TRAINING_BOX="training@gcswa.com.au";
 
 /* compliance checklist: key, label, options, which options count as done */
+var CKDATE={das:{id:"dDas",f:"dasDate",l:"DAS date"},medical:{id:"dMedDate",f:"medicalDate",l:"Medical date"}};
 var CHECKS=[
   {k:"das",l:"DAS",o:["Not started","Needed","Requested","Booked","Valid","N/A"],ok:["Valid","N/A"]},
   {k:"medical",l:"Medical",o:["Not started","Needed","Booked","Valid","N/A"],ok:["Valid","N/A"]},
@@ -1038,11 +1138,11 @@ var CHECKS=[
   {k:"inductions",l:"Inductions",o:["Not started","Sent","In progress","Complete","N/A"],ok:["Complete","N/A"]},
   {k:"siteAccess",l:"Site access",o:["Not started","Pending","Approved","N/A"],ok:["Approved","N/A"]},
   {k:"training",l:"Training / VOC",o:["Not checked","Valid","Requested from Training","Booked","N/A"],ok:["Valid","N/A"]},
-  {k:"flights",l:"Travel Received",o:["Not needed","Needed","Booked"],ok:["Not needed","Booked"]},
-  {k:"accom",l:"Humanz Travel",o:["Not started","Not needed","Needed","Booked"],ok:["Not needed","Booked"]}
+  {k:"flights",l:"Travel Received",o:["Pending","Approved"],ok:["Approved"],legacy:{"Booked":"Approved","Not needed":"Approved","Needed":"Pending","Not started":"Pending"}},
+  {k:"accom",l:"Humanz Travel",o:["Yes","No"],ok:["Yes","No"],def:"No",legacy:{"Booked":"Yes","Needed":"Yes","Not needed":"No","Not started":"No"}}
 ];
 function chk(r){return r.checklist||{};}
-function chkVal(r,c){var v=chk(r)[c.k];return v||c.o[0];}
+function chkVal(r,c){var v=chk(r)[c.k];if(v&&c.legacy&&c.o.indexOf(v)<0&&c.legacy[v])v=c.legacy[v];return v||c.def||c.o[0];}
 function chkDone(r){var n=0;CHECKS.forEach(function(c){if(c.ok.indexOf(chkVal(r,c))>=0)n++;});return n;}
 function chkClass(c,v){return c.ok.indexOf(v)>=0?"s-done":(/Requested|Pending|Sent|Booked|In progress|Needed/.test(v)?"s-info":"s-cancel");}
 
@@ -1167,7 +1267,7 @@ function noteLines(r){
 function dShort(iso){if(!iso)return "";var p=iso.split("-");return p[2]+"/"+p[1];}
 function stampISO(ms){if(!ms)return "";var d=new Date(ms);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10);}
 function ckCell(r,k,extra){var c=CHECKS.filter(function(x){return x.k===k;})[0],v=chkVal(r,c);return ['c '+xlCls(c,v),esc(v)+(extra?" "+esc(extra):"")];}
-function xlCls(c,v){if(/^(Not started|Not sent|Not checked)$/.test(v))return "x-o";if(/^(Not needed|N\/A)$/.test(v))return "x-n";if(c.ok.indexOf(v)>=0)return "x-g";if(v==="Needed")return "x-r";return "x-a";}
+function xlCls(c,v){if(/^(Not started|Not sent|Not checked)$/.test(v))return "x-o";if(/^(Not needed|N\/A|No)$/.test(v))return "x-n";if(c.ok.indexOf(v)>=0)return "x-g";if(v==="Needed")return "x-r";return "x-a";}
 var HLCOL={client:[2],site:[3],jobNumber:[4],personnelName:[5,6],role:[7],tonnage:[8],mobDate:[10],mobMethod:[11],demobDate:[12],demobMethod:[13]};
 function hlCols(r){var o={};(r.changedFields||[]).forEach(function(k){(HLCOL[k==="*"?"personnelName":k]||[9]).forEach(function(i){o[i]=1;});});return o;}
 function hlLabels(keys){var L={personnelName:"Name",client:"Client",jobNumber:"Job number"};return (keys||[]).filter(function(k){return k!=="*";}).map(function(k){var f=CJL.concat(PERSF).filter(function(x){return x[0]===k;})[0];return L[k]||(f?f[1]:k);}).filter(function(v,i,a){return a.indexOf(v)===i;}).join(", ");}
@@ -1206,7 +1306,7 @@ function render(){
         ckCell(r,"flights"),ckCell(r,"accom"),
         ['c wrap',esc(r.travelDetails||""),r.travelDetails||""],
         ckCell(r,"das",r.dasDate&&chkVal(r,CHECKS[0])==="Booked"?dShort(r.dasDate):""),
-        ckCell(r,"medical"),ckCell(r,"mobPack"),
+        ckCell(r,"medical",r.medicalDate&&chkVal(r,CHECKS[1])==="Booked"?dShort(r.medicalDate):""),ckCell(r,"mobPack"),
         ckCell(r,"inductions",r.inductionDue&&chkVal(r,CHECKS[3])!=="Complete"&&chkVal(r,CHECKS[3])!=="N/A"?"due "+dShort(r.inductionDue):""),
         ckCell(r,"siteAccess"),ckCell(r,"training"),
         ['c note-all',notes.map(function(n){return '<div class="nl">'+(n.d?'<span class="nd">'+esc(n.d)+'</span> ':'')+esc(n.t)+'</div>';}).join("")],
@@ -1270,17 +1370,24 @@ function renderDrawer(){
   function card(cls,title,rows){var h=rowsHtml(rows);return h?'<section class="dcard '+cls+'"><h4>'+esc(title)+'</h4>'+h+'</section>':"";}
   var u=urgency(r),dd=daysUntil(r.mobDate),dueTag=u==="over"?'<span class="tag t-crit">'+Math.abs(dd)+'d ago</span>':u==="soon"?'<span class="tag t-warn">'+(dd===0?"Today":"In "+dd+"d")+'</span>':"";
   var travelNeeds=[r.needFlights?"Flights":"",r.needAccom?"Accommodation":""].filter(Boolean).join(" + ");
-  var facts=
-    card("c-req","Job & site",[["Client",r.client],["Site",r.site],["Job number",r.jobNumber?'<span class="mono">'+esc(r.jobNumber)+'</span>':"",1],["Project / shutdown",r.project],["Site contact",r.siteSup],["MRL Workgroup",r.mrlWorkgroup],["MRL Supervisor",r.mrlSup],["MRL SAMS approver / travel arranger",r.mrlSams]])+
-    card("c-time","Dates & travel",[["Mob",r.mobDate?'<b>'+esc(fmtDate(r.mobDate))+'</b> '+esc(r.mobMethod||"")+' '+dueTag:"",1],["Demob",r.demobDate?fmtDate(r.demobDate)+" "+(r.demobMethod||""):(r.demobMethod||"")],["Shift",r.shift],["Travelling from",r.depart],["Needs",travelNeeds],["Travel & accom details",r.travelDetails]])+
-    card("c-person","Personnel",[["Name",r.personnelName],["Role",r.role],["Crane tonnage",r.tonnage],["Employer",r.employer],["Mobile",r.phone],["BHP ERMS IO no.",r.bhpErms?'<span class="mono">'+esc(r.bhpErms)+'</span>':"",1]])+
-    card("c-who","Requested by",[["Name",r.requesterName],["Team",r.requesterCompany],["Email",r.requesterEmail],["CC",ccList(r).length?ccList(r).map(function(e){return '<span class="chip">'+esc(e)+'</span>';}).join(" "):"",1],["Received",(r.source||"")+(r.createdAt?" · "+fmtStamp(r.createdAt):"")]])+
-    (noteLines(r).length?'<section class="dcard c-notes"><h4>Notes</h4><div class="note-txt">'+noteLines(r).map(function(n){return '<div class="nl">'+(n.d?'<span class="nd">'+esc(n.d)+(n.by?' · '+esc(n.by):'')+'</span><br>':'')+esc(n.t)+'</div>';}).join("")+'</div></section>':"");
+  function tile(l,v,raw){return (v==null||String(v).trim()===""||v==="–")?"":'<div class="bk-tile"><span class="l">'+esc(l)+'</span><span class="v">'+(raw?v:esc(v))+'</span></div>';}
+  var perName=isTBA(r)?"TBA":(r.personnelName||"–");
+  var jobCard='<section class="bk-card bk-job"><h4>Job details</h4><div class="bk-tiles">'+
+    tile("Job number",r.jobNumber?'<span class="mono">'+esc(r.jobNumber)+'</span>':"",1)+tile("Client",r.client)+tile("Site",r.site)+tile("Project / shutdown",r.project)+
+    tile("Site contact",r.siteSup)+tile("Requested by",r.requesterName)+tile("Received",r.createdAt?fmtStamp(r.createdAt):"")+
+    tile("MRL Workgroup",r.mrlWorkgroup)+tile("MRL Supervisor",r.mrlSup)+tile("MRL SAMS approver / travel arranger",r.mrlSams)+'</div>'+
+    '<div class="bk-travs bk-per"><div class="bk-sub-h" style="border:0">Personnel</div><div class="bt-trav"><b>'+esc(perName)+'</b><span>'+esc([r.role,r.employer].filter(Boolean).join(" · "))+'</span></div>'+
+    '<div class="bk-tiles">'+tile("Crane tonnage",r.tonnage)+tile("BHP ERMS IO no.",r.bhpErms?'<span class="mono">'+esc(r.bhpErms)+'</span>':"",1)+'</div></div></section>';
+  var datesCard='<section class="bk-card bk-dates"><h4>Dates &amp; travel</h4><div class="bk-tiles">'+
+    tile("Mob",r.mobDate?'<b>'+esc(fmtDate(r.mobDate))+'</b> '+esc(r.mobMethod||"")+' '+dueTag:"",1)+
+    tile("Demob",r.demobDate?fmtDate(r.demobDate)+" "+(r.demobMethod||""):(r.demobMethod||""))+tile("Shift",r.shift)+tile("Travelling from",r.depart)+tile("Needs",travelNeeds)+tile("Travel & accom details",r.travelDetails)+'</div></section>';
+  var facts='<div class="bk-top">'+jobCard+'<div class="bk-reqs">'+datesCard+'</div></div>';
+  var notesHtml=noteLines(r).length?'<section class="pnl p-notes"><div class="section-h">Notes</div><div class="note-txt" style="font-size:12.5px">'+noteLines(r).map(function(n){return '<div class="nl">'+(n.d?'<span class="nd">'+esc(n.d)+(n.by?' · '+esc(n.by):'')+'</span><br>':'')+esc(n.t)+'</div>';}).join("")+'</div></section>':"";
   var dis=canWrite?"":" disabled";
   var cn=r.status==="cancel"&&(r.cancelReason||r.cancelledAt)?'<div class="cancel-note"><b>Cancelled</b>'+(r.cancelledAt?' '+esc(fmtStamp(r.cancelledAt)):'')+(r.cancelledBy?' by '+esc(r.cancelledBy):'')+(r.cancelReason?'<br>Reason: '+esc(r.cancelReason)+(r.cancelDetail?' – '+esc(r.cancelDetail):''):'')+'</div>':'';
   var pend=pendingFor(r),pendHtml=pend.length?'<div class="chg-pending"><b>'+pend.length+' change'+(pend.length>1?'s':'')+' waiting for the Mobilisation Team:</b>'+pend.map(function(c){return '<div>'+esc(chgSummary(c))+' <span class="sub">· '+esc(c.requestedBy||"")+'</span></div>';}).join("")+'</div>':'';
   var hlB=(r.changedFields&&r.changedFields.length)?'<div class="hl-banner"><span>Accepted change highlighted in the tracker: '+esc((r.changedFields.indexOf("*")>=0?"added to job"+(r.changedFields.length>1?", ":""):"")+hlLabels(r.changedFields))+'</span><button type="button" class="btn small" id="hlClear">Clear yellow highlight</button></div>':"";
-  var html=hlB+cn+pendHtml+'<div class="flow">'+flow+'</div><div class="dcards">'+facts+'</div>';
+  var html=hlB+cn+pendHtml+'<div class="flow">'+flow+'</div>'+facts+'<div class="bk-lower"><div class="bk-main">';
   if(isTBA(r)&&!CLOSED[r.status]&&canWrite)html+='<div class="pnl p-tba"><div class="section-h">Man this TBA line</div><p class="sub" style="margin:0 0 10px">Enter who is filling this '+esc(r.role||"")+' spot. The name replaces TBA in the tracker and is highlighted fluro yellow.</p>'+
     '<div class="row"><div class="field"><label for="tbName">Full name <span class="req">*</span></label><input id="tbName" list="personnelList" autocomplete="off" placeholder="Start typing a name"><span class="err">Enter the person\'s name.</span></div>'+
     '<div class="field"><label for="tbEmp">Employer / labour hire</label><input id="tbEmp" list="tbDivs"><datalist id="tbDivs">'+DIVS.map(function(d){return '<option value="'+esc(d)+'">';}).join("")+'</datalist></div>'+
@@ -1288,10 +1395,10 @@ function renderDrawer(){
     '<input id="tbPhone" type="hidden"></div>'+
     '<div class="actions"><button class="btn primary" type="button" id="tbSave">Save person</button></div></div>';
   html+='<section class="pnl p-comp"><div class="section-h">Compliance checklist <span class="sub" style="font-weight:500">· '+chkDone(r)+' of '+CHECKS.length+' done</span></div>'+
-    '<div class="crane-box"><div class="row">'+CHECKS.map(function(c){var v=chkVal(r,c);return '<div class="field"><label for="ck_'+c.k+'">'+esc(c.l)+' <span class="pill '+chkClass(c,v)+'" style="margin-left:4px">'+esc(v)+'</span></label><select id="ck_'+c.k+'" data-ck="'+c.k+'"'+dis+'>'+c.o.map(function(o){return '<option'+(o===v?" selected":"")+'>'+esc(o)+'</option>';}).join("")+'</select></div>';}).join("")+'</div>'+
-    '<div class="row"><div class="field"><label for="dDas">DAS booked for</label><input id="dDas" type="date" value="'+esc(r.dasDate||"")+'"'+dis+'></div>'+
-    '<div class="field"><label for="dInd">Inductions due</label><input id="dInd" type="date" value="'+esc(r.inductionDue||"")+'"'+dis+'></div></div></div></section>';
-  html+='<div class="pnl-row"><section class="pnl p-act"><div class="section-h">Action</div>'+
+    '<div class="crane-box"><div class="row">'+CHECKS.map(function(c){var v=chkVal(r,c);return '<div class="field"><label for="ck_'+c.k+'">'+esc(c.l)+' <span class="pill '+chkClass(c,v)+'" style="margin-left:4px">'+esc(v)+'</span></label><select id="ck_'+c.k+'" data-ck="'+c.k+'"'+dis+'>'+c.o.map(function(o){return '<option'+(o===v?" selected":"")+'>'+esc(o)+'</option>';}).join("")+'</select>'+
+      (CKDATE[c.k]?'<div class="ck-date"'+(v==="Booked"?'':' hidden')+'><label for="'+CKDATE[c.k].id+'">'+esc(CKDATE[c.k].l)+'</label><input id="'+CKDATE[c.k].id+'" type="date" value="'+esc(r[CKDATE[c.k].f]||"")+'"'+dis+'></div>':'')+'</div>';}).join("")+'</div>'+
+    '<div class="row"><div class="field"><label for="dInd">Inductions due</label><input id="dInd" type="date" value="'+esc(r.inductionDue||"")+'"'+dis+'></div></div></div></section>';
+  html+='<section class="pnl p-act"><div class="section-h">Action</div>'+
     '<div class="row"><div class="field"><label for="dStatus">Job Status</label><select id="dStatus"'+dis+'>'+STATUSES.map(function(x){return '<option value="'+x.k+'"'+(x.k===r.status?" selected":"")+'>'+esc(x.l)+'</option>';}).join("")+'</select><span class="hint">Mobilised unlocks once all '+CHECKS.length+' checklist items are done or N/A ('+chkDone(r)+' of '+CHECKS.length+' now).</span></div>'+
     '<div class="field"><label for="dAssign">Assigned to</label><select id="dAssign"'+dis+'><option value="">Unassigned</option>'+ASSIGNEES.concat(r.assignedTo&&ASSIGNEES.indexOf(r.assignedTo)<0?[r.assignedTo]:[]).map(function(n){return '<option'+(n===r.assignedTo?" selected":"")+'>'+esc(n)+'</option>';}).join("")+'</select></div></div>'+
     '<div class="row"><div class="field"><label for="dMob">Mob date</label><input id="dMob" type="date" value="'+esc(r.mobDate||"")+'"'+dis+'></div>'+
@@ -1309,14 +1416,12 @@ function renderDrawer(){
       '<label class="chk" style="margin-bottom:6px"><input type="checkbox" id="cMailReq" checked> Draft a cancellation email to the requester</label>'+
       '<div class="actions" style="margin-top:10px"><button class="btn danger-solid" type="button" id="cConfirm">Cancel request</button><button class="btn" type="button" id="cBack">Keep request</button></div>'+
     '</div>'+
-    '<p class="sub" id="dMsg" style="margin:8px 0 0"></p></section><section class="pnl p-mail"><div class="section-h">Email</div>'+
-    '<div class="actions"><button class="btn primary" type="button" id="dMailConf">Create mobilisation details email</button>'+
-    '<button class="btn" type="button" id="dMailInfo">Create info-needed email</button>'+
-    '<button class="btn" type="button" id="dMailTrain">Request training from Training Team</button></div>'+
-    '<p class="sub" style="margin:6px 0 0">Each button creates a draft in your Outlook Drafts folder for you to review and send. Mobilisation details and info-needed emails go to the requester with '+TEAM_BOX+', the team mailbox and CC list copied. The training request goes to '+TRAINING_BOX+' in their request template and marks Training / VOC as requested.</p>'+
+    '<p class="sub" id="dMsg" style="margin:8px 0 0"></p></section>';
+  var mailHtml='<section class="pnl p-mail"><div class="section-h">Email</div>'+
+    '<div class="actions"><button class="btn primary" type="button" id="dMailTrain">Request training from Training Team</button></div>'+
+    '<p class="sub" style="margin:6px 0 0">Creates a draft to '+TRAINING_BOX+' in your Outlook Drafts folder, in the Training Team\'s request template, for you to review and send. It also marks Training / VOC as requested.</p>'+
     '<p class="sub" id="dMailMsg" style="margin:6px 0 0"></p></section>';
-  if(!waiting(r)&&!CLOSED[r.status]&&canWrite)html+='</div>'+chgPanelHtml(r)+'<div class="pnl-row pnl-row-h">';
-  html+='<section class="pnl p-hist"><div class="section-h">History</div><ul class="log">'+(r.history||[]).slice().reverse().map(function(h){return '<li><time>'+fmtStamp(h.at)+(h.by?" · "+esc(h.by):"")+'</time>'+esc(h.text)+'</li>';}).join("")+'</ul></section></div>';
+  html+='</div><div class="bk-side">'+mailHtml+'<section class="pnl p-hist"><div class="section-h">History</div><ul class="log">'+(r.history||[]).slice().reverse().map(function(h){return '<li><time>'+fmtStamp(h.at)+(h.by?" · "+esc(h.by):"")+'</time>'+esc(h.text)+'</li>';}).join("")+'</ul></section>'+notesHtml+'</div></div>';
   $("dBody").innerHTML=html;
   if($("tbSave")){$("tbName").addEventListener("change",function(){var p=PIDX[$("tbName").value.trim().toLowerCase()];if(!p)return;if(!$("tbEmp").value&&p.d)$("tbEmp").value=p.d;if(!$("tbErms").value&&p.e)$("tbErms").value=p.e;});
     $("tbSave").addEventListener("click",function(){var nm=$("tbName").value.trim(),f=$("tbName").closest(".field");if(!nm||/^TBA$/i.test(nm)){f.classList.add("invalid");$("tbName").focus();return;}f.classList.remove("invalid");
@@ -1325,16 +1430,14 @@ function renderDrawer(){
       write(function(){return db.doc("requests/"+r.id).update(ch);}).then(function(){toast("Saved – "+nm+" now on the job");}).catch(function(e){toast(writeErr(e));b.disabled=false;});});}
   if($("hlClear"))$("hlClear").addEventListener("click",function(){var b=this;b.disabled=true;write(function(){return db.doc("requests/"+r.id).update({changedFields:[],updatedAt:Date.now(),history:(r.history||[]).concat([{at:Date.now(),by:myName(),text:"Yellow change highlight cleared"}])});}).then(function(){toast("Highlight cleared");}).catch(function(e){toast(writeErr(e));b.disabled=false;});});
   if(mailState.id===r.id&&$("dMailMsg"))$("dMailMsg").innerHTML=mailState.html;
+  Object.keys(CKDATE).forEach(function(k){var sel=$("ck_"+k);if(!sel)return;sel.addEventListener("change",function(){var w=sel.parentNode.querySelector(".ck-date");if(w){w.hidden=sel.value!=="Booked";if(!w.hidden){var i=w.querySelector("input");if(i&&!i.value)i.focus();}}});});
   $("dSave").addEventListener("click",function(){saveDrawer(r);});
   if($("dEdit"))$("dEdit").addEventListener("click",function(){startEdit(r);});
   if($("dCancel"))$("dCancel").addEventListener("click",function(){$("cancelBox").hidden=false;$("cReason").focus();});
   if($("dReinstate"))$("dReinstate").addEventListener("click",function(){reinstate(r,this);});
   $("cBack").addEventListener("click",function(){$("cancelBox").hidden=true;});
   $("cConfirm").addEventListener("click",function(){cancelRequest(r,this);});
-  $("dMailConf").addEventListener("click",function(){createDraft(r,confirmEmail(r),"Mobilisation details email",this);});
-  $("dMailInfo").addEventListener("click",function(){createDraft(r,infoEmail(r),"Info-needed email",this);});
   $("dMailTrain").addEventListener("click",function(){requestTraining(r,this);});
-  wireChgPanel(r);
 }
 function cancelRequest(r,btn){
   var reason=$("cReason").value,detail=$("cDetail").value.trim();
@@ -1407,12 +1510,13 @@ function saveDrawer(r){
     var tmp=Object.assign({},r,{checklist:c}),out=CHECKS.filter(function(k){return k.ok.indexOf(chkVal(tmp,k))<0;}).map(function(k){return k.l+" ("+chkVal(tmp,k)+")";});
     if(out.length){$("dMsg").innerHTML='<span style="color:var(--crit)"><b>Can\'t set Job Status to '+esc(st(ns).l)+' yet.</b> Still outstanding: '+esc(out.join(", "))+'. Mark each one done, or N/A / Not needed if it doesn\'t apply.</span>';toast("Not saved: "+out.length+" checklist item"+(out.length===1?"":"s")+" still outstanding");$("dMsg").scrollIntoView({block:"center",behavior:"smooth"});$("dStatus").value=r.status;return;}
   }
-  var nm=$("dMob").value,nd=$("dDemob").value,nt=$("dTravel").value.trim(),ndas=$("dDas").value,nind=$("dInd").value;
+  var nm=$("dMob").value,nd=$("dDemob").value,nt=$("dTravel").value.trim(),ndas=$("ck_das").value==="Booked"?$("dDas").value:(r.dasDate||""),nmed=$("ck_medical").value==="Booked"?$("dMedDate").value:(r.medicalDate||""),nind=$("dInd").value;
   if(nd&&nm&&nd<nm){$("dMsg").textContent="The demob date can't be before the mob date.";return;}
   if(nm!==(r.mobDate||"")){ch.mobDate=nm;log.push("Mob date: "+(nm?fmtDate(nm):"cleared"));}
   if(nd!==(r.demobDate||"")){ch.demobDate=nd;log.push("Demob date: "+(nd?fmtDate(nd):"cleared"));}
   if(nt!==(r.travelDetails||"")){ch.travelDetails=nt;log.push("Flights & accommodation details updated");}
   if(ndas!==(r.dasDate||"")){ch.dasDate=ndas;log.push("DAS booked for: "+(ndas?fmtDate(ndas):"cleared"));}
+  if(nmed!==(r.medicalDate||"")){ch.medicalDate=nmed;log.push("Medical booked for: "+(nmed?fmtDate(nmed):"cleared"));}
   if(nind!==(r.inductionDue||"")){ch.inductionDue=nind;log.push("Inductions due: "+(nind?fmtDate(nind):"cleared"));}
   if(note)log.push("Note: "+note);
   if(!log.length){$("dMsg").textContent="Nothing has changed.";return;}
@@ -1589,8 +1693,8 @@ $("reqForm").addEventListener("submit",function(e){
   $("submitBtn").disabled=true;
   people.reduce(function(chain,pf){return chain.then(function(){return nextRef().then(function(ref){
     var doc=Object.assign({ref:ref,status:"new",createdAt:now,updatedAt:now,createdBy:myId||""},pf,{
-      travelDetails:"",dasDate:"",inductionDue:"",
-      checklist:{flights:pf.needFlights?"Needed":"Not needed"},
+      travelDetails:"",dasDate:"",medicalDate:"",inductionDue:"",
+      checklist:{flights:"Pending",accom:"No"},
       history:[{at:now,by:myName(),text:"Request created ("+$("source").value+")"+(people.length>1?" with "+(people.length-1)+" other"+(people.length>2?"s":"")+" on job "+pf.jobNumber:"")},{at:now,by:myName(),text:"Assigned to "+pf.assignedTo}]});
     var refDoc=db.collection("requests").doc();
     return write(function(){return refDoc.set(doc);}).then(function(){done.push(pf.personnelName);});
@@ -1791,13 +1895,13 @@ function applyChange(c,btn){
     if(c.kind==="swap"){
       var ck=Object.assign({},chk(r)),keep={flights:ck.flights,accom:ck.accom};Object.keys(keep).forEach(function(k){if(keep[k]===undefined)delete keep[k];});
       var cf=(r.changedFields||[]).slice();Object.keys(np).forEach(function(k){if(np[k]!==r[k]&&cf.indexOf(k)<0)cf.push(k);});
-      p=write(function(){return db.doc("requests/"+r.id).update(Object.assign({},np,{checklist:keep,dasDate:"",inductionDue:"",updatedAt:now,changedFields:cf,
+      p=write(function(){return db.doc("requests/"+r.id).update(Object.assign({},np,{checklist:keep,dasDate:"",medicalDate:"",inductionDue:"",updatedAt:now,changedFields:cf,
         history:(r.history||[]).concat([{at:now,by:by,text:"Personnel change accepted"+who+": "+r.personnelName+" replaced by "+np.personnelName+". Compliance checklist reset for the new person."}])}));});
     }else if(c.kind==="add"){
       p=nextRef().then(function(ref){
         var base={};["source","requesterName","requesterCompany","teamMailbox","requesterEmail","client","site","jobNumber","project","siteSup","mrlWorkgroup","mrlSup","mrlSams","mobDate","mobMethod","shift","demobDate","demobMethod","depart","needFlights","needAccom","cc","assignedTo"].forEach(function(k){if(r[k]!==undefined)base[k]=r[k];});
-        var doc=Object.assign(base,np,{ref:ref,status:"new",createdAt:now,updatedAt:now,createdBy:c.createdBy||"",actionedDate:todayISO(),acceptedAt:now,acceptedBy:by,changedFields:["personnelName"],travelDetails:"",dasDate:"",inductionDue:"",notes:c.note||"",
-          checklist:{flights:base.needFlights?"Needed":"Not needed"},
+        var doc=Object.assign(base,np,{ref:ref,status:"new",createdAt:now,updatedAt:now,createdBy:c.createdBy||"",actionedDate:todayISO(),acceptedAt:now,acceptedBy:by,changedFields:["personnelName"],travelDetails:"",dasDate:"",medicalDate:"",inductionDue:"",notes:c.note||"",
+          checklist:{flights:"Pending",accom:"No"},
           history:[{at:now,by:by,text:"Added to job "+(r.jobNumber||"")+" by personnel change"+who+", accepted into tracker"}]});
         return write(function(){return db.collection("requests").doc().set(doc);});
       });
@@ -2177,7 +2281,7 @@ window.addEventListener("hashchange",fromHash);fromHash();
 (function(){
 "use strict";
 var $=function(id){return document.getElementById(id);};
-var STATUSES=[{k:"new",l:"Awaiting acceptance",c:"bs-new"},{k:"info",l:"Info needed",c:"bs-info"},{k:"prog",l:"Booking in progress",c:"bs-prog"},{k:"booked",l:"Booked",c:"bs-booked"},{k:"done",l:"Completed",c:"bs-done"},{k:"cancel",l:"Cancelled",c:"bs-cancel"}];
+var STATUSES=[{k:"new",l:"New",c:"bs-new"},{k:"info",l:"Info needed",c:"bs-info"},{k:"prog",l:"Booking in progress",c:"bs-prog"},{k:"booked",l:"Booked",c:"bs-booked"},{k:"done",l:"Completed",c:"bs-done"},{k:"cancel",l:"Cancelled",c:"bs-cancel"}];
 var CLOSED={done:1,cancel:1};
 var TYPES=[{k:"flights",l:"Flights",s:"fl"},{k:"accom",l:"Accommodation",s:"ac"},{k:"vehicle",l:"Vehicles",s:"ve"}];
 var BSTAT=["Not started","Requested","Booked","Not needed"];
@@ -2187,6 +2291,8 @@ var TEAM_MAIL={"Regional Mobilisation Team":"onboarding@gcswa.com.au","Regional 
 var db=null,user=null,myId=null,canWrite=true,rows=[],openId=null,tileFilter="",loaded=false,editingId=null;
 
 function st(k){for(var i=0;i<STATUSES.length;i++)if(STATUSES[i].k===k)return STATUSES[i];return STATUSES[0];}
+function bwait(r){return r.status==="new"&&!r.acceptedAt;}
+function stR(r){return bwait(r)?{k:"new",l:"Awaiting acceptance",c:"bs-new"}:st(r.status);}
 function tl(k){for(var i=0;i<TYPES.length;i++)if(TYPES[i].k===k)return TYPES[i];return {k:k,l:k,s:""};}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function initials(n){return String(n).trim().split(/\s+/).filter(function(p){return /^[A-Za-z]/.test(p);}).slice(0,2).map(function(p){return p[0]||"";}).join("").toUpperCase();}
@@ -2245,7 +2351,7 @@ window.addEventListener("hashchange",fromHash);fromHash();
 STATUSES.forEach(function(s){var o=document.createElement("option");o.value=s.k;o.textContent=s.l;$("bkFStatus").appendChild(o);});
 /* ---------- holding ---------- */
 function renderHold(){
-  var list=rows.filter(function(r){return r.status==="new";}).sort(function(a,b){return (a.createdAt||0)-(b.createdAt||0);}),box=$("bkHoldList"),bd=$("bkHoldCount");
+  var list=rows.filter(bwait).sort(function(a,b){return (a.createdAt||0)-(b.createdAt||0);}),box=$("bkHoldList"),bd=$("bkHoldCount");
   bd.hidden=!list.length;bd.textContent=list.length;
   if(!loaded){box.innerHTML='<div class="empty"><h3>Loading…</h3></div>';return;}
   if(!list.length){box.innerHTML='<div class="empty"><h3>No new booking requests waiting</h3><p>Requests from planners appear here until the Mobilisation Team accepts them.</p></div>';return;}
@@ -2270,8 +2376,8 @@ function renderHold(){
   box.querySelectorAll("[data-hdgo]").forEach(function(x){x.addEventListener("click",function(){decline(x.dataset.hdgo,x.closest(".decline-box"),x);});});
 }
 function accept(id,who,btn){
-  var r=rows.find(function(x){return x.id===id;});if(!r||r.status!=="new")return;btn.disabled=true;var now=Date.now(),by=myName();
-  var ch={status:"prog",acceptedAt:now,acceptedBy:by,updatedAt:now,history:(r.history||[]).concat([{at:now,by:by,text:"Accepted into the Bookings tracker"+(who?" and assigned to "+who:"")}])};if(who)ch.assignedTo=who;
+  var r=rows.find(function(x){return x.id===id;});if(!r||!bwait(r))return;btn.disabled=true;var now=Date.now(),by=myName();
+  var ch={status:"new",acceptedAt:now,acceptedBy:by,updatedAt:now,history:(r.history||[]).concat([{at:now,by:by,text:"Accepted into the Bookings tracker"+(who?" and assigned to "+who:"")}])};if(who)ch.assignedTo=who;
   write(function(){return db.doc("bookings/"+id).update(ch);}).then(function(){toast(r.ref+" accepted into the tracker");}).catch(function(e){toast(writeErr(e));btn.disabled=false;});
 }
 function decline(id,boxEl,btn){
@@ -2293,7 +2399,7 @@ function declineEmail(r){
 /* ---------- tracker ---------- */
 function renderSummary(){
   var open=rows.filter(function(r){return !CLOSED[r.status];});
-  var tiles=[{f:"",l:"In the tracker",n:open.filter(function(r){return r.status!=="new";}).length,c:"t-open"},{f:"hold",l:"New requests waiting to be accepted",n:open.filter(function(r){return r.status==="new";}).length,c:"t-new"},
+  var tiles=[{f:"",l:"In the tracker",n:open.filter(function(r){return !bwait(r);}).length,c:"t-open"},{f:"hold",l:"New requests waiting to be accepted",n:open.filter(bwait).length,c:"t-new"},
     {f:"info",l:"Waiting on info",n:open.filter(function(r){return r.status==="info";}).length,c:"t-info"},{f:"urgent",l:"Starts within 3 days, not booked",n:open.filter(function(r){return urgency(r)!=="";}).length,c:"t-crit"}];
   $("bkSummary").innerHTML=tiles.map(function(t){return '<button type="button" class="tile '+t.c+'" data-f="'+t.f+'" aria-pressed="'+(tileFilter===t.f&&t.f!==""?"true":"false")+'"><b>'+t.n+'</b><small>'+esc(t.l)+'</small></button>';}).join("");
   $("bkSummary").querySelectorAll(".tile").forEach(function(b){b.addEventListener("click",function(){var f=b.dataset.f;if(f==="hold"){show("hold");return;}tileFilter=(tileFilter===f)?"":f;if(f&&f!=="urgent"){$("bkFStatus").value=tileFilter;}else{$("bkFStatus").value="";}render();});});
@@ -2303,7 +2409,7 @@ function renderAssignees(){var sel=$("bkFAssignee"),cur=sel.value,names={};ASSIG
 function filtered(){
   var q=$("bkQ").value.trim().toLowerCase(),fs=$("bkFStatus").value,ft=$("bkFType").value,fa=$("bkFAssignee").value,mine=$("bkFMine").checked,closed=$("bkFClosed").checked;
   return rows.filter(function(r){
-    if(fs){if(r.status!==fs)return false;}else{if(r.status==="new")return false;if(!closed&&CLOSED[r.status])return false;}
+    if(bwait(r))return false;if(fs){if(r.status!==fs)return false;}else{if(!closed&&CLOSED[r.status])return false;}
     if(tileFilter==="urgent"&&urgency(r)==="")return false;
     if(ft&&!has(r,ft))return false;
     if(fa==="__none"&&r.assignedTo)return false;if(fa&&fa!=="__none"&&r.assignedTo!==fa)return false;
@@ -2319,7 +2425,7 @@ function render(){
     var s=st(r.status),u=urgency(r),sd=startDate(r),d=daysUntil(sd),n=travNames(r);
     var note=u==="over"?" · "+Math.abs(d)+"d ago":u==="soon"?(d===0?" · today":" · "+d+"d"):"";
     var chips=(r.types||[]).map(function(k){var bs=bstat(r,k);return '<span class="bt '+btCls(bs)+'" title="'+esc(tl(k).l+": "+bs)+'">'+esc(tl(k).l)+'</span>';}).join("");
-    return '<tr data-id="'+esc(r.id)+'" tabindex="0"><td class="ref">'+esc(r.ref)+'</td>'+
+    return '<tr data-id="'+esc(r.id)+'" tabindex="0"'+(r.status==="new"?' class="bk-new"':'')+'><td class="ref">'+esc(r.ref)+'</td>'+
       '<td><b>'+esc(n[0]||"–")+'</b>'+(n.length>1?' <span class="sub">+'+(n.length-1)+' more</span>':'')+'<div class="sub">'+esc(((r.travellers||[])[0]||{}).role||"")+'</div></td>'+
       '<td>'+chips+'</td><td class="ref">'+esc(r.jobNumber||"")+'</td>'+
       '<td class="due '+u+'">'+esc(fmtDate(sd)||"–")+esc(note)+'</td>'+
@@ -2347,34 +2453,37 @@ function rowsHtml(list){return list.filter(function(f){return f[1]!=null&&String
 function card(cls,title,list){var h=rowsHtml(list);return h?'<section class="dcard '+cls+'"><h4>'+esc(title)+'</h4>'+h+'</section>':"";}
 function typeRows(r,k){
   var f=r.flights||{},a=r.accom||{},v=r.vehicle||{},e=r.equipment||{};
-  if(k==="flights")return [["Route",(f.from||"")+" → "+(f.to||"")+(f.ret?" → "+(f.from||""):"")],["Out",(fmtDate(f.outDate)||"")+(f.outPref&&f.outPref!=="Any time"?" · "+f.outPref:"")],["Return",f.ret?(fmtDate(f.backDate)||"TBC")+(f.backPref&&f.backPref!=="Any time"?" · "+f.backPref:""):"One way"],["Type",f.type],["Extra baggage",f.baggage]];
+  if(k==="flights")return [["Route",(f.from||"")+" → "+(f.to||"")+(f.ret?" → "+(f.from||""):"")],["Out",(fmtDate(f.outDate)||"")+(f.outPref&&f.outPref!=="Any time"?" · "+f.outPref:"")],["Return",f.ret?(fmtDate(f.backDate)||"TBC")+(f.backPref&&f.backPref!=="Any time"?" · "+f.backPref:""):"One way"],["Type",f.type==="Commercial"?"GCSWA":f.type],["Extra baggage",f.baggage]];
   if(k==="accom")return [["Where",a.where],["Check-in",fmtDate(a.checkIn)],["Check-out",fmtDate(a.checkOut)],["Nights",a.checkIn&&a.checkOut?String(Math.max(0,daysUntil(a.checkOut)-daysUntil(a.checkIn))):""],["Type",a.type],["Rooms",a.rooms?String(a.rooms):""]];
   if(k==="vehicle")return [["Vehicle",(v.qty>1?v.qty+" x ":"")+(v.type||"")+(v.mineSpec?" · mine-spec":"")],["Pick up",(v.from||"")+(v.pickupDate?" · "+fmtDate(v.pickupDate):"")],["Return",fmtDate(v.returnDate)]];
   return [["Items",e.items],["Deliver to",e.to],["Needed by",fmtDate(e.neededDate)],["Off-hire",fmtDate(e.offDate)]];
 }
 function renderDrawer(){
   var r=rows.find(function(x){return x.id===openId;});if(!r){closeDrawer();return;}
-  var s=st(r.status),idx=STATUSES.findIndex(function(x){return x.k===s.k;}),dis=canWrite?"":" disabled";
+  var s=stR(r),idx=STATUSES.findIndex(function(x){return x.k===s.k;}),dis=canWrite?"":" disabled";
   $("bkDRef").innerHTML=esc(r.ref)+' <span class="pill '+s.c+'">'+esc(s.l)+'</span>';$("bkDTitle").textContent=titleOf(r);
   $("bkDSub").textContent=[r.jobNumber,r.site].filter(Boolean).join(" · ");
   var flow=STATUSES.filter(function(x){return x.k!=="cancel";}).map(function(x,i){var c=r.status==="cancel"?"":(i<idx?"past":i===idx?"on":"");return '<span class="'+c+'">'+esc(x.l)+'</span>';}).join("")+(r.status==="cancel"?'<span class="on">Cancelled</span>':'');
-  var trav=(r.travellers||[]).map(function(t){return '<div class="kv kv-t"><b>'+esc(t.name||"–")+'</b><span class="sub">'+esc([t.role,t.employer,t.mobile].filter(Boolean).join(" · "))+'</span></div>';}).join("");
-  var facts=card("c-job","Job",[["Job number",r.jobNumber?'<span class="mono">'+esc(r.jobNumber)+'</span>':"",1],["Site",r.site],["Project / shutdown",r.project],["PO / cost code",r.poNumber]])+
-    (trav?'<section class="dcard c-person"><h4>Traveller(s)</h4>'+trav+'</section>':"")+
-    (r.types||[]).map(function(k){var t=tl(k);return card("c-"+t.s,t.l+" · "+bstat(r,k),typeRows(r,k));}).join("")+
-    card("c-who","Requested by",[["Name",r.requesterName],["Team",r.requesterCompany],["Email",r.requesterEmail],["CC",ccList(r).map(function(e){return '<span class="chip">'+esc(e)+'</span>';}).join(" "),1],["Received",(r.source||"")+(r.createdAt?" · "+fmtStamp(r.createdAt):"")]])+
-    (r.notes?'<section class="dcard c-notes"><h4>Notes</h4><p class="note-txt">'+esc(r.notes)+'</p></section>':"");
+  var trav=(r.travellers||[]).map(function(t){return '<div class="bt-trav"><b>'+esc(t.name||"–")+'</b><span>'+esc([t.role,t.employer].filter(Boolean).join(" · "))+'</span></div>';}).join("");
+  function tile(l,v,raw){return (v==null||String(v).trim()==="")?"":'<div class="bk-tile"><span class="l">'+esc(l)+'</span><span class="v">'+(raw?v:esc(v))+'</span></div>';}
+  var jobCard='<section class="bk-card bk-job"><h4>Job details</h4><div class="bk-tiles">'+
+    tile("Job number",r.jobNumber?'<span class="mono">'+esc(r.jobNumber)+'</span>':"",1)+
+    tile("Requested by",r.requesterName)+
+    tile("Received",r.createdAt?fmtStamp(r.createdAt):"")+
+    (r.site?tile("Site",r.site):"")+'</div>'+
+    (trav?'<div class="bk-travs"><div class="bk-sub-h" style="border:0">Traveller'+((r.travellers||[]).length>1?'s ('+r.travellers.length+')':'')+'</div>'+trav+'</div>':"")+'</section>';
+  var reqCards=(r.types||[]).map(function(k){var t=tl(k);
+    return '<section class="bk-card bk-t-'+t.s+'"><h4>'+esc(t.l)+'</h4><div class="bk-tiles">'+
+      typeRows(r,k).map(function(x){return tile(x[0],x[1]);}).join("")+'</div></section>';}).join("");
+  var facts='<div class="bk-top">'+jobCard+'<div class="bk-reqs">'+reqCards+'</div></div>';
   var cn=r.status==="cancel"&&r.cancelReason?'<div class="cancel-note"><b>Cancelled</b>'+(r.cancelledAt?' '+esc(fmtStamp(r.cancelledAt)):'')+(r.cancelledBy?' by '+esc(r.cancelledBy):'')+'<br>Reason: '+esc(r.cancelReason)+(r.cancelDetail?' – '+esc(r.cancelDetail):'')+'</div>':'';
   var bk=(r.types||[]).map(function(k){var t=tl(k),b=(r.booking||{})[k]||{},stv=b.status||"Not started";
     return '<div class="bkb b-'+t.s+'" data-k="'+k+'"><h5>'+esc(t.l)+' <span class="bt '+btCls(stv)+'">'+esc(stv)+'</span></h5>'+
       '<div class="row"><div class="field"><label>Booking status</label><select data-f="status"'+dis+'>'+BSTAT.map(function(x){return '<option'+(x===stv?" selected":"")+'>'+x+'</option>';}).join("")+'</select></div>'+
       '<div class="field"><label>Supplier</label><input data-f="supplier" list="bkSuppList" value="'+esc(b.supplier||"")+'"'+dis+'></div>'+
-      '<div class="field"><label>Supplier email</label><input data-f="supplierEmail" type="email" value="'+esc(b.supplierEmail||"")+'"'+dis+'></div>'+
-      '<div class="field"><label>Confirmation no.</label><input data-f="conf" value="'+esc(b.conf||"")+'"'+dis+'></div></div>'+
-      '<div class="field"><label>Booking details (flight numbers, times, room, collection point)</label><textarea data-f="details" rows="2"'+dis+'>'+esc(b.details||"")+'</textarea></div>'+
-      '<div class="actions" style="margin:0 0 10px"><button type="button" class="btn small" data-supp="'+k+'">Request from supplier</button></div></div>';}).join("");
-  var html=cn+'<div class="flow">'+flow+'</div><div class="dcards">'+facts+'</div>'+
-    '<div class="pnl p-act"><div class="section-h">Action</div>'+
+      '<div class="field"><label>Gary PO</label><input data-f="garyPo" value="'+esc(b.garyPo||"")+'"'+dis+'></div></div></div>';}).join("");
+  var html=cn+'<div class="flow">'+flow+'</div>'+facts+
+    '<div class="bk-lower"><div class="pnl p-act"><div class="section-h">Action</div>'+
     '<div class="row"><div class="field"><label for="bkDStatus">Status</label><select id="bkDStatus"'+dis+'>'+STATUSES.map(function(x){return '<option value="'+x.k+'"'+(x.k===r.status?" selected":"")+'>'+esc(x.l)+'</option>';}).join("")+'</select></div>'+
     '<div class="field"><label for="bkDAssign">Assigned to (Mobilisation Team)</label><select id="bkDAssign"'+dis+'><option value="">Unassigned</option>'+ASSIGNEES.concat(r.assignedTo&&ASSIGNEES.indexOf(r.assignedTo)<0?[r.assignedTo]:[]).map(function(n){return '<option'+(n===r.assignedTo?" selected":"")+'>'+esc(n)+'</option>';}).join("")+'</select></div></div>'+
     bk+'<datalist id="bkSuppList">'+Object.keys(knownSuppliers()).sort().map(function(n){return '<option>'+esc(n)+'</option>';}).join("")+'</datalist>'+
@@ -2389,31 +2498,15 @@ function renderDrawer(){
       '<p class="sub">Remember to cancel anything already booked with suppliers.</p>'+
       '<div class="actions" style="margin-top:10px"><button class="btn danger-solid" type="button" id="bkCConfirm">Cancel request</button><button class="btn" type="button" id="bkCBack">Keep request</button></div></div>'+
     '<p class="sub" id="bkDMsg" style="margin:8px 0 0"></p></div>'+
-    '<div class="pnl p-mail"><div class="section-h">Email</div><div class="actions"><button class="btn primary" type="button" id="bkMailConf">Create confirmation email</button><button class="btn" type="button" id="bkMailInfo">Create info-needed email</button></div>'+
-    '<p class="sub" style="margin:6px 0 0">Each button creates a draft in your Outlook Drafts folder to review and send. Requester emails copy '+esc(PLANNING)+', the requester\'s team mailbox and the CC list.</p><div class="sub" id="bkMailMsg" style="margin:6px 0 0"></div></div>'+
-    '<div class="pnl p-hist"><div class="section-h">History</div><ul class="log">'+(r.history||[]).slice().reverse().map(function(h){return '<li><time>'+fmtStamp(h.at)+(h.by?" · "+esc(h.by):"")+'</time>'+esc(h.text)+'</li>';}).join("")+'</ul></div>';
+    '<div class="bk-side"><div class="pnl p-hist"><div class="section-h">History</div><ul class="log">'+(r.history||[]).slice().reverse().map(function(h){return '<li><time>'+fmtStamp(h.at)+(h.by?" · "+esc(h.by):"")+'</time>'+esc(h.text)+'</li>';}).join("")+'</ul></div>'+
+    (r.notes?'<div class="pnl p-notes"><div class="section-h">Notes</div><p class="note-txt" style="margin:0;white-space:pre-wrap;font-size:13.5px">'+esc(r.notes)+'</p></div>':'')+'</div></div>';
   $("bkDBody").innerHTML=html;
-  if(mailState.id===r.id)$("bkMailMsg").innerHTML=mailState.html;
   $("bkDSave").addEventListener("click",function(){save(r);});
   if($("bkDEdit"))$("bkDEdit").addEventListener("click",function(){startEdit(r);});
   if($("bkDCancel"))$("bkDCancel").addEventListener("click",function(){$("bkCancelBox").hidden=false;$("bkCReason").focus();});
   if($("bkDReinstate"))$("bkDReinstate").addEventListener("click",function(){reinstate(r,this);});
   $("bkCBack").addEventListener("click",function(){$("bkCancelBox").hidden=true;});
   $("bkCConfirm").addEventListener("click",function(){cancelReq(r,this);});
-  $("bkMailConf").addEventListener("click",function(){createDraft(r,confEmail(r),"Confirmation email",this);});
-  $("bkMailInfo").addEventListener("click",function(){createDraft(r,infoEmail(r),"Info-needed email",this);});
-  $("bkDBody").querySelectorAll(".bkb").forEach(function(box){
-    var sup=box.querySelector('[data-f=supplier]'),em=box.querySelector('[data-f=supplierEmail]');
-    sup.addEventListener("input",function(){var k=knownSuppliers()[sup.value.trim()];if(k&&!em.value)em.value=k;});
-  });
-  $("bkDBody").querySelectorAll("[data-supp]").forEach(function(b){b.addEventListener("click",function(){
-    var k=b.dataset.supp,v=readBk()[k];
-    if(!validEmail(v.supplierEmail||"")){mailMsg("Add the supplier's email address in the "+tl(k).l+" booking first.");var el=document.querySelector('.bkb[data-k="'+k+'"] [data-f=supplierEmail]');if(el)el.focus();return;}
-    createDraft(r,suppEmail(r,k,v),tl(k).l+" supplier request",b,function(){
-      var cur=(r.booking||{})[k]||{},nb=Object.assign({},r.booking||{});nb[k]=Object.assign({},cur,{supplier:v.supplier,supplierEmail:v.supplierEmail,status:(cur.status||"Not started")==="Not started"?"Requested":cur.status});
-      return db.doc("bookings/"+r.id).update({booking:nb,status:r.status==="new"?"prog":r.status,updatedAt:Date.now()}).catch(function(){});
-    });
-  });});
 }
 function quickDone(b){
   if(!b.classList.contains("arm")){b.classList.add("arm");b.textContent="Confirm complete?";clearTimeout(b._t);b._t=setTimeout(function(){b.classList.remove("arm");b.textContent="✓ Complete";},4000);return;}
@@ -2427,9 +2520,9 @@ function save(r){
   var ch={},log=[],ns=$("bkDStatus").value,na=$("bkDAssign").value,note=$("bkDNote").value.trim(),nb=readBk(),old=r.booking||{},bch=false;
   Object.keys(nb).forEach(function(k){var o=old[k]||{},n=nb[k],diff=[];
     if(n.status!==(o.status||"Not started"))diff.push(n.status);
-    ["supplier","supplierEmail","conf","details"].forEach(function(f){if((n[f]||"")!==(o[f]||""))diff.push(f==="conf"?"confirmation "+(n.conf||"cleared"):f==="supplier"?"supplier "+(n.supplier||"cleared"):f==="details"?"details updated":"supplier email");});
+    ["supplier","conf","details","garyPo"].forEach(function(f){if(!(f in n))return;if((n[f]||"")!==(o[f]||""))diff.push(f==="conf"?"confirmation "+(n.conf||"cleared"):f==="supplier"?"supplier "+(n.supplier||"cleared"):f==="garyPo"?"Gary PO "+(n.garyPo||"cleared"):"details updated");});
     if(diff.length){bch=true;log.push(tl(k).l+": "+diff.join(", "));}});
-  if(bch)ch.booking=Object.assign({},old,nb);
+  if(bch){ch.booking=Object.assign({},old);Object.keys(nb).forEach(function(k){ch.booking[k]=Object.assign({},old[k]||{},nb[k]);});}
   var allDone=(r.types||[]).length&&(r.types||[]).every(function(k){var s=(nb[k]||{}).status;return s==="Booked"||s==="Not needed";});
   if(allDone&&ns===r.status&&(r.status==="new"||r.status==="info"||r.status==="prog")){ns="booked";log.push("Everything booked");}
   if(!allDone&&bch&&ns===r.status&&r.status==="new"&&Object.keys(nb).some(function(k){return nb[k].status==="Requested";}))ns="prog";
@@ -2447,7 +2540,7 @@ function cancelReq(r,btn){
   var now=Date.now(),by=myName(),mail=$("bkCMail").checked;
   var ch={status:"cancel",prevStatus:r.status,cancelReason:reason,cancelDetail:detail,cancelledAt:now,cancelledBy:by,updatedAt:now,history:(r.history||[]).concat([{at:now,by:by,text:"Cancelled. Reason: "+reason+(detail?" – "+detail:"")}])};
   btn.disabled=true;
-  write(function(){return db.doc("bookings/"+r.id).update(ch);}).then(function(){toast(r.ref+" cancelled");if(mail){var rc=Object.assign({},r,ch);return createDraft(rc,cancelEmail(rc),"Cancellation email",$("bkMailConf")||btn);}})
+  write(function(){return db.doc("bookings/"+r.id).update(ch);}).then(function(){toast(r.ref+" cancelled");if(mail){var rc=Object.assign({},r,ch);return createDraft(rc,cancelEmail(rc),"Cancellation email",btn);}})
     .catch(function(e){$("bkDMsg").textContent=writeErr(e);btn.disabled=false;});
 }
 function reinstate(r,btn){var now=Date.now(),back=r.prevStatus&&r.prevStatus!=="cancel"?r.prevStatus:"new";btn.disabled=true;
@@ -2596,7 +2689,7 @@ function startEdit(r){
   $("bkJob").value=r.jobNumber||"";
   document.querySelectorAll("#bkTypes input").forEach(function(c){c.checked=has(r,c.value);});typesChanged();
   $("bkTravRows").innerHTML="";(r.travellers&&r.travellers.length?r.travellers:[{}]).forEach(addTrav);
-  var f=r.flights||{};if(r.flights){$("flFrom").value=f.from||"";$("flTo").value=f.to||"";$("flType").value=f.type||"Commercial";$("flOut").value=f.outDate||"";$("flOutPref").value=f.outPref||"Any time";$("flRet").checked=!!f.ret;$("flRetRow").hidden=!f.ret;$("flBack").value=f.backDate||"";$("flBackPref").value=f.backPref||"Any time";$("flBag").value=f.baggage||"";}
+  var f=r.flights||{};if(r.flights){$("flFrom").value=f.from||"";$("flTo").value=f.to||"";$("flType").value=(!f.type||f.type==="Commercial")?"GCSWA":f.type;$("flOut").value=f.outDate||"";$("flOutPref").value=f.outPref||"Any time";$("flRet").checked=!!f.ret;$("flRetRow").hidden=!f.ret;$("flBack").value=f.backDate||"";$("flBackPref").value=f.backPref||"Any time";$("flBag").value=f.baggage||"";}
   var a=r.accom||{};if(r.accom){$("acWhere").value=a.where||"";$("acIn").value=a.checkIn||"";$("acOut").value=a.checkOut||"";$("acType").value=a.type||"Any";$("acRooms").value=a.rooms||"";}
   var v=r.vehicle||{};if(r.vehicle){$("veType").value=v.type||"";$("veQty").value=v.qty||1;$("veMine").checked=!!v.mineSpec;$("veFrom").value=v.from||"";$("veStart").value=v.pickupDate||"";$("veEnd").value=v.returnDate||"";}
   $("bkNotes").value=r.notes||"";$("bkCC").value=(r.cc||[]).join(", ");
