@@ -694,9 +694,10 @@ aside.drawer:is(#bkDrawer,#drawer).show{transform:translate(-50%,-50%);opacity:1
       <button role="tab" id="tab-hold" aria-selected="false" data-view="hold">New Jobs &amp; Changes <span class="tab-badge" id="holdCount" hidden></span></button>
       <button role="tab" id="tab-new" aria-selected="false" data-view="new">Job Request</button>
       <button role="tab" id="tab-change" aria-selected="false" data-view="change">Change a Job</button>
+      <button role="tab" id="tab-stats" aria-selected="false" data-view="stats" hidden>Stats</button>
       <button role="tab" id="tab-process" aria-selected="false" data-view="process">How it works</button>
     </nav>
-    <nav class="tabs" id="bkTabs" role="tablist" hidden><button role="tab" data-bview="tracker" aria-selected="true">Tracker</button><button role="tab" data-bview="hold" aria-selected="false">New Requests <span class="tab-badge" id="bkHoldCount" hidden></span></button><button role="tab" data-bview="new" aria-selected="false">Request a booking</button><button role="tab" data-bview="process" aria-selected="false">How it works</button></nav>
+    <nav class="tabs" id="bkTabs" role="tablist" hidden><button role="tab" data-bview="tracker" aria-selected="true">Tracker</button><button role="tab" data-bview="hold" aria-selected="false">New Requests <span class="tab-badge" id="bkHoldCount" hidden></span></button><button role="tab" data-bview="new" aria-selected="false">Request a booking</button><button role="tab" id="bktab-stats" data-bview="stats" aria-selected="false" hidden>Stats</button><button role="tab" data-bview="process" aria-selected="false">How it works</button></nav>
   </div>
 </header>
 
@@ -883,6 +884,7 @@ aside.drawer:is(#bkDrawer,#drawer).show{transform:translate(-50%,-50%);opacity:1
   </section>
 
   <!-- PROCESS -->
+  <section id="view-stats" class="view stats-view" aria-labelledby="tab-stats"><div id="statsBody"></div></section>
   <section id="view-process" class="view process" aria-labelledby="tab-process">
     <h2>Mobilisation request process</h2>
     <p>All mobilisation requests for GCS, KGC and labour hire personnel come through this portal, replacing the per-client tabs in the bookings tracker. Everyone sees the same list, so nothing sits in one person's inbox or spreadsheet.</p>
@@ -1053,6 +1055,7 @@ aside.drawer:is(#bkDrawer,#drawer).show{transform:translate(-50%,-50%);opacity:1
     </form>
   </section>
 
+  <section id="bkv-stats" class="bkview stats-view"><div id="bkStatsBody"></div></section>
   <section id="bkv-process" class="bkview process">
     <h2>Regional booking process</h2>
     <p>All logistics bookings for personnel attending regional works come through this dashboard. Planners request flights, accommodation and vehicles for personnel attending works, and the Mobilisation Team books them. It is for internal use only, not for clients.</p>
@@ -1110,6 +1113,164 @@ aside.drawer:is(#bkDrawer,#drawer).show{transform:translate(-50%,-50%);opacity:1
 <script src="msal-browser.min.js"></script>
 <script>window.GCS_CONFIG={clientId:"c7e70e32-ed49-494e-a7f1-961da54965a5",tenantId:"57748ca0-bc92-41ba-9b24-cb0499aa80a4",siteHost:"generalcraneserviceswa.sharepoint.com",sitePath:"/sites/08nwregionoperations",lists:{requests:"Regional Mobilisation Requests",changes:"Regional Mobilisation Changes",bookings:"Regional Booking Requests",_config:"Regional Dashboard Config"},editors:["emma.field@gcswa.com.au","caitlin.ross@gcswa.com.au","renee.chapple@gcswa.com.au","rhiannon.swan@gcswa.com.au","megan.breetzke@gcswa.com.au","laura.fallon@gcswa.com.au","chezarn.taylor@gcswa.com.au"]};</script>
 <script src="gcs-runtime.js"></script>
+<script>
+/* ===== Shared stats renderer (Mobilisation + Bookings) ===== */
+window.GCSStats=(function(){
+  var DAY=86400000;
+  function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+  function rangeStart(k){var n=new Date();n.setHours(0,0,0,0);
+    if(k==="30")return n.getTime()-29*DAY;if(k==="90")return n.getTime()-89*DAY;
+    if(k==="year")return new Date(n.getFullYear(),0,1).getTime();if(k==="month")return new Date(n.getFullYear(),n.getMonth(),1).getTime();return 0;}
+  function histAt(r,re){var h=(r.history||[]);for(var i=0;i<h.length;i++){if(re.test(h[i].text||""))return h[i].at;}return null;}
+  function avg(a){return a.length?a.reduce(function(x,y){return x+y;},0)/a.length:null;}
+  function dur(ms){if(ms==null)return "–";var h=ms/3600000;if(h<1)return Math.max(1,Math.round(h*60))+" min";if(h<48)return (Math.round(h*10)/10)+" hrs";return (Math.round(h/24*10)/10)+" days";}
+  function pct(a,b){return b?Math.round(a/b*100)+"%":"–";}
+  function count(list,fn){var m={};list.forEach(function(r){var k=fn(r);if(k==null||k==="")k="(not set)";[].concat(k).forEach(function(x){m[x]=(m[x]||0)+1;});});return Object.keys(m).map(function(k){return [k,m[k]];}).sort(function(a,b){return b[1]-a[1];});}
+  function bars(rows,opt){opt=opt||{};if(!rows.length)return '<p class="st-empty">Nothing in this period.</p>';var mx=Math.max.apply(null,rows.map(function(r){return r[1];}))||1;
+    return '<div class="st-bars">'+rows.slice(0,opt.max||10).map(function(r){return '<div class="st-bar"><span class="st-bl" title="'+esc(r[0])+'">'+esc(r[0])+'</span><span class="st-bt"><i style="width:'+Math.max(2,r[1]/mx*100)+'%;'+(opt.color?'background:'+opt.color:'')+'"></i></span><span class="st-bn">'+r[1]+'</span></div>';}).join("")+'</div>';}
+  function weekly(list,from){var now=Date.now(),start=from||(list.length?Math.min.apply(null,list.map(function(r){return r.createdAt||now;})):now);
+    var d=new Date(Math.max(start,now-25*7*DAY));d.setHours(0,0,0,0);d=new Date(d.getTime()-((d.getDay()+6)%7)*DAY);
+    var wk=[];for(var t=d.getTime();t<=now;t+=7*DAY)wk.push({t:t,n:0});
+    list.forEach(function(r){for(var i=wk.length-1;i>=0;i--){if((r.createdAt||0)>=wk[i].t){wk[i].n++;break;}}});
+    var mx=Math.max.apply(null,wk.map(function(w){return w.n;}))||1;
+    return '<div class="st-weeks">'+wk.map(function(w,i){var dt=new Date(w.t);return '<div class="st-wk" title="Week of '+dt.toLocaleDateString("en-AU",{day:"2-digit",month:"short"})+': '+w.n+'"><span class="st-wn">'+(w.n||"")+'</span><i style="height:'+(w.n?Math.max(4,w.n/mx*100):0)+'%"></i><span class="st-wl">'+((wk.length<=10||i%Math.ceil(wk.length/8)===0)?dt.toLocaleDateString("en-AU",{day:"2-digit",month:"2-digit"}):"&nbsp;")+'</span></div>';}).join("")+'</div><p class="st-note">Requests received per week (week starting Monday).</p>';}
+  function tile(l,v,s,cls){return '<div class="st-tile '+(cls||"")+'"><span class="st-tl">'+esc(l)+'</span><b>'+v+'</b>'+(s?'<span class="st-ts">'+s+'</span>':'')+'</div>';}
+  function card(t,body,sub){return '<section class="st-card"><h4>'+esc(t)+(sub?' <span>'+esc(sub)+'</span>':'')+'</h4>'+body+'</section>';}
+  function head(el,title,key){var cur=el.dataset.range||"90";
+    return '<div class="st-head"><h2>'+esc(title)+'</h2><label>Period <select class="st-range">'+[["30","Last 30 days"],["90","Last 90 days"],["month","This month"],["year","This year"],["all","All time"]].map(function(o){return '<option value="'+o[0]+'"'+(o[0]===cur?" selected":"")+'>'+o[1]+'</option>';}).join("")+'</select></label><button type="button" class="btn small st-csv">Download CSV</button></div>';}
+  function wire(el,redraw,csv){var s=el.querySelector(".st-range");if(s)s.addEventListener("change",function(){el.dataset.range=s.value;redraw();});
+    var b=el.querySelector(".st-csv");if(b)b.addEventListener("click",function(){var blob=new Blob([csv()],{type:"text/csv"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=(el.id||"stats")+"-"+new Date().toISOString().slice(0,10)+".csv";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);});}
+  function csvOf(rows){return rows.map(function(r){return r.map(function(c){c=String(c==null?"":c);return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c;}).join(",");}).join("\n");}
+  function iso(ms){return ms?new Date(ms).toISOString().slice(0,16).replace("T"," "):"";}
+
+  /* ---------- Mobilisation ---------- */
+  function mob(el,o){
+    o.assignees=o.assignees||[];var isAcc=function(r){return o.waiting?!o.waiting(r):!!r.acceptedAt;};var from=rangeStart(el.dataset.range||"90"),all=o.docs||[],now=Date.now();
+    var inR=all.filter(function(r){return (r.createdAt||0)>=from;});
+    var acc=inR.filter(isAcc);
+    var mobAt=function(r){return histAt(r,/→ Mobilised/);};
+    var mobbed=all.filter(function(r){var t=mobAt(r);return t&&t>=from;});
+    var tAcc=acc.filter(function(r){return r.acceptedAt;}).map(function(r){return r.acceptedAt-r.createdAt;}).filter(function(x){return x>=0;});
+    var tMob=mobbed.filter(function(r){return r.acceptedAt;}).map(function(r){return mobAt(r)-r.acceptedAt;}).filter(function(x){return x>=0;});
+    var onTime=mobbed.filter(function(r){return r.mobDate&&mobAt(r)<=new Date(r.mobDate+"T23:59:59").getTime();});
+    var withDate=mobbed.filter(function(r){return r.mobDate;});
+    var open=all.filter(function(r){return isAcc(r)&&!o.closed[r.status]&&r.status!=="mob";});
+    var overdue=open.filter(function(r){return r.mobDate&&new Date(r.mobDate+"T23:59:59").getTime()<now;});
+    var cancels=inR.filter(function(r){return r.status==="cancel";});
+    var h=head(el,"Mobilisation stats");
+    h+='<div class="st-tiles">'+tile("Requests received",inR.length,acc.length+" accepted")+tile("Mobilised",mobbed.length,"in this period")+
+      tile("Avg time to accept",dur(avg(tAcc)),"received → accepted")+tile("Avg accept → mobilised",dur(avg(tMob)),tMob.length+" jobs")+
+      tile("Ready by mob date",pct(onTime.length,withDate.length),onTime.length+" of "+withDate.length+" mobilised on time",onTime.length<withDate.length?"warn":"")+
+      tile("Open now",open.length,overdue.length+" past mob date",overdue.length?"crit":"")+'</div>';
+    h+='<h3 class="st-sec">Volume</h3><div class="st-grid">'+card("Requests per week",weekly(inR,from))+
+      card("By client",bars(count(inR,function(r){return r.client;})))+card("By site",bars(count(inR,function(r){return r.site;})))+
+      card("By requester",bars(count(inR,function(r){return r.requesterName;})))+card("By role",bars(count(inR,function(r){return r.role;})))+'</div>';
+    var who=o.assignees.concat(all.map(function(r){return r.assignedTo;}).filter(function(a){return a&&o.assignees.indexOf(a)<0;})).filter(function(v,i,a){return a.indexOf(v)===i;}).filter(function(a){return o.assignees.indexOf(a)>=0||open.some(function(r){return r.assignedTo===a;})||mobbed.some(function(r){return r.assignedTo===a;});});
+    var wl='<table class="st-t"><thead><tr><th>Assigned to</th><th>Open now</th><th>Past mob date</th><th>Mobilised (period)</th><th>Avg accept → mobilised</th></tr></thead><tbody>'+
+      who.concat(["(unassigned)"]).map(function(a){var f=function(r){return a==="(unassigned)"?!r.assignedTo:r.assignedTo===a;};var m=mobbed.filter(f),tm=m.filter(function(r){return r.acceptedAt;}).map(function(r){return mobAt(r)-r.acceptedAt;});
+        return '<tr><td><b>'+esc(a)+'</b></td><td>'+open.filter(f).length+'</td><td>'+overdue.filter(f).length+'</td><td>'+m.length+'</td><td>'+dur(avg(tm))+'</td></tr>';}).join("")+'</tbody></table>';
+    h+='<h3 class="st-sec">Workload</h3><div class="st-grid g1">'+card("By team member",wl)+'</div>';
+    var outOpen=count(open,function(r){return o.outstanding(r);}),outOver=count(overdue,function(r){return o.outstanding(r);});
+    h+='<h3 class="st-sec">Bottlenecks</h3><div class="st-grid">'+card("Outstanding on open jobs",bars(outOpen,{color:"#B0812A"}),"checklist items not done")+
+      card("Holding up jobs past mob date",bars(outOver,{color:"#B04A52"}),overdue.length+" jobs")+
+      card("Open jobs by status",bars(count(open,function(r){return o.statusLabel(r.status);})))+
+      card("Cancellations",bars(count(cancels,function(r){return r.cancelReason;}),{color:"#6B7280"}),cancels.length+" in period")+'</div>';
+    el.innerHTML=h;
+    wire(el,function(){mob(el,o);},function(){return csvOf([["Ref","Job number","Client","Site","Person","Role","Requester","Assigned to","Status","Received","Accepted","Mobilised","Mob date","Outstanding"]].concat(inR.map(function(r){return [r.ref,r.jobNumber,r.client,r.site,r.personnelName,r.role,r.requesterName,r.assignedTo,o.statusLabel(r.status),iso(r.createdAt),iso(r.acceptedAt),iso(mobAt(r)),r.mobDate,o.outstanding(r).join("; ")];})));});
+  }
+
+  /* ---------- Bookings ---------- */
+  function bk(el,o){
+    o.assignees=o.assignees||[];var isAcc=function(r){return o.waiting?!o.waiting(r):!!r.acceptedAt;};var from=rangeStart(el.dataset.range||"90"),all=o.docs||[],now=Date.now();
+    var inR=all.filter(function(r){return (r.createdAt||0)>=from;});
+    var acc=inR.filter(isAcc);
+    var bookedAt=function(r){return histAt(r,/→ Booked|Everything booked/);};
+    var booked=all.filter(function(r){var t=bookedAt(r);return t&&t>=from;});
+    var tAcc=acc.filter(function(r){return r.acceptedAt;}).map(function(r){return r.acceptedAt-r.createdAt;}).filter(function(x){return x>=0;});
+    var tBk=booked.filter(function(r){return r.acceptedAt;}).map(function(r){return bookedAt(r)-r.acceptedAt;}).filter(function(x){return x>=0;});
+    var withDate=booked.filter(function(r){return o.startDate(r);}),onTime=withDate.filter(function(r){return bookedAt(r)<=new Date(o.startDate(r)+"T00:00:00").getTime();});
+    var open=all.filter(function(r){return isAcc(r)&&!o.closed[r.status]&&r.status!=="booked";});
+    var late=open.filter(function(r){var s=o.startDate(r);return s&&new Date(s+"T23:59:59").getTime()<now+3*DAY;});
+    var cancels=inR.filter(function(r){return r.status==="cancel";});
+    var h=head(el,"Bookings stats");
+    h+='<div class="st-tiles">'+tile("Requests received",inR.length,acc.length+" accepted")+tile("Fully booked",booked.length,"in this period")+
+      tile("Avg time to accept",dur(avg(tAcc)),"received → accepted")+tile("Avg accept → booked",dur(avg(tBk)),tBk.length+" bookings")+
+      tile("Booked before travel",pct(onTime.length,withDate.length),onTime.length+" of "+withDate.length,onTime.length<withDate.length?"warn":"")+
+      tile("Open now",open.length,late.length+" start within 3 days",late.length?"crit":"")+'</div>';
+    h+='<h3 class="st-sec">Volume</h3><div class="st-grid">'+card("Requests per week",weekly(inR,from))+
+      card("By booking type",bars(count(inR,function(r){return (r.types||[]).map(o.typeLabel);})))+
+      card("By requester",bars(count(inR,function(r){return r.requesterName;})))+
+      card("By supplier",bars(count(inR,function(r){return Object.keys(r.booking||{}).map(function(k){return (r.booking[k]||{}).supplier;}).filter(Boolean);})))+'</div>';
+    var who=o.assignees.concat(all.map(function(r){return r.assignedTo;}).filter(function(a){return a&&o.assignees.indexOf(a)<0;})).filter(function(v,i,a){return a.indexOf(v)===i;}).filter(function(a){return o.assignees.indexOf(a)>=0||open.some(function(r){return r.assignedTo===a;})||booked.some(function(r){return r.assignedTo===a;});});
+    var wl='<table class="st-t"><thead><tr><th>Assigned to</th><th>Open now</th><th>Starting within 3 days</th><th>Booked (period)</th><th>Avg accept → booked</th></tr></thead><tbody>'+
+      who.concat(["(unassigned)"]).map(function(a){var f=function(r){return a==="(unassigned)"?!r.assignedTo:r.assignedTo===a;};var b=booked.filter(f),tb=b.filter(function(r){return r.acceptedAt;}).map(function(r){return bookedAt(r)-r.acceptedAt;});
+        return '<tr><td><b>'+esc(a)+'</b></td><td>'+open.filter(f).length+'</td><td>'+late.filter(f).length+'</td><td>'+b.length+'</td><td>'+dur(avg(tb))+'</td></tr>';}).join("")+'</tbody></table>';
+    h+='<h3 class="st-sec">Workload</h3><div class="st-grid g1">'+card("By team member",wl)+'</div>';
+    var stuck=count(open,function(r){return (r.types||[]).filter(function(k){var s=((r.booking||{})[k]||{}).status||"Not started";return s!=="Booked"&&s!=="Not needed";}).map(function(k){return o.typeLabel(k)+" – "+(((r.booking||{})[k]||{}).status||"Not started");});});
+    var noPo=count(all.filter(function(r){return (r.createdAt||0)>=from&&r.status!=="cancel";}),function(r){return (r.types||[]).filter(function(k){var b=(r.booking||{})[k]||{};return b.status==="Booked"&&!b.garyPo;}).map(function(k){return o.typeLabel(k);});});
+    h+='<h3 class="st-sec">Bottlenecks</h3><div class="st-grid">'+card("Not yet booked on open requests",bars(stuck,{color:"#B0812A"}),"by type and booking status")+
+      card("Open requests by status",bars(count(open,function(r){return o.statusLabel(r.status);})))+
+      card("Booked without a Gary PO",bars(noPo,{color:"#B04A52"}))+
+      card("Cancellations & declines",bars(count(cancels,function(r){return r.cancelReason;}),{color:"#6B7280"}),cancels.length+" in period")+'</div>';
+    el.innerHTML=h;
+    wire(el,function(){bk(el,o);},function(){return csvOf([["Ref","Job number","Travellers","Types","Requester","Assigned to","Status","Received","Accepted","Booked","Needed from","Suppliers","Gary POs"]].concat(inR.map(function(r){var b=r.booking||{};return [r.ref,r.jobNumber,(r.travellers||[]).map(function(t){return t.name;}).join("; "),(r.types||[]).map(o.typeLabel).join("; "),r.requesterName,r.assignedTo,o.statusLabel(r.status),iso(r.createdAt),iso(r.acceptedAt),iso(bookedAt(r)),o.startDate(r)||"",Object.keys(b).map(function(k){return b[k].supplier;}).filter(Boolean).join("; "),Object.keys(b).map(function(k){return b[k].garyPo;}).filter(Boolean).join("; ")];})));});
+  }
+  var api={mob:function(el,o){if(api.allowed)mob(el,o);},bk:function(el,o){if(api.allowed)bk(el,o);},allowed:false};
+  /* Stats are only shown to these people */
+  var VIEWERS=["chezarn.taylor@gcswa.com.au","laura.fallon@gcswa.com.au","emma.field@gcswa.com.au"];
+  function gate(){
+    Promise.resolve(window.claude&&window.claude.use?window.claude.use("user"):null)
+      .then(function(u){return u&&u.me?u.me():null;})
+      .then(function(me){
+        var em=((me&&me.email)||"").toLowerCase();api.allowed=VIEWERS.indexOf(em)>=0;
+        ["tab-stats","bktab-stats"].forEach(function(id){var b=document.getElementById(id);if(b)b.hidden=!api.allowed;});
+        if(api.allowed){window.dispatchEvent(new HashChangeEvent("hashchange"));}
+        else{var v=document.getElementById("view-stats"),bv=document.getElementById("bkv-stats");
+          if(v&&v.classList.contains("active")){var t=document.getElementById("tab-tracker");if(t)t.click();}
+          if(bv&&(bv.classList.contains("active")||/stats/.test(location.hash))){if(window.__bkShow)window.__bkShow("tracker");}
+          ["statsBody","bkStatsBody"].forEach(function(id){var el=document.getElementById(id);if(el)el.innerHTML="";});}
+      }).catch(function(){});
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",gate);else setTimeout(gate,0);
+  return api;
+})();
+</script>
+<style>
+.stats-view{padding-bottom:30px}
+.st-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:4px 0 14px}
+.st-head h2{margin:0;font-size:22px;flex:1}
+.st-head label{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px}
+.st-head select{padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font:inherit;color:var(--ink)}
+.st-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:18px}
+.st-tile{background:var(--surface);border:1.5px solid #1a1a1a;border-radius:10px;padding:10px 14px;display:flex;flex-direction:column;gap:2px}
+.st-tile .st-tl{font-size:11.5px;color:var(--muted);font-weight:600}
+.st-tile b{font-size:24px;line-height:1.2}
+.st-tile .st-ts{font-size:11.5px;color:var(--muted)}
+.st-tile.warn b{color:#B0812A}.st-tile.crit b{color:#B04A52}
+.st-sec{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:18px 0 8px}
+.st-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px}
+.st-grid.g1{grid-template-columns:minmax(0,1fr)}
+.st-card{background:var(--surface);border:1.5px solid #1a1a1a;border-radius:10px;padding:10px 14px 12px;min-width:0}
+.st-card h4{margin:0 0 8px;font-size:11.5px;letter-spacing:.05em;text-transform:uppercase}
+.st-card h4 span{text-transform:none;letter-spacing:0;color:var(--muted);font-weight:500}
+.st-bars{display:grid;gap:5px}
+.st-bar{display:grid;grid-template-columns:minmax(90px,38%) 1fr 34px;align-items:center;gap:8px;font-size:12.5px}
+.st-bl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-bt{background:color-mix(in srgb,var(--line) 50%,transparent);border-radius:4px;height:12px;overflow:hidden}
+.st-bt i{display:block;height:100%;background:#3F6E9A;border-radius:4px}
+.st-bn{text-align:right;font-weight:600}
+.st-weeks{display:flex;align-items:flex-end;gap:3px;height:140px;padding-top:14px}
+.st-wk{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0;position:relative}
+.st-wk i{display:block;width:100%;max-width:26px;background:#3F6E9A;border-radius:3px 3px 0 0}
+.st-wn{font-size:10.5px;font-weight:600;margin-bottom:2px}
+.st-wl{font-size:9.5px;color:var(--muted);margin-top:3px;white-space:nowrap}
+.st-note,.st-empty{font-size:11.5px;color:var(--muted);margin:6px 0 0}
+.st-t{width:100%;border-collapse:collapse;font-size:13px}
+.st-t th{text-align:left;font-size:11.5px;color:var(--muted);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line)}
+.st-t td{padding:7px 8px;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+:root[data-theme="dark"] .st-tile,:root[data-theme="dark"] .st-card{border-color:#e5e5e5}
+</style>
+
 <script>
 (function(){
 "use strict";
@@ -1176,11 +1337,14 @@ function show(view){
   document.querySelectorAll("#mobTabs button").forEach(function(b){b.setAttribute("aria-selected",b.dataset.view===view?"true":"false");});
   document.querySelectorAll(".view").forEach(function(v){v.classList.toggle("active",v.id==="view-"+view);});
   if(location.hash!=="#"+view){try{history.replaceState(null,"","#"+view);}catch(e){}}
+  if(view==="stats")renderStats();
 }
+function renderStats(){var v=$("view-stats");if(!v||!v.classList.contains("active")||!window.GCSStats)return;
+  GCSStats.mob($("statsBody"),{docs:requests,waiting:waiting,closed:CLOSED,assignees:ASSIGNEES,statusLabel:function(k){return st(k).l;},outstanding:function(r){return CHECKS.filter(function(c){return c.ok.indexOf(chkVal(r,c))<0;}).map(function(c){return c.l;});}});}
 document.querySelectorAll("#mobTabs button").forEach(function(b){b.addEventListener("click",function(){show(b.dataset.view);});});
 document.querySelectorAll("[data-goto]").forEach(function(b){b.addEventListener("click",function(){show(b.dataset.goto);});});
 $("emptyPaste").addEventListener("click",function(){show("new");$("pasteBox").focus();});
-function fromHash(){var h=(location.hash||"").slice(1);if(h==="new"||h==="process"||h==="tracker"||h==="hold"||h==="change")show(h);}
+function fromHash(){var h=(location.hash||"").slice(1);if(h==="new"||h==="process"||h==="tracker"||h==="hold"||h==="change"||h==="stats")show(h);}
 window.addEventListener("hashchange",fromHash);fromHash();
 
 /* ---------- filter options ---------- */
@@ -1276,7 +1440,7 @@ function mobCls(r){if(QUIET[r.status])return "";var d=daysUntil(r.mobDate);if(d=
 function render(){
   if(!$("thead").children.length)secHead();
   renderHold();
-  renderSummary();renderAssignees();
+  renderSummary();renderAssignees();renderStats();
   var list=filtered(),tb=$("rows"),NC=COLS.length;
   tb.innerHTML=groups(list).map(function(G){
     var f=G.items[0],closed=!!collapsed[G.key],n=G.items.length;
@@ -2342,11 +2506,14 @@ function show(view){
   document.querySelectorAll(".bkview").forEach(function(v){v.classList.toggle("active",v.id==="bkv-"+view);});
   var h="#bookings"+(view==="tracker"?"":"-"+view);if(location.hash!==h){try{history.replaceState(null,"",h);}catch(e){}}
   if(view==="new"&&!$("bkTravRows").children.length)addTrav();
+  if(view==="stats")renderStats();
 }
+function renderStats(){var v=$("bkv-stats");if(!v||!v.classList.contains("active")||!window.GCSStats)return;
+  GCSStats.bk($("bkStatsBody"),{docs:rows,waiting:bwait,closed:CLOSED,assignees:ASSIGNEES,statusLabel:function(k){return st(k).l;},typeLabel:function(k){return tl(k).l;},startDate:startDate});}
 window.__bkShow=show;
 document.querySelectorAll("#bkTabs button").forEach(function(b){b.addEventListener("click",function(){show(b.dataset.bview);});});
 document.querySelectorAll("[data-bkgoto]").forEach(function(b){b.addEventListener("click",function(){show(b.dataset.bkgoto);});});
-function fromHash(){var m=/^#bookings(?:-(new|process|hold))?$/.exec(location.hash||"");if(m)show(m[1]||"tracker");}
+function fromHash(){var m=/^#bookings(?:-(new|process|hold|stats))?$/.exec(location.hash||"");if(m)show(m[1]||"tracker");}
 window.addEventListener("hashchange",fromHash);fromHash();
 STATUSES.forEach(function(s){var o=document.createElement("option");o.value=s.k;o.textContent=s.l;$("bkFStatus").appendChild(o);});
 /* ---------- holding ---------- */
@@ -2419,7 +2586,7 @@ function filtered(){
   }).sort(function(a,b){var ua=urgency(a)==="over"?0:urgency(a)==="soon"?1:2,ub=urgency(b)==="over"?0:urgency(b)==="soon"?1:2;if(ua!==ub)return ua-ub;return (startDate(a)||"9999").localeCompare(startDate(b)||"9999");});
 }
 function render(){
-  renderSummary();renderAssignees();renderHold();
+  renderSummary();renderAssignees();renderHold();renderStats();
   var list=filtered();
   $("bkRows").innerHTML=list.map(function(r){
     var s=st(r.status),u=urgency(r),sd=startDate(r),d=daysUntil(sd),n=travNames(r);
