@@ -7,7 +7,7 @@
 <title>GCSWA Regional Mobilisation Dashboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
 /* GCSWA Style Guide V1 07.2025: Poppins; Black #231F20, Red #ED1C25, Dark Red #A7171D, Cool Grey #737373, Warm Grey #E6E1D5, White. Layout: black brand bar + red rule; stat cards; toolbar; table card; slide-in panel. */
 :root{
@@ -18,8 +18,8 @@
   --ok:#1d7a47; --warn:#a85f00; --crit:#A7171D; --info:#ED1C25;
   --ok-bg:#e5f3ea; --warn-bg:#fcefd9; --crit-bg:#fbe3e4; --info-bg:#fde7e8; --neutral-bg:#efebe2;
   --shadow:0 1px 2px rgba(35,31,32,.05),0 4px 14px rgba(35,31,32,.05);
-  --display:"Roboto",Arial,sans-serif;
-  --body:"Roboto",Arial,sans-serif;
+  --display:"Manrope",Arial,sans-serif;
+  --body:"Manrope",Arial,sans-serif;
   --mono:"Roboto Mono",Consolas,monospace;
   color-scheme:light;
 }
@@ -709,13 +709,121 @@ aside.drawer:is(#bkDrawer,#drawer).show{transform:translate(-50%,-50%);opacity:1
 #reqForm .p-line .tba-chk,#reqForm .xp .tba-chk{white-space:nowrap}
 @media (max-width:1200px){#reqForm .p-line,#reqForm .xp{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media (max-width:700px){#reqForm .p-line,#reqForm .xp{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ===== Colour theme: light and clean ===== */
+:root:not([data-theme="dark"]) header.top{background:#fff;color:var(--gcs-black);border-bottom:3px solid var(--gcs-red);box-shadow:0 1px 0 rgba(0,0,0,.04)}
+:root:not([data-theme="dark"]) .brand span{color:var(--muted)}
+:root:not([data-theme="dark"]) .logo-badge{border:0;background:transparent;padding:0;height:auto}
+.logo-badge img{height:32px!important;width:auto}
+:root:not([data-theme="dark"]) nav.tabs{background:#f4f2ee;border:1px solid var(--line)}
+:root:not([data-theme="dark"]) nav.tabs button{color:#5f5e5a}
+:root:not([data-theme="dark"]) nav.tabs button:hover{color:var(--gcs-black);background:rgba(0,0,0,.04)}
+:root:not([data-theme="dark"]) nav.tabs button[aria-selected="true"]{background:var(--gcs-red);color:#fff;box-shadow:none}
+:root:not([data-theme="dark"]) nav.tabs button[aria-selected="true"]:hover{color:#fff;background:var(--gcs-red)}
+:root:not([data-theme="dark"]) nav.tabs button[aria-selected="true"] .tab-badge{background:#fff;color:var(--gcs-red)}
+:root:not([data-theme="dark"]) .dash-switch{background:#f4f2ee;border:1px solid var(--line)}
+:root:not([data-theme="dark"]) .dash-switch button{color:#5f5e5a}
+:root:not([data-theme="dark"]) .dash-switch button:hover{color:var(--gcs-black)}
+:root:not([data-theme="dark"]) .dash-switch button::before{background:#b4b2a9}
+:root:not([data-theme="dark"]) .dash-switch button[aria-selected="true"]{background:var(--gcs-black);color:#fff}
+:root:not([data-theme="dark"]) .dash-switch button[aria-selected="true"]::before{background:var(--gcs-red)}
+:root:not([data-theme="dark"]) #bkRows tr.bk-new td{background:#EEF4FB}
 #reqForm .p-line{clear:both}
+
+/* ===== Forms: one page, red line in front of each section ===== */
+:is(#reqForm,#bkForm){background:var(--surface);border:1.5px solid #1a1a1a;border-radius:10px;padding:22px 22px 14px;column-gap:28px!important}
+:is(#reqForm,#bkForm) fieldset.sec{border:0!important;border-left:4px solid var(--gcs-red)!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;padding:0 0 4px 16px!important;margin:0 0 26px!important}
+:is(#reqForm,#bkForm) fieldset.sec>legend{background:transparent!important;border-bottom:0!important;padding:0!important;margin:0 0 12px!important;width:100%!important;gap:8px}
+:is(#reqForm,#bkForm) .sec-no{width:auto;height:auto;background:transparent;color:var(--gcs-red);font-size:15px;font-weight:900;display:inline-block;margin-right:2px}
+:is(#reqForm,#bkForm) .sec-no::after{content:"."}
+:is(#reqForm,#bkForm) .sec-t{font-size:15px;letter-spacing:0;text-transform:none;font-weight:900!important}
+:is(#reqForm,#bkForm) .sec-t small{font-weight:400;font-size:12px;color:var(--muted)}
+:is(#reqForm,#bkForm) .submit-bar{border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;margin:0 -22px -14px!important;padding:14px 22px!important;background:var(--surface)}
+#view-new .side>*,#bkv-new .side>*{border:1.5px solid #1a1a1a!important;box-shadow:none!important;border-radius:10px!important}
+:is(#reqForm,#bkForm) input,:is(#reqForm,#bkForm) select,:is(#reqForm,#bkForm) textarea{border-radius:7px}
+:is(#reqForm,#bkForm) input:focus,:is(#reqForm,#bkForm) select:focus,:is(#reqForm,#bkForm) textarea:focus{border-color:#1a1a1a;box-shadow:0 0 0 3px rgba(237,28,37,.15);outline:none}
+:root[data-theme="dark"] :is(#reqForm,#bkForm){border-color:#e5e5e5}
+
+/* see-through red strip across each section heading */
+:is(#reqForm,#bkForm) .sec-t{display:block!important}
+:is(#reqForm,#bkForm) fieldset.sec>legend{background:rgba(237,28,37,.14)!important;margin:0 0 14px -16px!important;padding:9px 14px 9px 16px!important;width:calc(100% + 16px)!important;align-items:flex-start!important;border-radius:0 6px 6px 0}
+:is(#reqForm,#bkForm) .sec-no{color:var(--ink)!important}
+h1,h2,h3,.sec-t,legend{font-weight:800!important}
+button{font-family:inherit}
+/* a bit bigger text everywhere */
+body{zoom:1.1}
+aside.drawer:is(#bkDrawer,#drawer){max-height:calc(90vh / 1.1)!important;width:min(1180px,calc(94vw / 1.1))!important}
+
+/* ===== Variation Request: one page, red lines and strips (matches the forms) ===== */
+#view-change{background:transparent;margin:0;padding:0}
+#jcEditor:not([hidden]),#jcPick{display:block;background:var(--surface);border:1.5px solid #1a1a1a;border-radius:10px;padding:20px 22px 8px;counter-reset:jcs}
+#jcPick{padding-bottom:16px}
+#view-change .jc-card{background:transparent;border:0!important;border-left:4px solid var(--gcs-red)!important;border-radius:0;box-shadow:none;padding:0 0 4px 16px;margin:0 0 24px}
+#view-change .jc-card>h3,#view-change .jc-find>.field>label{counter-increment:jcs;background:rgba(237,28,37,.14)!important;border:0!important;margin:0 0 14px -16px!important;padding:9px 14px 9px 16px!important;border-radius:0 6px 6px 0;color:var(--ink)!important;font-size:15px!important;letter-spacing:0!important;text-transform:none!important;font-weight:800!important}
+#view-change .jc-card>h3::before{content:counter(jcs) ". ";color:var(--ink)}
+#view-change .jc-card>h3 .sub{display:block;font-weight:400;font-size:12px;color:var(--muted);margin-top:1px}
+#view-change .jc-job{border-left:0!important;padding-left:0;margin-bottom:18px}
+#view-change .jc-job .jc-top{background:transparent!important;border:0!important;margin:0!important;padding:0 0 12px!important;border-bottom:1px solid var(--line)!important;border-radius:0}
+#view-change .jc-people .hold-t thead th{background:var(--surface-2)}
+#view-change .jc-people .hold-t tbody tr:nth-child(even) td{background:transparent}
+#view-change .jc-people .tablewrap{border:1px solid var(--line);border-radius:8px;box-shadow:none}
+#view-change .jc-add{background:transparent;border:0;border-top:1px dashed var(--line);border-radius:0;padding:10px 0 4px;margin-top:6px}
+#view-change .jc-reason .actions{margin-top:6px}
+#jcResults .jc-hit{border-left:3px solid var(--gcs-red)}
+#view-change input:focus,#view-change select:focus,#view-change textarea:focus{border-color:#1a1a1a;box-shadow:0 0 0 3px rgba(237,28,37,.15);outline:none}
+:root[data-theme="dark"] #jcEditor,:root[data-theme="dark"] #jcPick{border-color:#e5e5e5}
+
+
+/* ===== Top tabs and dashboard switch: plain text, no bubbles ===== */
+:root:not([data-theme="dark"]) nav.tabs{background:transparent;border:0;padding:0;gap:6px;border-radius:0}
+:root:not([data-theme="dark"]) nav.tabs button{background:transparent!important;border-radius:0;padding:8px 12px 9px;border-bottom:3px solid transparent;color:#5f5e5a}
+:root:not([data-theme="dark"]) nav.tabs button:hover{color:var(--gcs-black);background:transparent!important}
+:root:not([data-theme="dark"]) nav.tabs button[aria-selected="true"],:root:not([data-theme="dark"]) nav.tabs button[aria-selected="true"]:hover{color:var(--gcs-black);border-bottom-color:var(--gcs-red);font-weight:800}
+:root:not([data-theme="dark"]) nav.tabs button[aria-selected="true"] .tab-badge{background:var(--gcs-red);color:#fff}
+:root:not([data-theme="dark"]) .dash-switch{background:transparent;border:0;padding:0;gap:4px;border-radius:0}
+:root:not([data-theme="dark"]) .dash-switch button{background:transparent!important;border-radius:0;padding:7px 10px;color:#5f5e5a}
+:root:not([data-theme="dark"]) .dash-switch button[aria-selected="true"]{color:var(--gcs-black);font-weight:800}
+:root:not([data-theme="dark"]) .dash-switch button[aria-selected="true"]::before{background:var(--gcs-red)}
+/* ===== Pending Approval: one page, red lines and strips (matches the forms) ===== */
+.hold-page{background:#fff;border:1.5px solid var(--ink);border-radius:10px;padding:20px 24px 6px;margin-top:4px}
+.hold-page .subtabs{padding:0 0 14px;margin:0 0 20px;border-bottom:1px solid var(--line)}
+.hold-page .hold-job{background:transparent;border:0;border-left:4px solid var(--gcs-red);border-radius:0;margin:0 0 24px;overflow:visible;box-shadow:none}
+.hold-page .hold-head{background:rgba(237,28,37,.14);border:0;border-radius:0 6px 6px 0;padding:10px 14px 10px 16px}
+.hold-page .hold-head .meta{color:var(--ink);opacity:.75}
+.hold-page .hold-head .sub{color:var(--muted)}
+.hold-page .hold-job .tablewrap{border:1px solid var(--line);border-radius:8px;margin:12px 0 4px 16px;box-shadow:none;overflow:auto}
+.hold-page .hold-t thead th{background:var(--surface-2)}
+.hold-page .hold-t tbody tr:nth-child(even) td{background:transparent}
+.hold-page .chg-body{padding:12px 0 4px 16px}
+.hold-page .chg-t{border:1px solid var(--line);border-radius:8px;border-collapse:separate;border-spacing:0;overflow:hidden}
+.hold-page .chg-t td.chg-to{color:var(--ink);background:rgba(237,28,37,.07)!important}
+.hold-page .chg-note{background:var(--surface-2);border-radius:6px;padding:8px 12px;margin-top:10px}
+.hold-page .decline-box{margin:10px 0 6px 16px!important}
+.hold-page .chg-body .decline-box{margin-left:0!important}
+.hold-page #holdList .hold-t tbody tr[data-id] td{background:#EEF4FB!important;color:#1F4E79}
+.hold-page #holdList .hold-t tbody tr[data-id] td b{color:#1F4E79}
+.hold-page .subtabs{gap:4px;padding:0;border-bottom:1px solid var(--line)}
+.hold-page .subtabs button{border:0;border-radius:0;background:transparent;padding:10px 16px 11px;margin-bottom:-1px;border-bottom:3px solid transparent;color:var(--muted);font-size:14px}
+.hold-page .subtabs button:hover{color:var(--ink)}
+.hold-page .subtabs button[aria-selected="true"]{background:transparent;color:var(--ink);border-color:transparent;border-bottom-color:var(--gcs-red);font-weight:800}
+.hold-page .hold-head{display:grid;grid-template-columns:auto 1fr auto;align-items:center;column-gap:10px;row-gap:0;background:transparent!important;padding:0;border-radius:0}
+.hold-page .hold-head>div:first-child{display:contents}
+.hold-page .hold-head::before{content:"";grid-row:1;grid-column:1/-1;align-self:stretch;background:rgba(237,28,37,.14);border-radius:0 6px 6px 0}
+.hold-page .hold-head .job{grid-row:1;grid-column:1;padding:12px 0 12px 16px;position:relative;z-index:1}
+.hold-page .hold-head .meta{grid-row:1;grid-column:2;margin:0;position:relative;z-index:1}
+.hold-page .hold-head>.hold-act,.hold-page .hold-head>.hold-acts{grid-row:1;grid-column:3;padding:6px 12px 6px 0;position:relative;z-index:1}
+.hold-page .hold-head>button{grid-row:1;grid-column:3;margin:6px 12px 6px 0;position:relative;z-index:1}
+.hold-page .hold-head>div:first-child>div{grid-column:1/-1;padding-left:16px;margin-top:8px!important}
+.hold-page .hold-head>div:first-child>div+div{margin-top:4px!important}
+.hold-page .btn.primary{background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.hold-page .btn.primary:hover{background:#f4f2ee;border-color:var(--ink)}
+.hold-page .empty{padding:36px 20px 44px}
 </style>
 </head>
 <body>
 <header class="top">
   <div class="topin">
-    <div class="brand"><span class="logo-badge"><img src="img/logo.jpg" alt="General Crane Services (WA)"></span><div class="mark" aria-hidden="true"></div><div><h1 id="appTitle">Regional Mobilisation Dashboard</h1><span>General Crane Services WA</span></div></div>
+    <div class="brand"><span class="logo-badge"><img src="img/logo.png" alt="General Crane Services (WA)"></span><div class="mark" aria-hidden="true"></div><div><h1 id="appTitle">Regional Mobilisation Dashboard</h1><span>General Crane Services WA</span></div></div>
     <div class="dash-switch" role="tablist" aria-label="Choose dashboard"><button type="button" role="tab" data-dash="mob" aria-selected="true">Mobilisation</button><button type="button" role="tab" data-dash="bk" aria-selected="false">Bookings</button><button type="button" role="tab" data-dash="stats" id="dashStats" aria-selected="false" hidden>Reporting</button></div>
     <nav class="tabs" id="mobTabs" role="tablist">
       <button role="tab" id="tab-drafts" aria-selected="false" data-view="drafts">Saved Drafts <span class="tab-badge" id="draftCount" hidden></span></button>
@@ -772,10 +880,12 @@ aside.drawer:is(#bkDrawer,#drawer).show{transform:translate(-50%,-50%);opacity:1
   <section id="view-hold" class="view" aria-labelledby="tab-hold">
     <h2 style="margin:0 0 4px">Waiting for the Mobilisation Team</h2>
     <p class="lead" style="margin:0 0 12px">New jobs, job changes and personnel changes wait here. Nothing reaches the tracker until someone in the Mobilisation Team accepts it.</p>
+    <div class="hold-page">
     <div class="subtabs" role="tablist"><button type="button" data-sub="new" aria-selected="true">New Jobs <span class="tab-badge" id="cntNew" hidden></span></button><button type="button" data-sub="job" aria-selected="false">Job Changes <span class="tab-badge" id="cntJob" hidden></span></button><button type="button" data-sub="person" aria-selected="false">Personnel Changes <span class="tab-badge" id="cntPerson" hidden></span></button></div>
     <div id="holdList"></div>
     <div id="chgJobList" hidden></div>
     <div id="chgPersonList" hidden></div>
+    </div>
   </section>
 
   <section id="view-change" class="view" aria-labelledby="tab-change">
@@ -785,10 +895,10 @@ aside.drawer:is(#bkDrawer,#drawer).show{transform:translate(-50%,-50%);opacity:1
     <div id="jcPick" class="jc-card jc-find"><div class="field"><label for="jcSearch">Find the job</label><input type="search" id="jcSearch" placeholder="Job number, client, site or person's name"></div><div id="jcResults"><p class="sub">Type a job number, client, site or person's name to find the job.</p></div></div>
     <div id="jcEditor" hidden>
       <div class="jc-card jc-job"><div class="jc-top"><div id="jcHead"></div><button type="button" class="btn small" id="jcBack">← Pick a different job</button></div></div>
-      <div class="jc-card jc-details"><h3>Job details <span class="sub">· changes here apply to everyone on the job, and update each person's row below</span></h3><div class="row chg-grid" id="jcFields"></div></div>
-      <div class="jc-card jc-people"><h3>People on this job <span class="sub">· change anyone's details individually; edited cells are highlighted</span></h3><div class="tablewrap"><table class="hold-t"><thead><tr><th>Name</th><th>Role</th><th>Crane</th><th>Mob date</th><th>Mob method</th><th>Demob date</th><th>Demob method</th><th>Person</th></tr></thead><tbody id="jcPeople"></tbody></table></div>
+      <div class="jc-card jc-details"><h3>Job details <span class="sub">changes here apply to everyone on the job, and update each person's row below</span></h3><div class="row chg-grid" id="jcFields"></div></div>
+      <div class="jc-card jc-people"><h3>People on this job <span class="sub">change anyone's details individually; edited cells are highlighted</span></h3><div class="tablewrap"><table class="hold-t"><thead><tr><th>Name</th><th>Role</th><th>Crane</th><th>Mob date</th><th>Mob method</th><th>Demob date</th><th>Demob method</th><th>Person</th></tr></thead><tbody id="jcPeople"></tbody></table></div>
         <div id="jcAdds"></div><button type="button" class="btn small" id="jcAddBtn" style="margin-top:10px">+ Add a person to this job</button></div>
-      <div class="jc-card jc-reason"><div class="field"><label for="jcNote">Reason for the change <span class="req">*</span></label><textarea id="jcNote" rows="2" placeholder="e.g. Client pushed the shutdown back two days and needs an extra rigger"></textarea></div>
+      <div class="jc-card jc-reason"><h3>Reason for the change <span class="sub">tells the Mobilisation Team why it's changing</span></h3><div class="field"><label for="jcNote">Reason <span class="req">*</span></label><textarea id="jcNote" rows="2" placeholder="e.g. Client pushed the shutdown back two days and needs an extra rigger"></textarea></div>
         <div class="actions"><button type="button" class="btn primary" id="jcSend">Send changes for approval</button><span class="sub" id="jcMsg" style="color:var(--crit)"></span></div></div>
     </div>
   </section>
@@ -804,7 +914,7 @@ aside.drawer:is(#bkDrawer,#drawer).show{transform:translate(-50%,-50%);opacity:1
         <div id="sameJob" class="notice" hidden><span>Adding more people to <b id="sameJobTxt"></b>?</span> <button type="button" class="btn small primary" id="sameJobBtn" style="margin-left:8px">Add another person to this job</button></div>
 
         <fieldset class="sec s-who">
-          <legend><span class="sec-no">1</span><span class="sec-t">Requested by<small>Who is asking for this mobilisation</small></span></legend>
+          <legend><span class="sec-no">1</span><span class="sec-t"><span class="sec-hl">Requested by</span><small>Who is asking for this mobilisation</small></span></legend>
           <div class="row three">
             <div class="field"><label for="rqPick">Your name <span class="req">*</span></label><select id="rqPick"><option value="">Loading staff list…</option></select><input id="rqName" autocomplete="name" placeholder="Requester full name" hidden><span class="err">Choose your name, or enter the requester's name.</span></div>
             <div class="field"><label for="rqTeam">Team <span class="req">*</span></label><select id="rqTeam"><option value="">Select…</option><option>Regional Planning Team</option><option>Regional Mobilisation Team</option><option>Metro Planning Team</option><option>SW Planning Team</option><option>Training Team</option><option value="__other">Other / external company</option></select><input id="rqCompany" placeholder="Company or team name" hidden><span class="hint" id="teamMail" hidden></span><span class="err">Choose your team.</span></div>
@@ -821,7 +931,7 @@ aside.drawer:is(#bkDrawer,#drawer).show{transform:translate(-50%,-50%);opacity:1
         </fieldset>
 
         <fieldset class="sec s-person">
-          <legend><span class="sec-no">3</span><span class="sec-t">Personnel, dates &amp; travel<small>One line per person – add as many people as are going to this job</small></span></legend>
+          <legend><span class="sec-no">3</span><span class="sec-t"><span class="sec-hl">Personnel, dates &amp; travel</span><small>One line per person – add as many people as are going to this job</small></span></legend>
           <div class="xp-head" id="p1Label" hidden><b>Person 1</b><span class="hint">Person 1's dates and travel are the default for everyone on this job</span></div>
           <div class="p-line" id="p1Line">
             <div class="field"><label for="pName">Personnel name <span class="req">*</span></label><input id="pName" list="personnelList" autocomplete="off" placeholder="Start typing a name"><datalist id="personnelList"></datalist><span class="hint" id="pFound" hidden></span><span class="err">Enter the person's name, or tick TBA.</span><label class="chk tba-chk"><input type="checkbox" class="tba-cb"> TBA – not manned yet</label></div>
@@ -843,7 +953,7 @@ aside.drawer:is(#bkDrawer,#drawer).show{transform:translate(-50%,-50%);opacity:1
         </fieldset>
 
         <fieldset class="sec s-req">
-          <legend><span class="sec-no">2</span><span class="sec-t">Job &amp; site<small>Where they are going</small></span></legend>
+          <legend><span class="sec-no">2</span><span class="sec-t"><span class="sec-hl">Job &amp; site</span><small>Where they are going</small></span></legend>
           <div class="row three">
             <div class="field"><label for="client">Client <span class="req">*</span></label>
               <select id="client"><option value="">Select…</option><option>BHP</option><option>Rio Tinto (RTIO)</option><option>FMG</option><option>Roy Hill</option><option>PLS</option><option>MRL</option><option>GRES</option><option>Primero</option><option>Clough</option><option>Other</option></select><input id="clientOther" autocomplete="off" placeholder="Type the client name" hidden style="margin-top:6px"><span class="err">Choose the client, or type it in for Other.</span></div>
@@ -862,7 +972,7 @@ aside.drawer:is(#bkDrawer,#drawer).show{transform:translate(-50%,-50%);opacity:1
         </fieldset>
 
         <fieldset class="sec s-notes">
-          <legend><span class="sec-no">4</span><span class="sec-t">Notes &amp; contacts<small>Anything else, and who to copy in</small></span></legend>
+          <legend><span class="sec-no">4</span><span class="sec-t"><span class="sec-hl">Notes &amp; contacts</span><small>Anything else, and who to copy in</small></span></legend>
           <div class="notes-grid"><div class="field"><label for="notes">Notes / special instructions</label><textarea id="notes" rows="3" placeholder="e.g. Approved - accom Goldfields village"></textarea></div>
           <div class="field"><label for="cc">CC on mobilisation details</label><input id="cc" placeholder="Separate addresses with commas"><span class="hint">Everyone listed here is copied when the mobilisation details are sent.</span><span class="err">One of these addresses doesn't look right.</span></div></div>
         </fieldset>
@@ -971,7 +1081,7 @@ aside.drawer:is(#bkDrawer,#drawer).show{transform:translate(-50%,-50%);opacity:1
   <section id="bkv-hold" class="bkview">
     <h2 style="margin:0 0 4px">Waiting for the Mobilisation Team</h2>
     <p class="lead" style="margin:0 0 12px">New booking requests from planners wait here. Nothing reaches the Bookings tracker until someone in the Mobilisation Team accepts it.</p>
-    <div id="bkHoldList"></div>
+    <div class="hold-page"><div id="bkHoldList"></div></div>
   </section>
 
   <section id="bkv-new" class="bkview">
@@ -982,7 +1092,7 @@ aside.drawer:is(#bkDrawer,#drawer).show{transform:translate(-50%,-50%);opacity:1
       <div id="bkNotice" class="notice" hidden></div>
 
       <fieldset class="sec s-who">
-        <legend><span class="sec-no">1</span><span class="sec-t">Requested by<small>Who is asking for this booking</small></span></legend>
+        <legend><span class="sec-no">1</span><span class="sec-t"><span class="sec-hl">Requested by</span><small>Who is asking for this booking</small></span></legend>
         <div class="row three">
           <div class="field"><label for="bkRqPick">Your name <span class="req">*</span></label><select id="bkRqPick"><option value="">Loading staff list…</option></select><input id="bkRqName" autocomplete="name" placeholder="Requester full name" hidden><span class="err">Choose your name, or enter the requester's name.</span></div>
           <div class="field"><label for="bkRqTeam">Team <span class="req">*</span></label><select id="bkRqTeam"><option value="">Select…</option><option>Regional Planning Team</option><option>Regional Mobilisation Team</option><option>Metro Planning Team</option><option>SW Planning Team</option><option>Training Team</option><option>HR Team</option><option value="__other">Other / external company</option></select><input id="bkRqCompany" placeholder="Company or team name" hidden><span class="err">Choose your team.</span></div>
@@ -992,12 +1102,12 @@ aside.drawer:is(#bkDrawer,#drawer).show{transform:translate(-50%,-50%);opacity:1
       </fieldset>
 
       <fieldset class="sec s-job">
-        <legend><span class="sec-no">2</span><span class="sec-t">Job<small>What the booking is for</small></span></legend>
+        <legend><span class="sec-no">2</span><span class="sec-t"><span class="sec-hl">Job</span><small>What the booking is for</small></span></legend>
         <div class="row"><div class="field"><label for="bkJob">Job number <span class="req">*</span></label><input id="bkJob" autocomplete="off"><span class="err">Enter the job number.</span></div></div>
       </fieldset>
 
       <fieldset class="sec s-type">
-        <legend><span class="sec-no">3</span><span class="sec-t">What needs booking?<small>Tick everything needed</small></span></legend>
+        <legend><span class="sec-no">3</span><span class="sec-t"><span class="sec-hl">What needs booking?</span><small>Tick everything needed</small></span></legend>
         <div class="bk-types" id="bkTypes">
           <label class="bk-type t-fl"><input type="checkbox" value="flights"><span><b>Flights</b><small>Paid by GCSWA or client charter</small></span></label>
           <label class="bk-type t-ac"><input type="checkbox" value="accom"><span><b>Accommodation</b><small>Camp, village or hotel</small></span></label>
@@ -1014,7 +1124,7 @@ aside.drawer:is(#bkDrawer,#drawer).show{transform:translate(-50%,-50%);opacity:1
       </fieldset>
 
       <fieldset class="sec s-fl" id="bkSecFl" hidden>
-        <legend><span class="sec-no">✈</span><span class="sec-t">Flights<small>Names must match photo ID</small></span></legend>
+        <legend><span class="sec-no">✈</span><span class="sec-t"><span class="sec-hl">Flights</span><small>Names must match photo ID</small></span></legend>
         <div class="row three">
           <div class="field"><label for="flFrom">Depart from <span class="req">*</span></label><input id="flFrom" list="bkPorts" value="Perth"><span class="err">Enter where they fly from.</span></div>
           <div class="field"><label for="flTo">Fly to <span class="req">*</span></label><input id="flTo" list="bkPorts" placeholder="e.g. Newman"><span class="err">Enter where they fly to.</span></div>
@@ -1058,7 +1168,7 @@ aside.drawer:is(#bkDrawer,#drawer).show{transform:translate(-50%,-50%);opacity:1
       </fieldset>
 
       <fieldset class="sec s-notes">
-        <legend><span class="sec-no">5</span><span class="sec-t">Notes &amp; contacts<small>Anything else, and who to copy in</small></span></legend>
+        <legend><span class="sec-no">5</span><span class="sec-t"><span class="sec-hl">Notes &amp; contacts</span><small>Anything else, and who to copy in</small></span></legend>
         <div class="field"><label for="bkNotes">Notes / special instructions</label><textarea id="bkNotes" rows="3" placeholder="e.g. specific flight numbers, dietary needs, site access requirements"></textarea></div>
         <div class="field"><label for="bkCC">CC on booking details</label><input id="bkCC" placeholder="Separate addresses with commas"><span class="hint">Everyone listed here is copied when booking details are sent.</span><span class="err">One of these addresses doesn't look right.</span></div>
       </fieldset>
@@ -1127,8 +1237,7 @@ aside.drawer:is(#bkDrawer,#drawer).show{transform:translate(-50%,-50%);opacity:1
 
 <script src="msal-browser.min.js"></script>
 <script>window.GCS_CONFIG={clientId:"c7e70e32-ed49-494e-a7f1-961da54965a5",tenantId:"57748ca0-bc92-41ba-9b24-cb0499aa80a4",siteHost:"generalcraneserviceswa.sharepoint.com",sitePath:"/sites/08nwregionoperations",lists:{requests:"Regional Mobilisation Requests",changes:"Regional Mobilisation Changes",bookings:"Regional Booking Requests",_config:"Regional Dashboard Config"},editors:["emma.field@gcswa.com.au","caitlin.ross@gcswa.com.au","renee.chapple@gcswa.com.au","rhiannon.swan@gcswa.com.au","megan.breetzke@gcswa.com.au","laura.fallon@gcswa.com.au","chezarn.taylor@gcswa.com.au"]};</script>
-<script src="gcs-runtime.js"></script>
-<script>
+<script src="gcs-runtime.js"></script><script>
 /* ===== Shared stats renderer (Mobilisation + Bookings) ===== */
 window.GCSStats=(function(){
   var DAY=86400000;
