@@ -865,6 +865,28 @@ aside.drawer:is(#bkDrawer,#drawer){max-height:calc(90vh / 1.1)!important;width:m
 /* Tracker views: no summary tiles, taller table */
 #summary,#bkSummary{display:none!important}
 #view-tracker .tablewrap,#bkv-tracker .tablewrap{max-height:calc(100vh / 1.1 - 215px)!important;min-height:420px}
+/* Booking Variation */
+#bkv-var .bv-page{background:#fff;border:1.5px solid var(--ink);border-radius:10px;padding:20px 24px 10px}
+#bkv-var .bv-sec{border-left:4px solid var(--gcs-red);padding:0 0 4px 16px;margin:0 0 22px}
+#bkv-var .bv-sec>h3{background:rgba(237,28,37,.14);margin:0 0 12px -16px;padding:9px 14px 9px 16px;border-radius:0 6px 6px 0;font-size:15px;font-weight:800}
+#bkv-var .bv-sec>h3 .sub{font-weight:400;font-size:12px;color:var(--muted)}
+#bkv-var .bv-hits{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px;margin-top:8px}
+#bkv-var .bv-hit{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--gcs-red);border-radius:8px;padding:9px 12px;cursor:pointer;font:inherit;color:var(--ink)}
+#bkv-var .bv-hit:hover{border-color:var(--ink)}
+#bkv-var .bv-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:0 0 12px;margin:0 0 16px;border-bottom:1px solid var(--line)}
+#bkv-var .bv-ref{font-weight:800;font-size:17px}
+#bkv-var .bv-trav{font-weight:700;margin-top:4px}
+#bkv-var .bv-kinds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#bkv-var .bv-kind{display:flex;flex-direction:column;gap:3px;border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;background:var(--surface)}
+#bkv-var .bv-kind input{margin:0 0 4px;width:18px!important;height:18px!important;min-height:0!important;padding:0!important;box-shadow:none!important;align-self:flex-start;accent-color:var(--gcs-red)}
+#bkv-var .bv-kind span{font-size:12.5px;color:var(--muted)}
+#bkv-var .bv-kind:has(input:checked){border-color:var(--ink);background:rgba(237,28,37,.06)}
+#bkv-var .bv-parts{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px}
+#bkv-var .bv-all{display:block}
+#bkv-var .err-msg{color:var(--crit);font-weight:600;margin-left:10px}
+#bkVarList .chg-t td.bv-from{color:var(--muted)}
+.chg-kind.k-extend{background:#e6f0fb;color:#1f4e79}.chg-kind.k-change{background:#fff3dd;color:#8a4b00}.chg-kind.k-cancel{background:#fde7e7;color:#a01b1b}
+@media (max-width:800px){#bkv-var .bv-kinds{grid-template-columns:1fr}}
 /* ===== Pending Approval: one page, red lines and strips (matches the forms) ===== */
 .hold-page{background:#fff;border:1.5px solid var(--ink);border-radius:10px;padding:20px 24px 6px;margin-top:4px}
 .hold-page .subtabs{padding:0 0 14px;margin:0 0 20px;border-bottom:1px solid var(--line)}
@@ -913,7 +935,7 @@ aside.drawer:is(#bkDrawer,#drawer){max-height:calc(90vh / 1.1)!important;width:m
       <button role="tab" id="tab-hold" aria-selected="false" data-view="hold">Pending Requests <span class="tab-badge" id="holdCount" hidden></span></button>
       <button role="tab" id="tab-tracker" aria-selected="true" data-view="tracker">Active Mobilisations</button>
     </nav>
-    <nav class="tabs" id="bkTabs" role="tablist" hidden><button role="tab" data-bview="new" aria-selected="false">Submit Booking</button><button role="tab" data-bview="hold" aria-selected="false">Pending Requests <span class="tab-badge" id="bkHoldCount" hidden></span></button><button role="tab" data-bview="tracker" aria-selected="true">Active Bookings</button></nav>
+    <nav class="tabs" id="bkTabs" role="tablist" hidden><button role="tab" data-bview="new" aria-selected="false">Submit Booking</button><button role="tab" data-bview="var" aria-selected="false">Booking Variation</button><button role="tab" data-bview="hold" aria-selected="false">Pending Requests <span class="tab-badge" id="bkHoldCount" hidden></span></button><button role="tab" data-bview="tracker" aria-selected="true">Active Bookings</button></nav>
   </div>
 </header>
 
@@ -1161,13 +1183,38 @@ aside.drawer:is(#bkDrawer,#drawer){max-height:calc(90vh / 1.1)!important;width:m
 
   <section id="bkv-hold" class="bkview">
     <h2 style="margin:0 0 4px">Booking Requests - Pending Approval</h2>
-    <p class="lead" style="margin:0 0 12px">New booking requests from planners wait here. Nothing reaches the Bookings tracker until someone in the Mobilisation Team accepts it.</p>
-    <div class="hold-page"><div id="bkHoldList"></div></div>
+    <p class="lead" style="margin:0 0 12px">New booking requests and variations from planners wait here. Nothing reaches the Bookings tracker until someone in the Mobilisation Team accepts it.</p>
+    <div class="hold-page"><div class="subtabs" role="tablist" id="bkHoldTabs"><button type="button" role="tab" data-bsub="new" aria-selected="true">New Bookings <span class="tab-badge" id="bkHoldNewN" hidden></span></button><button type="button" role="tab" data-bsub="var" aria-selected="false">Variations <span class="tab-badge" id="bkHoldVarN" hidden></span></button></div><div id="bkHoldList"></div><div id="bkVarList" hidden></div></div>
+  </section>
+
+  <section id="bkv-var" class="bkview">
+    <h2 style="margin:0 0 4px">Booking Variation</h2>
+    <p class="lead" style="margin:0 0 14px">Change a booking that has already been submitted – extend it, change it or cancel it. The variation waits in <b>Pending Requests</b> until the Mobilisation Team accepts it; the booking stays as it is until then.</p>
+    <div id="bvDone" class="notice ok" hidden></div>
+    <div class="bv-page" id="bvPickBox">
+      <div class="bv-sec"><h3>Find the booking</h3>
+        <div class="field"><label for="bvFind">Search by booking number, job number or traveller</label><input id="bvFind" autocomplete="off" placeholder="e.g. BK-0012, 92804 or a name"></div>
+        <div id="bvHits" class="bv-hits"></div></div>
+    </div>
+    <div class="bv-page" id="bvEd" hidden>
+      <div class="bv-top"><div><span class="bv-ref" id="bvRef"></span> <span class="sub" id="bvMeta"></span><div id="bvTrav" class="bv-trav"></div></div><button type="button" class="btn small" id="bvBack">&larr; Pick a different booking</button></div>
+      <div id="bvWarn" class="notice warn" hidden></div>
+      <div class="bv-sec"><h3>Current booking</h3><div class="tablewrap"><table class="hold-t"><tbody id="bvNow"></tbody></table></div></div>
+      <div class="bv-sec"><h3>What do you need?</h3>
+        <div class="bv-kinds" role="radiogroup">
+          <label class="bv-kind"><input type="radio" name="bvKind" value="extend"><b>Extension</b><span>Keep it going longer – new return, check-out or vehicle return dates</span></label>
+          <label class="bv-kind"><input type="radio" name="bvKind" value="change"><b>Change</b><span>Change dates, travellers, flights, accommodation or vehicles</span></label>
+          <label class="bv-kind"><input type="radio" name="bvKind" value="cancel"><b>Cancellation</b><span>Cancel the whole booking or part of it</span></label>
+        </div></div>
+      <div class="bv-sec" id="bvDetail" hidden><h3 id="bvDetailH">Details</h3><div id="bvDetailBody"></div></div>
+      <div class="bv-sec" id="bvNoteSec" hidden><h3>Notes <span class="sub">optional – anything the Mobilisation Team should know</span></h3><div class="field"><label for="bvNote">Notes</label><textarea id="bvNote" rows="2" placeholder="e.g. Shutdown extended by four days"></textarea></div>
+        <div class="actions"><button type="button" class="btn primary" id="bvSend">Send variation for approval</button><span class="err-msg" id="bvMsg" role="alert"></span></div></div>
+    </div>
   </section>
 
   <section id="bkv-new" class="bkview">
     <form id="bkForm" novalidate>
-      <div class="edit-banner" id="bkEditBanner" hidden><div><b id="bkEditTitle">Editing</b><span class="sub">Change any details below, then save. The booking keeps its reference and status.</span></div><button type="button" class="btn small" id="bkEditCancel">Cancel editing</button></div>
+      <div class="edit-banner" id="bkEditBanner" hidden><div><b id="bkEditTitle">Editing</b><span class="sub" id="bkEditSub">Change any details below, then save. The booking keeps its reference and status.</span></div><button type="button" class="btn small" id="bkEditCancel">Cancel editing</button></div>
       <h2 id="bkFormTitle">Booking request</h2>
       <p class="lead">Tick what needs booking. One request can cover flights, accommodation and vehicles for the same job. Planners submit requests and the Mobilisation Team books the logistics for personnel attending works. Internal use only – not for clients.</p>
       <div id="bkNotice" class="notice" hidden></div>
@@ -2733,11 +2780,11 @@ var $=function(id){return document.getElementById(id);};
 var STATUSES=[{k:"new",l:"New",c:"bs-new"},{k:"info",l:"Info needed",c:"bs-info"},{k:"prog",l:"Booking in progress",c:"bs-prog"},{k:"booked",l:"Booked",c:"bs-booked"},{k:"done",l:"Completed",c:"bs-done"},{k:"cancel",l:"Cancelled",c:"bs-cancel"}];
 var CLOSED={done:1,cancel:1};
 var TYPES=[{k:"flights",l:"Flights",s:"fl"},{k:"accom",l:"Accommodation",s:"ac"},{k:"vehicle",l:"Vehicles",s:"ve"}];
-var BSTAT=["Not started","Requested","Booked","Not needed"];
+var BSTAT=["Not started","Requested","Change needed","Booked","Not needed","Cancelled"];
 var ASSIGNEES=["Emma","Caitlin & Renee","Rhi & Megan"];
 var PLANNING="onboarding@gcswa.com.au";
 var TEAM_MAIL={"Regional Mobilisation Team":"onboarding@gcswa.com.au","Regional Planning Team":"planning@gcswa.com.au","Metro Planning Team":"bookings@gcswa.com.au","SW Planning Team":"swplanning@gcswa.com.au","Training Team":"training@gcswa.com.au"};
-var db=null,user=null,myId=null,canWrite=true,rows=[],openId=null,tileFilter="",loaded=false,editingId=null;
+var db=null,user=null,myId=null,canWrite=true,rows=[],openId=null,tileFilter="",loaded=false,editingId=null,varMode=false,bvars=[],bvCur=null,bkHoldSub="new";
 
 function st(k){for(var i=0;i<STATUSES.length;i++)if(STATUSES[i].k===k)return STATUSES[i];return STATUSES[0];}
 function bwait(r){return r.status==="new"&&!r.acceptedAt;}
@@ -2779,7 +2826,7 @@ function travNames(r){return (r.travellers||[]).map(function(t){return t.name;})
 function startDate(r){var d=[];if(has(r,"flights")&&r.flights)d.push(r.flights.outDate);if(has(r,"accom")&&r.accom)d.push(r.accom.checkIn);if(has(r,"vehicle")&&r.vehicle)d.push(r.vehicle.pickupDate);if(has(r,"equipment")&&r.equipment)d.push(r.equipment.neededDate);d=d.filter(Boolean).sort();return d[0]||"";}
 function has(r,k){return (r.types||[]).indexOf(k)>=0;}
 function bstat(r,k){return ((r.booking||{})[k]||{}).status||"Not started";}
-function btCls(s){return s==="Booked"?"bt-g":s==="Requested"?"bt-a":s==="Not needed"?"bt-n":"bt-o";}
+function btCls(s){return s==="Booked"?"bt-g":(s==="Requested"||s==="Change needed")?"bt-a":(s==="Not needed"||s==="Cancelled")?"bt-n":"bt-o";}
 function urgency(r){if(CLOSED[r.status]||r.status==="booked")return "";var d=daysUntil(startDate(r));if(d===null)return "";if(d<0)return "over";if(d<=3)return "soon";return "";}
 function titleOf(r){var n=travNames(r);return n.length?n[0]+(n.length>1?" +"+(n.length-1):""):(has(r,"equipment")?"Equipment – "+(r.jobNumber||""):"Booking");}
 function teamMailFor(r){return r.teamMailbox||TEAM_MAIL[r.requesterCompany]||"";}
@@ -2791,6 +2838,8 @@ function show(view){
   document.querySelectorAll(".bkview").forEach(function(v){v.classList.toggle("active",v.id==="bkv-"+view);});
   var h="#bookings"+(view==="tracker"?"":"-"+view);if(location.hash!==h){try{history.replaceState(null,"",h);}catch(e){}}
   if(view==="new"&&!$("bkTravRows").children.length)addTrav();
+  if(view==="new"&&varMode){var vb=document.querySelector('#bkTabs [data-bview="var"]'),nb=document.querySelector('#bkTabs [data-bview="new"]');vb.setAttribute("aria-selected","true");nb.setAttribute("aria-selected","false");}
+  if(view==="var")bvRender();
 }
 window.__bkStats=function(){renderStats();};
 function renderStats(){var v=$("statsApp");if(!v||v.hidden||!window.GCSStats)return;
@@ -2798,13 +2847,15 @@ function renderStats(){var v=$("statsApp");if(!v||v.hidden||!window.GCSStats)ret
 window.__bkShow=show;
 document.querySelectorAll("#bkTabs button").forEach(function(b){b.addEventListener("click",function(){show(b.dataset.bview);});});
 document.querySelectorAll("[data-bkgoto]").forEach(function(b){b.addEventListener("click",function(){show(b.dataset.bkgoto);});});
-function fromHash(){var m=/^#bookings(?:-(new|process|hold))?$/.exec(location.hash||"");if(m)show(m[1]||"tracker");}
+function fromHash(){var m=/^#bookings(?:-(new|process|hold|var))?$/.exec(location.hash||"");if(m)show(m[1]||"tracker");}
 window.addEventListener("hashchange",fromHash);fromHash();
 STATUSES.forEach(function(s){var o=document.createElement("option");o.value=s.k;o.textContent=s.l;$("bkFStatus").appendChild(o);});
 /* ---------- holding ---------- */
 function renderHold(){
   var list=rows.filter(bwait).sort(function(a,b){return (a.createdAt||0)-(b.createdAt||0);}),box=$("bkHoldList"),bd=$("bkHoldCount");
-  bd.hidden=!list.length;bd.textContent=list.length;
+  var nv=bvPending().length,tot=list.length+nv;bd.hidden=!tot;bd.textContent=tot;
+  $("bkHoldNewN").hidden=!list.length;$("bkHoldNewN").textContent=list.length;$("bkHoldVarN").hidden=!nv;$("bkHoldVarN").textContent=nv;
+  renderVarHold();
   if(!loaded){box.innerHTML='<div class="empty"><h3>Loading…</h3></div>';return;}
   if(!list.length){box.innerHTML='<div class="empty"><h3>No new booking requests waiting</h3><p>Requests from planners appear here until the Mobilisation Team accepts them.</p></div>';return;}
   box.innerHTML=list.map(function(r){
@@ -3085,8 +3136,10 @@ function setInvalid(id,bad){var f=$(id).closest(".field");if(f)f.classList.toggl
 function validate(){
   var bad=false,first=null,t=selTypes();
   function chk(id,cond){if(setInvalid(id,cond)){bad=true;if(!first)first=$(id);}}
+  if(!varMode){
   chk("bkRqPick",!$("bkRqPick").value||($("bkRqPick").value==="__other"&&!$("bkRqName").value.trim()));
   chk("bkRqTeam",!$("bkRqTeam").value||($("bkRqTeam").value==="__other"&&!$("bkRqCompany").value.trim()));chk("bkRqEmail",!validEmail($("bkRqEmail").value.trim()));
+  }
   chk("bkJob",!$("bkJob").value.trim());
   var tf=$("bkTypes").closest("fieldset");tf.classList.toggle("invalid",!t.length);if(!t.length){bad=true;if(!first)first=document.querySelector("#bkTypes input");}
   var needT=t.indexOf("flights")>=0||t.indexOf("accom")>=0||t.indexOf("vehicle")>=0;
@@ -3121,7 +3174,7 @@ $("bkForm").addEventListener("submit",function(e){
   e.preventDefault();formNotice("");
   if(!validate()){formNotice("Some required details are missing. They're marked in red.","crit");return;}
   if(!db){formNotice("Requests can't be saved here. Open this page on claude.ai while signed in.","crit");return;}
-  if(editingId){saveEdit();return;}
+  if(editingId){if(varMode)saveVar();else saveEdit();return;}
   var now=Date.now();$("bkSubmit").disabled=true;
   nextRef().then(function(ref){
     var f=formFields(),bk={};f.types.forEach(function(k){bk[k]={status:"Not started"};});
@@ -3131,8 +3184,11 @@ $("bkForm").addEventListener("submit",function(e){
 });
 function canEditReq(r){if(!canWrite)return false;if(myId&&r.createdBy===myId)return true;try{if(user&&user.canEdit&&user.canEdit())return true;}catch(e){}return false;}
 function setEditMode(r){editingId=r?r.id:null;$("bkEditBanner").hidden=!r;$("bkEditCancel2").hidden=!r;$("bkClear").hidden=!!r;
-  $("bkFormTitle").textContent=r?"Edit booking "+r.ref:"Booking request";$("bkEditTitle").textContent=r?"Editing "+r.ref+" – "+titleOf(r):"";$("bkSubmit").textContent=r?"Save changes":"Submit booking request";
-  document.querySelector('#bkTabs [data-bview="new"]').textContent=r?"Edit booking":"Submit Booking";}
+  var V=!!(r&&varMode);
+  $("bkFormTitle").textContent=r?(V?"Variation for "+r.ref:"Edit booking "+r.ref):"Booking request";$("bkEditTitle").textContent=r?(V?"Variation for ":"Editing ")+r.ref+" – "+titleOf(r):"";$("bkSubmit").textContent=r?(V?"Send variation for approval":"Save changes"):"Submit booking request";
+  $("bkEditSub").textContent=V?"Change anything below, then send it for approval. Nothing changes on the booking until the Mobilisation Team accepts it.":"Change any details below, then save. The booking keeps its reference and status.";
+  $("bkEditCancel").textContent=V?"Cancel variation":"Cancel editing";$("bkEditCancel2").textContent=V?"Cancel variation":"Cancel editing";
+  document.querySelector('#bkTabs [data-bview="new"]').textContent=r&&!V?"Edit booking":"Submit Booking";}
 function startEdit(r){
   closeDrawer();clearForm(false);formNotice("");setEditMode(r);
   var si=STAFF.findIndex(function(p){return p.name===r.requesterName;});$("bkRqPick").value=si>=0?String(si):"__other";$("bkRqName").hidden=si>=0;$("bkRqName").value=r.requesterName||"";
@@ -3147,8 +3203,8 @@ function startEdit(r){
   $("bkNotes").value=r.notes||"";$("bkCC").value=(r.cc||[]).join(", ");
   show("new");window.scrollTo(0,0);
 }
-function stopEdit(){setEditMode(null);clearForm(false);formNotice("");prefill();}
-$("bkEditCancel").addEventListener("click",function(){var id=editingId;stopEdit();show("tracker");if(id)openDrawer(id);});
+function stopEdit(){varMode=false;setEditMode(null);clearForm(false);formNotice("");prefill();}
+$("bkEditCancel").addEventListener("click",function(){var id=editingId,v=varMode;stopEdit();if(v){show("var");return;}show("tracker");if(id)openDrawer(id);});
 $("bkEditCancel2").addEventListener("click",function(){$("bkEditCancel").click();});
 var LBL={requesterName:"Requester",requesterCompany:"Team",requesterEmail:"Requester email",source:"How received",jobNumber:"Job number",site:"Site",project:"Project",poNumber:"PO / cost code",types:"Booking types",travellers:"Travellers",flights:"Flights",accom:"Accommodation",vehicle:"Vehicles",equipment:"Equipment",notes:"Notes",cc:"CC"};
 function saveEdit(){
@@ -3160,6 +3216,154 @@ function saveEdit(){
   var now=Date.now();ch.updatedAt=now;ch.history=(r.history||[]).concat([{at:now,by:myName(),text:"Details edited: "+changed.join(", ")}]);
   $("bkSubmit").disabled=true;
   write(function(){return db.doc("bookings/"+r.id).update(ch);}).then(function(){var id=r.id;stopEdit();show("tracker");toast(r.ref+" updated");openDrawer(id);}).catch(function(err){formNotice(writeErr(err),"crit");}).then(function(){$("bkSubmit").disabled=!canWrite;});
+}
+
+/* ---------- booking variations ---------- */
+var BV_KIND={extend:"Extension",change:"Change",cancel:"Cancellation"};
+function bvPending(){return bvars.filter(function(v){return v.status==="pending";}).sort(function(a,b){return (a.createdAt||0)-(b.createdAt||0);});}
+function bvOpenRows(){return rows.filter(function(r){return !bwait(r)&&!CLOSED[r.status];});}
+function bvRender(){
+  if(bvCur){var r=rows.find(function(x){return x.id===bvCur;});if(r&&!CLOSED[r.status]){bvShowEd(r);return;}bvCur=null;}
+  $("bvEd").hidden=true;$("bvPickBox").hidden=false;
+  var q=$("bvFind").value.trim().toLowerCase();
+  var list=bvOpenRows().filter(function(r){return !q||[r.ref,r.jobNumber,travNames(r).join(" ")].join(" ").toLowerCase().indexOf(q)>=0;})
+    .sort(function(a,b){return (startDate(a)||"9999").localeCompare(startDate(b)||"9999");}).slice(0,40);
+  $("bvHits").innerHTML=!loaded?'<p class="sub">Loading bookings…</p>':list.length?list.map(function(r){
+    return '<button type="button" class="bv-hit" data-id="'+esc(r.id)+'"><b>'+esc(r.ref)+'</b><span>'+esc([r.jobNumber?"Job "+r.jobNumber:"",travNames(r).join(", ")].filter(Boolean).join(" · "))+'</span><span class="sub">'+esc((r.types||[]).map(function(k){return tl(k).l;}).join(", "))+(startDate(r)?" · from "+fmtDate(startDate(r)):"")+'</span></button>';}).join(""):
+    '<p class="sub">'+(q?"No open bookings match that search.":"No open bookings yet.")+'</p>';
+  $("bvHits").querySelectorAll(".bv-hit").forEach(function(b){b.addEventListener("click",function(){bvCur=b.dataset.id;$("bvDone").hidden=true;bvReset();bvRender();window.scrollTo(0,0);});});
+}
+$("bvFind").addEventListener("input",bvRender);
+$("bvBack").addEventListener("click",function(){bvCur=null;bvReset();bvRender();});
+function bvReset(){document.querySelectorAll('input[name="bvKind"]').forEach(function(x){x.checked=false;});$("bvNote").value="";$("bvMsg").textContent="";$("bvDetail").hidden=true;$("bvNoteSec").hidden=true;}
+function bvShowEd(r){
+  $("bvPickBox").hidden=true;$("bvEd").hidden=false;
+  $("bvRef").textContent=r.ref;$("bvMeta").textContent=[r.jobNumber?"Job "+r.jobNumber:"",r.site,st(r.status).l].filter(Boolean).join(" · ");
+  $("bvTrav").textContent=travNames(r).join(", ")||"No travellers";
+  $("bvNow").innerHTML=(r.types||[]).map(function(k){var bs=bstat(r,k);return '<tr><td><span class="bt '+btCls(bs)+'">'+esc(tl(k).l)+'</span><div class="sub" style="margin-top:3px">'+esc(bs)+'</div></td><td>'+typeRows(r,k).filter(function(x){return x[1];}).map(function(x){return '<b>'+esc(x[0])+':</b> '+esc(x[1]);}).join(" · ")+'</td></tr>';}).join("");
+  var pend=bvPending().filter(function(v){return v.bookingId===r.id;});
+  $("bvWarn").hidden=!pend.length;if(pend.length)$("bvWarn").textContent="There is already a variation for "+r.ref+" waiting in Pending Requests ("+pend.map(function(v){return BV_KIND[v.kind]||v.kind;}).join(", ")+"). You can still send another.";
+  if(!bvKind())bvKindChanged();
+}
+function bvKind(){var c=document.querySelector('input[name="bvKind"]:checked');return c?c.value:"";}
+document.querySelectorAll('input[name="bvKind"]').forEach(function(x){x.addEventListener("change",bvKindChanged);});
+function bvDateRow(k,label,path,val,min){return '<div class="field"><label>'+esc(tl(k).l)+' – '+esc(label)+'</label><input type="date" class="bv-date" data-k="'+esc(path)+'" data-orig="'+esc(val||"")+'" data-min="'+esc(min||"")+'" value="'+esc(val||"")+'"><span class="sub">Currently '+esc(val?fmtDate(val):"not set")+'</span></div>';}
+function bvKindChanged(){
+  var r=rows.find(function(x){return x.id===bvCur;}),k=bvKind();$("bvMsg").textContent="";
+  $("bvDetail").hidden=!k||!r;$("bvNoteSec").hidden=!k||!r||k==="change";if(!k||!r)return;
+  var b=$("bvDetailBody");
+  if(k==="extend"){$("bvDetailH").textContent="New end dates";var f=r.flights||{},a=r.accom||{},v=r.vehicle||{},h="";
+    if(has(r,"flights")&&bstat(r,"flights")!=="Cancelled")h+=bvDateRow("flights",f.ret?"new return date":"add a return flight","flights.backDate",f.backDate,f.outDate);
+    if(has(r,"accom")&&bstat(r,"accom")!=="Cancelled")h+=bvDateRow("accom","new check-out","accom.checkOut",a.checkOut,a.checkIn);
+    if(has(r,"vehicle")&&bstat(r,"vehicle")!=="Cancelled")h+=bvDateRow("vehicle","new return date","vehicle.returnDate",v.returnDate,v.pickupDate);
+    b.innerHTML='<div class="row three">'+(h||'<p class="sub">This booking has nothing with an end date to extend.</p>')+'</div><p class="sub" style="margin:4px 0 0">Only change the dates that need extending.</p>';}
+  else if(k==="cancel"){$("bvDetailH").textContent="What should be cancelled?";
+    b.innerHTML='<label class="chk bv-all"><input type="checkbox" id="bvAll"> <b>Cancel the whole booking</b></label><div class="bv-parts">'+(r.types||[]).filter(function(t){return bstat(r,t)!=="Cancelled";}).map(function(t){return '<label class="chk"><input type="checkbox" class="bv-can" value="'+esc(t)+'"> '+esc(tl(t).l)+' <span class="sub">('+esc(bstat(r,t))+')</span></label>';}).join("")+'</div>';
+    $("bvAll").addEventListener("change",function(){b.querySelectorAll(".bv-can").forEach(function(c){c.checked=$("bvAll").checked;c.disabled=$("bvAll").checked;});});}
+  else{$("bvDetailH").textContent="Change the booking";
+    b.innerHTML='<p style="margin:0 0 10px">The booking opens in the request form with its current details filled in. Change anything – dates, travellers, flights, accommodation or vehicles – then send it for approval.</p><button type="button" class="btn primary" id="bvOpenForm">Open the booking to change it</button>';
+    $("bvOpenForm").addEventListener("click",function(){varMode=true;startEdit(r);});}
+}
+function bvSum(v){
+  if(v.kind==="cancel")return v.cancelAll?["Cancel the whole booking"]:["Cancel: "+(v.cancelTypes||[]).map(function(k){return tl(k).l;}).join(", ")];
+  return (v.changes||[]).map(function(c){return c.label+": "+(c.from||"–")+" → "+(c.to||"–");});
+}
+function bvLogBooking(r,text){var now=Date.now(),cur=rows.find(function(x){return x.id===r.id;})||r;return write(function(){return db.doc("bookings/"+r.id).update({updatedAt:now,history:(cur.history||[]).concat([{at:now,by:myName(),text:text}])});});}
+function bvSave(r,doc){
+  var now=Date.now();doc=Object.assign({status:"pending",bookingId:r.id,ref:r.ref,jobNumber:r.jobNumber||"",site:r.site||"",names:travNames(r),requestedBy:myName(),requestedEmail:(user&&user.email)||"",createdBy:myId||"",createdAt:now},doc);
+  return write(function(){return db.collection("bkvars").doc().set(doc);}).then(function(){return bvLogBooking(r,"Variation requested ("+(BV_KIND[doc.kind]||doc.kind)+"): "+bvSum(doc).join("; ")+(doc.note?" – "+doc.note:""));});
+}
+function bvDone(r,kind){bvCur=null;bvReset();$("bvFind").value="";$("bvDone").hidden=false;$("bvDone").textContent=(BV_KIND[kind]||"Variation")+" for "+r.ref+" sent to the Mobilisation Team. The booking stays as it is until they accept it in Pending Requests.";bvRender();window.scrollTo(0,0);}
+$("bvSend").addEventListener("click",function(){
+  var r=rows.find(function(x){return x.id===bvCur;}),k=bvKind(),m=$("bvMsg"),note=$("bvNote").value.trim(),btn=$("bvSend");m.textContent="";
+  if(!r||!k)return;if(!db||!canWrite){m.textContent="You can't send variations from here.";return;}
+  var doc={kind:k,note:note};
+  if(k==="extend"){var ch=[],bad="";
+    document.querySelectorAll("#bvDetailBody .bv-date").forEach(function(i){var v=i.value,o=i.dataset.orig;if(v===o)return;if(!v){bad="Choose a date or leave it as it was.";return;}if(i.dataset.min&&v<i.dataset.min){bad="An end date can't be before the start date.";return;}
+      var lb=i.closest(".field").querySelector("label").textContent;ch.push({k:i.dataset.k,label:lb,from:o?fmtDate(o):"",to:fmtDate(v),value:v});});
+    if(bad){m.textContent=bad;return;}if(!ch.length){m.textContent="Change at least one date.";return;}doc.changes=ch;}
+  if(k==="cancel"){var all=$("bvAll").checked,ts=Array.from(document.querySelectorAll("#bvDetailBody .bv-can:checked")).map(function(c){return c.value;});
+    if(!all&&!ts.length){m.textContent="Tick what should be cancelled.";return;}
+    var live=(r.types||[]).filter(function(t){return bstat(r,t)!=="Cancelled";});if(!all&&ts.length===live.length)all=true;
+    doc.cancelAll=all;doc.cancelTypes=all?live:ts;}
+  btn.disabled=true;
+  bvSave(r,doc).then(function(){bvDone(r,k);toast("Variation sent for approval");}).catch(function(e){m.textContent=writeErr(e);}).then(function(){btn.disabled=!canWrite;});
+});
+function bvFmt(k,val){if(val==null||val==="")return "";if(k==="types")return val.map(function(x){return tl(x).l;}).join(", ");if(k==="travellers")return val.map(function(t){return t.name;}).filter(Boolean).join(", ");
+  if(k==="flights"||k==="accom"||k==="vehicle"){var o={};o[k]=val;return typeRows(o,k).filter(function(x){return x[1];}).map(function(x){return x[0]+" "+x[1];}).join(" · ");}
+  if(Array.isArray(val))return val.join(", ");return String(val);}
+var BV_SUB={flights:{from:"From",to:"To",type:"Flight type",outDate:"Out date",outPref:"Out time",ret:"Return flight",backDate:"Return date",backPref:"Return time",baggage:"Extra baggage"},accom:{where:"Where",checkIn:"Check-in",checkOut:"Check-out",type:"Room type",rooms:"Rooms"},vehicle:{type:"Vehicle",qty:"How many",mineSpec:"Mine-spec",from:"Pick up from",pickupDate:"Pick-up date",returnDate:"Return date"}};
+function bvEmpty(v){return v==null||v===""||(Array.isArray(v)&&!v.length);}
+function bvSame(a,b){if(bvEmpty(a)&&bvEmpty(b))return true;return JSON.stringify(a)===JSON.stringify(b);}
+function bvVal(v){if(v===true)return "Yes";if(v===false)return "No";if(typeof v==="string"&&/^\d{4}-\d\d-\d\d$/.test(v))return fmtDate(v);return bvEmpty(v)?"":String(v);}
+function saveVar(){
+  var r=rows.find(function(x){return x.id===editingId;});if(!r){formNotice("This booking can't be found any more.","crit");return;}
+  var f=formFields(),prop={},ch=[];
+  ["jobNumber","types","travellers","notes","cc"].forEach(function(k){if(!bvSame(f[k],r[k])){prop[k]=f[k];ch.push({k:k,label:LBL[k]||k,from:bvFmt(k,r[k]),to:bvFmt(k,f[k])});}});
+  ["flights","accom","vehicle"].forEach(function(k){
+    var nv=f[k],ov=r[k];if(!nv)return;
+    if(!ov||(r.types||[]).indexOf(k)<0){prop[k]=nv;ch.push({k:k,label:tl(k).l+" (new)",from:"",to:bvFmt(k,nv)});return;}
+    var sub={};Object.keys(BV_SUB[k]).forEach(function(sk){if(!bvSame(nv[sk],ov[sk])){if(sk==="type"&&k==="accom"&&!nv[sk])return;sub[sk]=nv[sk];ch.push({k:k+"."+sk,label:tl(k).l+" – "+BV_SUB[k][sk],from:bvVal(ov[sk]),to:bvVal(nv[sk])});}});
+    if(Object.keys(sub).length)prop[k]={__sub:sub};});
+  if(!ch.length){formNotice("Nothing has changed.","");return;}
+  $("bkSubmit").disabled=true;
+  bvSave(r,{kind:"change",changes:ch,proposed:prop,note:""}).then(function(){stopEdit();show("var");bvDone(r,"change");toast("Variation sent for approval");}).catch(function(err){formNotice(writeErr(err),"crit");}).then(function(){$("bkSubmit").disabled=!canWrite;});
+}
+/* pending variations */
+document.querySelectorAll("#bkHoldTabs [data-bsub]").forEach(function(b){b.addEventListener("click",function(){bkHoldSub=b.dataset.bsub;
+  document.querySelectorAll("#bkHoldTabs [data-bsub]").forEach(function(x){x.setAttribute("aria-selected",x===b?"true":"false");});
+  $("bkHoldList").hidden=bkHoldSub!=="new";$("bkVarList").hidden=bkHoldSub!=="var";});});
+function renderVarHold(){
+  var box=$("bkVarList"),list=bvPending();
+  if(!list.length){box.innerHTML='<div class="empty"><h3>No booking variations waiting</h3><p>Extensions, changes and cancellations sent from Booking Variation appear here until the Mobilisation Team accepts them.</p></div>';return;}
+  box.innerHTML=list.map(function(v){
+    var r=rows.find(function(x){return x.id===v.bookingId;});
+    var body=v.kind==="cancel"?'<tr><td style="width:140px"><span class="chg-kind k-cancel">Cancel</span></td><td><b>'+esc(v.cancelAll?"The whole booking":(v.cancelTypes||[]).map(function(k){return tl(k).l;}).join(", "))+'</b></td></tr>':
+      (v.changes||[]).map(function(c){return '<tr><td>'+esc(c.label)+'</td><td class="bv-from">'+esc(c.from||"–")+'</td><td class="chg-to">'+esc(c.to||"–")+'</td></tr>';}).join("");
+    return '<section class="hold-job"><div class="hold-head"><div><span class="job">'+esc(v.ref)+'</span> <span class="meta">'+esc([v.jobNumber?"Job "+v.jobNumber:"",v.site].filter(Boolean).join(" · "))+'</span>'+
+      '<div class="sub"><span class="chg-kind k-'+esc(v.kind)+'">'+esc(BV_KIND[v.kind]||v.kind)+'</span> Requested by '+esc(v.requestedBy||"–")+(v.createdAt?' · '+esc(fmtStamp(v.createdAt)):'')+(r?'':' · <b style="color:var(--crit)">booking no longer found</b>')+'</div>'+
+      '<div style="margin-top:6px"><b>'+esc((v.names||[]).join(", ")||"No travellers")+'</b></div></div>'+
+      (canWrite?'<div class="hold-acts">'+(r?'<button type="button" class="btn small" data-vview="'+esc(v.bookingId)+'">View booking</button><button type="button" class="btn primary small" data-vok="'+esc(v.id)+'">Accept &amp; apply</button>':'')+'<button type="button" class="btn small danger" data-vno="'+esc(v.id)+'">Decline</button></div>':'')+'</div>'+
+      '<div class="tablewrap"><table class="hold-t chg-t">'+(v.kind==="cancel"?'':'<thead><tr><th>What</th><th>Now</th><th>Change to</th></tr></thead>')+'<tbody>'+body+'</tbody></table></div>'+
+      (v.note?'<div class="chg-note"><b>Notes:</b> '+esc(v.note)+'</div>':'')+
+      '<div class="decline-box" data-vdfor="'+esc(v.id)+'" hidden><b>Decline this variation?</b><input class="vd-detail" placeholder="Reason for the planner (optional)"><button type="button" class="btn small danger-solid" data-vdgo="'+esc(v.id)+'">Decline</button><button type="button" class="btn small" data-vdx="1">Keep</button></div></section>';
+  }).join("");
+  box.querySelectorAll("[data-vview]").forEach(function(x){x.addEventListener("click",function(){openDrawer(x.dataset.vview);});});
+  box.querySelectorAll("[data-vok]").forEach(function(x){x.addEventListener("click",function(){bvAccept(x.dataset.vok,x);});});
+  box.querySelectorAll("[data-vno]").forEach(function(x){x.addEventListener("click",function(){var d=box.querySelector('[data-vdfor="'+x.dataset.vno+'"]');d.hidden=!d.hidden;});});
+  box.querySelectorAll("[data-vdx]").forEach(function(x){x.addEventListener("click",function(){x.closest(".decline-box").hidden=true;});});
+  box.querySelectorAll("[data-vdgo]").forEach(function(x){x.addEventListener("click",function(){bvDecline(x.dataset.vdgo,x.closest(".decline-box").querySelector(".vd-detail").value.trim(),x);});});
+}
+function bvAccept(id,btn){
+  var v=bvars.find(function(x){return x.id===id;}),r=v&&rows.find(function(x){return x.id===v.bookingId;});if(!v||!r)return;
+  btn.disabled=true;var now=Date.now(),by=myName(),ch={updatedAt:now},bk=JSON.parse(JSON.stringify(r.booking||{})),txt;
+  function flag(k){if(!bk[k])bk[k]={status:"Not started"};if(bk[k].status==="Booked"||bk[k].status==="Requested")bk[k].status="Change needed";}
+  if(v.kind==="extend"){
+    (v.changes||[]).forEach(function(c){var p=c.k.split("."),o=Object.assign({},ch[p[0]]||r[p[0]]||{});o[p[1]]=c.value;if(p[0]==="flights"&&p[1]==="backDate")o.ret=true;ch[p[0]]=o;flag(p[0]);});
+    txt="Extension accepted: "+bvSum(v).join("; ");
+  }else if(v.kind==="change"){
+    var pr=v.proposed||{};Object.keys(pr).forEach(function(k){var x=pr[k];if(x&&typeof x==="object"&&x.__sub){ch[k]=Object.assign({},r[k]||{},x.__sub);}else ch[k]=x;});
+    var types=pr.types||r.types||[];types.forEach(function(k){if(!bk[k])bk[k]={status:"Not started"};});
+    ["flights","accom","vehicle"].forEach(function(k){if(pr[k]!==undefined&&types.indexOf(k)>=0&&r[k])flag(k);});
+    (r.types||[]).forEach(function(k){if(types.indexOf(k)<0&&bk[k])bk[k].status="Cancelled";});
+    if(pr.types){ch.types=types.concat((r.types||[]).filter(function(k){return types.indexOf(k)<0;}));}
+    txt="Change accepted: "+bvSum(v).join("; ");
+  }else{
+    if(v.cancelAll){ch.status="cancel";ch.prevStatus=r.status;ch.cancelReason="Cancelled by booking variation";ch.cancelledAt=now;ch.cancelledBy=by;(r.types||[]).forEach(function(k){if(!bk[k])bk[k]={};bk[k].status="Cancelled";});txt="Booking cancelled (variation accepted)";}
+    else{(v.cancelTypes||[]).forEach(function(k){if(!bk[k])bk[k]={};bk[k].status="Cancelled";});txt="Cancelled: "+(v.cancelTypes||[]).map(function(k){return tl(k).l;}).join(", ")+" (variation accepted)";
+      var left=(r.types||[]).filter(function(k){return bk[k]&&bk[k].status!=="Cancelled";});if(!left.length){ch.status="cancel";ch.prevStatus=r.status;ch.cancelReason="Cancelled by booking variation";ch.cancelledAt=now;ch.cancelledBy=by;}}
+  }
+  ch.booking=bk;
+  if(v.kind!=="cancel"&&(r.status==="booked"||r.status==="done")){ch.status="prog";ch.prevStatus=r.status;txt+=". Status back to Booking in progress to re-book";}
+  ch.history=(r.history||[]).concat([{at:now,by:by,text:txt+(v.requestedBy?" (requested by "+v.requestedBy+")":"")+(v.note?" – "+v.note:"")}]);
+  write(function(){return db.doc("bookings/"+r.id).update(ch);}).then(function(){return write(function(){return db.doc("bkvars/"+v.id).update({status:"accepted",decidedAt:now,decidedBy:by});});})
+    .then(function(){toast((BV_KIND[v.kind]||"Variation")+" applied to "+r.ref);}).catch(function(e){toast(writeErr(e));btn.disabled=false;});
+}
+function bvDecline(id,why,btn){
+  var v=bvars.find(function(x){return x.id===id;});if(!v)return;btn.disabled=true;var now=Date.now(),by=myName(),r=rows.find(function(x){return x.id===v.bookingId;});
+  write(function(){return db.doc("bkvars/"+v.id).update({status:"declined",declineReason:why,decidedAt:now,decidedBy:by});})
+    .then(function(){return r?bvLogBooking(r,"Variation declined ("+(BV_KIND[v.kind]||v.kind)+")"+(why?": "+why:"")):null;})
+    .then(function(){toast("Variation declined");}).catch(function(e){toast(writeErr(e));btn.disabled=false;});
 }
 
 /* ---------- requester + people ---------- */
@@ -3201,6 +3405,7 @@ function start(){
   Promise.resolve(window.claude&&window.claude.use?window.claude.use("db"):null).then(function(d){
     db=d;if(!db){clearTimeout(timer);loaded=true;banner("The booking log isn't available in this view. Open this page on claude.ai while signed in.","crit");render();return;}
     db.doc("config/requesters").onSnapshot(function(s){var b=s.exists?s.data():null;renderStaff(b&&b.people||[]);renderDivs(b&&b.divisions||[]);},function(){renderStaff([]);});
+    db.collection("bkvars").onSnapshot(function(snap){bvars=snap.docs.map(function(x){var o=Object.assign({},x.data());o.id=x.id;return o;});renderHold();if($("bkv-var").classList.contains("active"))bvRender();},function(){});
     db.collection("bookings").onSnapshot(function(snap){if(!snap.metadata||!snap.metadata.fromCache)clearTimeout(timer);loaded=true;rows=snap.docs.map(function(x){var o=Object.assign({},x.data());o.id=x.id;return o;});render();},
       function(err){clearTimeout(timer);loaded=true;banner(err&&err.code==="revoked"?"Your access to this page changed. Reload to continue.":"The booking log stopped updating. Reload the page to reconnect.","crit");render();});
   }).catch(function(){loaded=true;render();});
