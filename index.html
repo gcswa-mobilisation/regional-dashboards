@@ -861,6 +861,7 @@ aside.drawer:is(#bkDrawer,#drawer){max-height:calc(90vh / 1.1)!important;width:m
 :is(#bkDrawer,#drawer) :is(.p-notes,.p-hist,.p-mail){border-color:color-mix(in srgb,#ED1C25 22%,var(--line))!important;border-top-color:#ED1C25!important}
 #drawer #dStatus+.hint{display:none!important}
 :is(#bkDrawer,#drawer) .p-act{--sec:#8A8F98}
+.rep-tag{display:block;width:fit-content;margin-top:2px;font-size:10.5px;line-height:1.5;font-weight:700;color:#8a4b00;background:#fff3dd;border:1px solid #f1d39a;border-radius:999px;padding:0 7px;white-space:nowrap}
 /* ===== Pending Approval: one page, red lines and strips (matches the forms) ===== */
 .hold-page{background:#fff;border:1.5px solid var(--ink);border-radius:10px;padding:20px 24px 6px;margin-top:4px}
 .hold-page .subtabs{padding:0 0 14px;margin:0 0 20px;border-bottom:1px solid var(--line)}
@@ -1663,7 +1664,7 @@ function render(){
       var notes=noteLines(r).slice(-1);
       var cells=[
         ['c',esc(dShort(stampISO(r.createdAt)))],['c',esc(dShort(r.actionedDate||""))],['c',esc(r.client||"")],['c',esc(r.site||"")],['c mono',esc(r.jobNumber||"")],
-        ['c',tba?'<span class="tba-tag">TBA</span>':'<b>'+esc(first)+'</b>'],['c',tba?'<span class="sub">Not manned yet</span>':'<b>'+esc(last)+'</b>'],
+        ['c',tba?'<span class="tba-tag">TBA</span>':'<b>'+esc(first)+'</b>'],['c',(tba?'<span class="sub">Not manned yet</span>':'<b>'+esc(last)+'</b>')+(r.replacesName?'<div class="rep-tag">Replacing '+esc(r.replacesName)+'</div>':r.replacedByName?'<div class="rep-tag">Replaced by '+esc(r.replacedByName)+'</div>':'')],
         ['c',esc(r.role||"")+(r.employer&&!/^Direct/.test(r.employer)?' <span class="sub">· '+esc(r.employer.replace(/^[^-]*-\s*/,""))+'</span>':'')],
         ['c',esc(r.tonnage||"")],
         ['c','<b>'+esc(r.status==="new"?"New":s.l)+'</b>'+(pendingFor(r).length?' <span class="pend-tag" title="'+esc(pendingFor(r).map(chgSummary).join("; "))+'">Change pending</span>':'')],
@@ -1741,7 +1742,7 @@ function renderDrawer(){
     tile("Job number",r.jobNumber?'<span class="mono">'+esc(r.jobNumber)+'</span>':"",1)+tile("Client",r.client)+tile("Site",r.site)+tile("Project / shutdown",r.project)+
     tile("Site contact",r.siteSup)+tile("Requested by",r.requesterName)+tile("Received",r.createdAt?fmtStamp(r.createdAt):"")+
     tile("MRL Workgroup",r.mrlWorkgroup)+tile("MRL Supervisor",r.mrlSup)+tile("MRL SAMS approver / travel arranger",r.mrlSams)+'</div>'+
-    '<div class="bk-travs bk-per"><div class="bk-sub-h" style="border:0">Personnel</div><div class="bt-trav"><b>'+esc(perName)+'</b><span>'+esc([r.role,r.employer].filter(Boolean).join(" · "))+'</span></div>'+
+    '<div class="bk-travs bk-per"><div class="bk-sub-h" style="border:0">Personnel</div><div class="bt-trav"><b>'+esc(perName)+'</b><span>'+esc([r.role,r.employer].filter(Boolean).join(" · "))+'</span></div>'+(r.replacesName?'<div class="rep-tag">Replacing '+esc(r.replacesName)+'</div>':r.replacedByName?'<div class="rep-tag">Replaced by '+esc(r.replacedByName)+'</div>':'')+
     '<div class="bk-tiles">'+tile("Crane tonnage",r.tonnage)+tile("BHP ERMS IO no.",r.bhpErms?'<span class="mono">'+esc(r.bhpErms)+'</span>':"",1)+'</div></div></section>';
   var datesCard='<section class="bk-card bk-dates"><h4>Dates &amp; travel</h4><div class="bk-tiles">'+
     tile("Mob",r.mobDate?'<b>'+esc(fmtDate(r.mobDate))+'</b> '+esc(r.mobMethod||"")+' '+dueTag:"",1)+
@@ -2210,7 +2211,7 @@ function pendingFor(r){return changes.filter(function(c){return c.status==="pend
 function chgSummary(c){
   if(c.type==="job")return "Job change: "+Object.keys(c.fields||{}).map(function(k){var f=CJL.filter(function(x){return x[0]===k;})[0];return (f?f[1]:k)+" "+fmtVal(k,c.fields[k].from)+" → "+fmtVal(k,c.fields[k].to);}).join(", ");
   var np=c.newPerson||{};
-  if(c.kind==="swap")return "Swap "+(c.oldName||"")+" → "+(np.personnelName||"")+(np.role?" ("+np.role+")":"");
+  if(c.kind==="swap"){var sv=[np.mobDate?"mob "+fmtDate(np.mobDate):"",np.mobMethod,np.shift,np.demobDate?"demob "+fmtDate(np.demobDate):"",np.demobMethod].filter(Boolean).join(" ");return "New line: "+(np.personnelName||"")+(np.role?" ("+np.role+")":"")+", replacing "+(c.oldName||"")+(sv?" – "+sv:"");}
   if(c.kind==="add"){var tv=[np.mobDate?"mob "+fmtDate(np.mobDate):"",np.mobMethod,np.shift,np.demobDate?"demob "+fmtDate(np.demobDate):"",np.demobMethod].filter(Boolean).join(" ");return "Add "+(np.personnelName||"")+(np.role?" ("+np.role+")":"")+" to the job"+(tv?" – "+tv:"");}
   if(c.kind==="remove")return "Remove "+(c.oldName||"")+" from the job";
   return "Change";
@@ -2277,7 +2278,7 @@ function renderChanges(){
         '<div class="chg-meta">Applies to: <b>'+esc((c.names||[]).join(", "))+'</b></div>';
     }else{
       var np=c.newPerson||{};
-      body='<div class="chg-line"><span class="chg-kind k-'+esc(c.kind)+'">'+esc(c.kind==="swap"?"Swap":c.kind==="add"?"Add":"Remove")+'</span> '+esc(chgSummary(c))+'</div>'+
+      body='<div class="chg-line"><span class="chg-kind k-'+esc(c.kind)+'">'+esc(c.kind==="swap"?"Replace":c.kind==="add"?"Add":"Remove")+'</span> '+esc(chgSummary(c))+'</div>'+
         (c.kind!=="remove"?'<div class="chg-meta">'+PERSF.filter(function(f){return np[f[0]];}).map(function(f){return esc(f[1])+': <b>'+esc(np[f[0]])+'</b>';}).join(" · ")+'</div>':'');
     }
     return '<section class="hold-job chg-card" data-cid="'+esc(c.id)+'"><div class="hold-head"><div><span class="job">'+esc(c.jobNumber||"No job number")+'</span> <span class="meta">'+esc([c.client,c.site].filter(Boolean).join(" · "))+'</span>'+
@@ -2314,10 +2315,20 @@ function applyChange(c,btn){
     if(!r){toast("The original request can't be found.");btn.disabled=false;return;}
     var np=c.newPerson||{};
     if(c.kind==="swap"){
-      var ck=Object.assign({},chk(r)),keep={flights:ck.flights,accom:ck.accom};Object.keys(keep).forEach(function(k){if(keep[k]===undefined)delete keep[k];});
-      var cf=(r.changedFields||[]).slice();Object.keys(np).forEach(function(k){if(np[k]!==r[k]&&cf.indexOf(k)<0)cf.push(k);});
-      p=write(function(){return db.doc("requests/"+r.id).update(Object.assign({},np,{checklist:keep,dasDate:"",medicalDate:"",inductionDue:"",updatedAt:now,changedFields:cf,
-        history:(r.history||[]).concat([{at:now,by:by,text:"Personnel change accepted"+who+": "+r.personnelName+" replaced by "+np.personnelName+". Compliance checklist reset for the new person."}])}));});
+      p=nextRef().then(function(ref){
+        var base={};["source","requesterName","requesterCompany","teamMailbox","requesterEmail","client","site","jobNumber","project","siteSup","mrlWorkgroup","mrlSup","mrlSams","mobDate","mobMethod","shift","demobDate","demobMethod","depart","needFlights","needAccom","cc","assignedTo","tonnage"].forEach(function(k){if(r[k]!==undefined)base[k]=r[k];});
+        var doc=Object.assign(base,np,{ref:ref,status:"new",createdAt:now,updatedAt:now,createdBy:c.createdBy||"",actionedDate:todayISO(),acceptedAt:now,acceptedBy:by,changedFields:["personnelName"],travelDetails:"",dasDate:"",medicalDate:"",inductionDue:"",notes:c.note||"",
+          replacesId:r.id,replacesName:r.personnelName||"",
+          checklist:{flights:"Pending",accom:"No"},
+          history:[{at:now,by:by,text:"Added to job "+(r.jobNumber||"")+", replacing "+(r.personnelName||"")+" (personnel swap"+who+")"}]});
+        return write(function(){return db.collection("requests").doc().set(doc);});
+      }).then(function(){
+        var wasMob=r.status==="mob",up={updatedAt:now,replacedByName:np.personnelName||"",
+          history:(r.history||[]).concat([{at:now,by:by,text:"Replaced by "+(np.personnelName||"")+" (personnel swap"+who+"). A new line was added for "+(np.personnelName||"")+"."}])};
+        if(wasMob){up.status="done";up.prevStatus=r.status;}
+        else{up.status="cancel";up.prevStatus=r.status;up.cancelReason="Replaced by "+(np.personnelName||"");up.cancelDetail=c.note||"";up.cancelledAt=now;up.cancelledBy=by;}
+        return write(function(){return db.doc("requests/"+r.id).update(up);});
+      });
     }else if(c.kind==="add"){
       p=nextRef().then(function(ref){
         var base={};["source","requesterName","requesterCompany","teamMailbox","requesterEmail","client","site","jobNumber","project","siteSup","mrlWorkgroup","mrlSup","mrlSams","mobDate","mobMethod","shift","demobDate","demobMethod","depart","needFlights","needAccom","cc","assignedTo"].forEach(function(k){if(r[k]!==undefined)base[k]=r[k];});
@@ -2366,7 +2377,7 @@ function jcOpen(key){
   $("jcPeople").innerHTML=G.items.map(function(r){
     return '<tr data-id="'+esc(r.id)+'"><td><b>'+esc(r.personnelName)+'</b>'+(r.employer?'<div class="sub">'+esc(r.employer.replace(/^Direct - /,""))+'</div>':'')+'</td>'+
       PF.map(function(x){var v=r[x[0]]||"";return '<td>'+(x[1]==="sel"?'<select class="jp" data-k="'+x[0]+'" data-orig="'+esc(v)+'">'+optList(x[0],v)+'</select>':'<input class="jp" data-k="'+x[0]+'" data-orig="'+esc(v)+'" type="'+(x[1]==="date"?"date":"text")+'" value="'+esc(v)+'"'+(x[0]==="role"?' list="roles"':x[0]==="tonnage"?' list="tonnages"':'')+'>')+'</td>';}).join("")+
-      '<td><select class="jc-act"><option value="">Keep</option><option value="swap">Swap for someone else</option><option value="remove">Remove from job</option></select>'+
+      '<td><select class="jc-act"><option value="">Keep</option><option value="swap">Replace with someone else (adds a new line)</option><option value="remove">Remove from job</option></select>'+
       '<div class="jc-swap" hidden><input class="jc-sname" list="personnelList" placeholder="New person *"><input class="jc-srole" list="roles" placeholder="Role *"><input class="jc-ston" list="tonnages" placeholder="Crane tonnage"></div></td></tr>';}).join("");
   $("jcPeople").querySelectorAll("tr").forEach(function(tr){tr.querySelectorAll(".jp").forEach(function(i){i.addEventListener("input",function(){i.classList.toggle("jp-ch",i.value!==(i.dataset.orig||""));});i.addEventListener("change",function(){i.classList.toggle("jp-ch",i.value!==(i.dataset.orig||""));});});});
   ["mobDate","mobMethod","demobDate","demobMethod"].forEach(function(k){var jf=$("jc_"+k);if(!jf)return;var prev=jf.value;jf.addEventListener("change",function(){var nv=jf.value;$("jcPeople").querySelectorAll('.jp[data-k="'+k+'"]').forEach(function(i){if(i.value===prev){i.value=nv;i.classList.toggle("jp-ch",nv!==(i.dataset.orig||""));}});prev=nv;});});
@@ -2396,12 +2407,16 @@ function jcSubmit(btn){
   var bad=false;
   $("jcPeople").querySelectorAll("tr").forEach(function(tr){var r=requests.find(function(x){return x.id===tr.dataset.id;});if(!r)return;
     var pf={};tr.querySelectorAll(".jp").forEach(function(i){var k=i.dataset.k,v=i.value.trim(),o=i.dataset.orig||"";if(v===o)return;if(fields[k]&&fields[k].to===v)return;pf[k]={from:o,to:v};});
+    var a0=tr.querySelector(".jc-act").value,swapPf=null;if(a0==="swap"&&Object.keys(pf).length){swapPf=pf;pf={};}
     if(Object.keys(pf).length){var md=(pf.mobDate?pf.mobDate.to:(fields.mobDate?fields.mobDate.to:r.mobDate))||"",dd=(pf.demobDate?pf.demobDate.to:(fields.demobDate?fields.demobDate.to:r.demobDate))||"";if(md&&dd&&dd<md){bad="dates";return;}
       docs.push(Object.assign({},base,{type:"job",kind:"edit",fields:pf,targetIds:[r.id],names:[r.personnelName]}));}
     var a=tr.querySelector(".jc-act").value;if(!a)return;
     if(a==="remove")docs.push(Object.assign({},base,{type:"person",kind:"remove",targetIds:[r.id],oldName:r.personnelName,names:[r.personnelName]}));
     if(a==="swap"){var nm=tr.querySelector(".jc-sname").value.trim(),rl=tr.querySelector(".jc-srole").value.trim();if(!nm||!rl){bad=true;return;}var p=PIDX[nm.toLowerCase()]||{};
-      docs.push(Object.assign({},base,{type:"person",kind:"swap",targetIds:[r.id],oldName:r.personnelName,names:[r.personnelName],newPerson:{personnelName:nm,role:rl,tonnage:tr.querySelector(".jc-ston").value.trim(),employer:(p.d&&DIVS.indexOf(p.d)>=0)?p.d:"",bhpErms:p.e||"",phone:""}}));}
+      docs.push(Object.assign({},base,{type:"person",kind:"swap",targetIds:[r.id],oldName:r.personnelName,names:[r.personnelName],newPerson:(function(){var o={personnelName:nm,role:rl,tonnage:tr.querySelector(".jc-ston").value.trim(),employer:(p.d&&DIVS.indexOf(p.d)>=0)?p.d:"",bhpErms:p.e||"",phone:""};
+        Object.keys(fields).forEach(function(k){o[k]=fields[k].to;});if(swapPf)Object.keys(swapPf).forEach(function(k){o[k]=swapPf[k].to;});
+        var md=o.mobDate||r.mobDate||"",dd=o.demobDate||r.demobDate||"";if(md&&dd&&dd<md)bad="dates";
+        if(o.mobMethod!==undefined||o.demobMethod!==undefined)o.needFlights=/^F/i.test(o.mobMethod||r.mobMethod||"")||/^F/i.test(o.demobMethod||r.demobMethod||"");return o;})()}));}
   });
   $("jcAdds").querySelectorAll(".jc-add").forEach(function(d){var nm=d.querySelector(".jc-aname").value.trim(),rl=d.querySelector(".jc-arole").value.trim();if(!nm&&!rl)return;if(!nm||!rl){bad=true;return;}var p=PIDX[nm.toLowerCase()]||{},dv=d.querySelector(".jc-adiv").value;
     var np={personnelName:nm,role:rl,tonnage:d.querySelector(".jc-aton").value.trim(),employer:dv==="__other"?"":dv,bhpErms:p.e||"",phone:""};
