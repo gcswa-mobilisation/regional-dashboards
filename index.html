@@ -1195,7 +1195,7 @@ aside.drawer:is(#bkDrawer,#drawer){max-height:calc(90vh / 1.1)!important;width:m
     <div id="bvDone" class="notice ok" hidden></div>
     <div class="bv-page" id="bvPickBox">
       <div class="bv-sec"><h3>Find the booking</h3>
-        <div class="field"><label for="bvFind">Search by booking number, job number or traveller – open and completed bookings</label><input id="bvFind" autocomplete="off" placeholder="e.g. BK-0012, 92804 or a name"></div>
+        <div class="field"><label for="bvFind">Search by booking number, job number or traveller</label><span class="hint">Open bookings are listed below. Completed bookings show when you search for them.</span><input id="bvFind" autocomplete="off" placeholder="e.g. BK-0012, 92804 or a name"></div>
         <div id="bvHits" class="bv-hits"></div></div>
     </div>
     <div class="bv-page" id="bvEd" hidden>
@@ -3228,11 +3228,11 @@ function bvRender(){
   if(bvCur){var r=rows.find(function(x){return x.id===bvCur;});if(r&&r.status!=="cancel"){bvShowEd(r);return;}bvCur=null;}
   $("bvEd").hidden=true;$("bvPickBox").hidden=false;
   var q=$("bvFind").value.trim().toLowerCase();
-  var list=bvOpenRows().filter(function(r){return !q||[r.ref,r.jobNumber,travNames(r).join(" ")].join(" ").toLowerCase().indexOf(q)>=0;})
+  var list=bvOpenRows().filter(function(r){if(!q)return r.status!=="done";return [r.ref,r.jobNumber,travNames(r).join(" ")].join(" ").toLowerCase().indexOf(q)>=0;})
     .sort(function(a,b){var ca=a.status==="done"?1:0,cb=b.status==="done"?1:0;if(ca!==cb)return ca-cb;return ca?(startDate(b)||"").localeCompare(startDate(a)||""):(startDate(a)||"9999").localeCompare(startDate(b)||"9999");}).slice(0,40);
   $("bvHits").innerHTML=!loaded?'<p class="sub">Loading bookings…</p>':list.length?list.map(function(r){
     return '<button type="button" class="bv-hit'+(r.status==="done"?' bv-done':'')+'" data-id="'+esc(r.id)+'"><b>'+esc(r.ref)+(r.status==="done"?' <span class="bv-tag">Completed</span>':'')+'</b><span>'+esc([r.jobNumber?"Job "+r.jobNumber:"",travNames(r).join(", ")].filter(Boolean).join(" · "))+'</span><span class="sub">'+esc((r.types||[]).map(function(k){return tl(k).l;}).join(", "))+(startDate(r)?" · from "+fmtDate(startDate(r)):"")+'</span></button>';}).join(""):
-    '<p class="sub">'+(q?"No bookings match that search.":"No bookings yet.")+'</p>';
+    '<p class="sub">'+(q?"No bookings match that search.":"No open bookings right now. Search above to find a completed booking.")+'</p>';
   $("bvHits").querySelectorAll(".bv-hit").forEach(function(b){b.addEventListener("click",function(){bvCur=b.dataset.id;$("bvDone").hidden=true;bvReset();bvRender();window.scrollTo(0,0);});});
 }
 $("bvFind").addEventListener("input",bvRender);
