@@ -2319,7 +2319,7 @@ function applyChange(c,btn){
       var newRef="";
       p=nextRef().then(function(ref){newRef=ref;
         var base={};["source","requesterName","requesterCompany","teamMailbox","requesterEmail","client","site","jobNumber","project","siteSup","mrlWorkgroup","mrlSup","mrlSams","mobDate","mobMethod","shift","demobDate","demobMethod","depart","needFlights","needAccom","cc","assignedTo","tonnage"].forEach(function(k){if(r[k]!==undefined)base[k]=r[k];});
-        var doc=Object.assign(base,np,{ref:ref,status:"new",createdAt:now,updatedAt:now,createdBy:c.createdBy||"",actionedDate:todayISO(),acceptedAt:now,acceptedBy:by,changedFields:["personnelName"],travelDetails:"",dasDate:"",medicalDate:"",inductionDue:"",notes:c.note||"",
+        var doc=Object.assign(base,np,{ref:ref,status:"new",createdAt:now,updatedAt:now,createdBy:c.createdBy||"",actionedDate:todayISO(),acceptedAt:now,acceptedBy:by,changedFields:[],travelDetails:"",dasDate:"",medicalDate:"",inductionDue:"",notes:c.note||"",
           replacesId:r.id,replacesName:r.personnelName||"",
           checklist:{flights:"Pending",accom:"No"},
           history:[{at:now,by:by,text:"Added to job "+(r.jobNumber||"")+", replacing "+(r.personnelName||"")+" (personnel swap"+who+")"}]});
