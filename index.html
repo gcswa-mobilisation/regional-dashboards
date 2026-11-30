@@ -698,7 +698,7 @@ aside.drawer:is(#bkDrawer,#drawer).show{transform:translate(-50%,-50%);opacity:1
 
 /* one line per person: details + dates + travel */
 #reqForm>fieldset.s-person{grid-column:1/-1!important}
-#reqForm .p-line,#reqForm .xp{display:grid!important;grid-template-columns:1.4fr 1.2fr 1.1fr .8fr .9fr 1fr .8fr .8fr 1fr .8fr;gap:8px;align-items:start}
+#reqForm .p-line,#reqForm .xp{display:grid!important;grid-template-columns:1.4fr 1.2fr 1.1fr .8fr .8fr .9fr 1fr .8fr 1fr .8fr;gap:8px;align-items:start}
 #reqForm .xp>.row,#reqForm .xp-travel,#reqForm .xp-travel>.row{display:contents!important}
 #reqForm .xp>.xp-head{grid-column:1/-1;margin:0}
 #reqForm .xp-sub{display:none}
@@ -1021,10 +1021,10 @@ aside.drawer:is(#bkDrawer,#drawer){max-height:calc(90vh / 1.1)!important;width:m
               <datalist id="roles"><option>Operator</option><option>Operator/Rigger</option><option>Crane Operator</option><option>Crane Op/Builder</option><option>Crane Builder</option><option>Crane Tech</option><option>Rigger</option><option>Dogman</option><option>Supervisor</option></datalist></div>
             <div class="field"><label for="tonnage">Crane tonnage</label><input id="tonnage" list="tonnages" placeholder="e.g. 80T"><span class="hint">Crane size for this job, if applicable.</span>
               <datalist id="tonnages"><option>Franna</option><option>20T</option><option>25T</option><option>40T</option><option>55T</option><option>60T</option><option>80T</option><option>100T</option><option>130T</option><option>160T</option><option>220T</option><option>220T Crawler</option><option>300T</option><option>400T</option></datalist></div>
+            <div class="field"><label for="shift">Shift</label><select id="shift"><option value="">Select…</option><option>DS</option><option>NS</option><option>DS/NS</option><option>NS/DS</option></select></div>
             <div class="field"><label for="erms">BHP ERMS IO number</label><input id="erms" inputmode="numeric"><span class="hint">Filled from BambooHR when the person is found.</span></div>
             <div class="field"><label for="mobDate">Mob date <span class="req">*</span></label><input id="mobDate" type="date"><span class="err">Choose the mob date.</span></div>
             <div class="field"><label for="mobMethod">Mob method</label><select id="mobMethod"><option value="">Select…</option><option>FIA</option><option>FIP</option><option>DIA</option><option>DIP</option><option>Onsite</option></select></div>
-            <div class="field"><label for="shift">Shift</label><select id="shift"><option value="">Select…</option><option>DS</option><option>NS</option><option>DS/NS</option><option>NS/DS</option></select></div>
             <div class="field"><label for="demobDate">Demob date</label><input id="demobDate" type="date"><span class="err">Demob date can't be before the mob date.</span></div>
             <div class="field"><label for="demobMethod">Demob method</label><select id="demobMethod"><option value="">Select…</option><option>FOA</option><option>FOP</option><option>DOA</option><option>DOP</option><option>Onsite</option></select></div>
             <input id="phone" type="hidden"><input id="depart" type="hidden"><input type="checkbox" id="needAccom" hidden>
@@ -2470,7 +2470,8 @@ function addPersonRow(){
     '<div class="field"><label>Personnel name <span class="req">*</span></label><input class="xp-name" list="personnelList" autocomplete="off" placeholder="Start typing a name"><span class="hint xp-found" hidden></span><span class="err">Enter the person\'s name, or tick TBA.</span><label class="chk tba-chk"><input type="checkbox" class="tba-cb"> TBA – not manned yet</label></div>'+
     '<div class="field"><label>Employer / labour hire</label><select class="xp-div">'+divOptions()+'</select><input class="xp-emp" placeholder="Company name" hidden style="margin-top:6px"></div>'+
     '<div class="field"><label>Role <span class="req">*</span></label><input class="xp-role" list="roles" placeholder="e.g. Crane Tech"><span class="err">Enter the role.</span></div>'+
-    '<div class="field"><label>Crane tonnage</label><input class="xp-ton" list="tonnages" placeholder="e.g. 80T"></div></div>'+
+    '<div class="field"><label>Crane tonnage</label><input class="xp-ton" list="tonnages" placeholder="e.g. 80T"></div>'+
+    '<div class="field"><label>Shift</label><select class="xp-shift">'+methodOpts("shift")+'</select></div></div>'+
     '<div class="row"><div class="field"><label>BHP ERMS IO number</label><input class="xp-erms" inputmode="numeric"></div>'+
     '<input class="xp-phone" type="hidden"></div>';
   var tb=document.createElement("div");tb.className="xp-travel";tb.dataset.n=n;
@@ -2478,7 +2479,7 @@ function addPersonRow(){
     '<div class="row three">'+
     '<div class="field"><label>Mob date</label><input class="xp-mob" type="date"></div>'+
     '<div class="field"><label>Mob method</label><select class="xp-mobm">'+methodOpts("mobMethod")+'</select></div>'+
-    '<div class="field"><label>Shift</label><select class="xp-shift">'+methodOpts("shift")+'</select></div></div>'+
+    '</div>'+
     '<div class="row three">'+
     '<div class="field"><label>Demob date</label><input class="xp-demob" type="date"><span class="err">Demob date can\'t be before the mob date.</span></div>'+
     '<div class="field"><label>Demob method</label><select class="xp-demobm">'+methodOpts("demobMethod")+'</select></div></div></div>';
