@@ -1167,7 +1167,7 @@ aside.drawer:is(#bkDrawer,#drawer){max-height:calc(90vh / 1.1)!important;width:m
       <label class="chk"><input type="checkbox" id="bkFMine"> My submissions</label>
       <label class="chk"><input type="checkbox" id="bkFClosed"> Show closed</label>
     </div>
-    <div class="key bk-key"><b style="color:var(--ink)">Booking chips:</b><span><i class="bt bt-o"></i>Not started</span><span><i class="bt bt-a"></i>Requested from supplier</span><span><i class="bt bt-g"></i>Booked</span><span><i class="bt bt-n"></i>Not needed</span></div>
+    <div class="key bk-key"><b style="color:var(--ink)">Booking chips:</b><span><i class="bt bt-o"></i>Not started</span><span><i class="bt bt-a"></i>Requested from supplier / change needed</span><span><i class="bt bt-g"></i>Booked</span><span><i class="bt bt-n"></i>Not needed / cancelled</span></div>
     <div class="tablewrap">
       <table class="bk-t">
         <thead><tr><th>Reference</th><th>Traveller(s)</th><th>Bookings</th><th>Job no.</th><th>Needed from</th><th>Status</th><th>Assigned</th><th></th></tr></thead>
@@ -2922,7 +2922,7 @@ function filtered(){
   }).sort(function(a,b){var ua=urgency(a)==="over"?0:urgency(a)==="soon"?1:2,ub=urgency(b)==="over"?0:urgency(b)==="soon"?1:2;if(ua!==ub)return ua-ub;return (startDate(a)||"9999").localeCompare(startDate(b)||"9999");});
 }
 function render(){
-  renderSummary();renderAssignees();renderHold();renderStats();
+  renderSummary();renderAssignees();renderHold();renderStats();if($("bkv-var").classList.contains("active"))bvRender();
   var list=filtered();
   $("bkRows").innerHTML=list.map(function(r){
     var s=st(r.status),u=urgency(r),sd=startDate(r),d=daysUntil(sd),n=travNames(r);
