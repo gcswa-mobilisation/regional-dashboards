@@ -1616,7 +1616,7 @@ function groups(list){
 var SECS=[{k:"job",l:"Job Details"},{k:"travel",l:"Travel Information"},{k:"comp",l:"Compliance"},{k:"notes",l:"Notes"},{k:"asg",l:"Assigned"}];
 var COLS=[
  {s:"job",l:"Comms Rcvd"},{s:"job",l:"Comms Actioned"},{s:"job",l:"Client"},{s:"job",l:"Site"},{s:"job",l:"Job #"},{s:"job",l:"First Name"},{s:"job",l:"Last Name"},{s:"job",l:"Role"},{s:"job",l:"Crane Tonnage"},{s:"job",l:"Job Status"},
- {s:"travel",l:"Mob Date"},{s:"travel",l:"Mob Method"},{s:"travel",l:"Demob Date"},{s:"travel",l:"Demob Method"},{s:"travel",l:"Travel Received"},{s:"travel",l:"Humanz Travel"},{s:"travel",l:"Travel / Accom Details"},
+ {s:"travel",l:"Mob Date"},{s:"travel",l:"Mob Method"},{s:"travel",l:"Demob Date"},{s:"travel",l:"Demob Method"},{s:"travel",l:"Travel Received"},{s:"travel",l:"Humanz Travel"},
  {s:"comp",l:"DAS"},{s:"comp",l:"Medical"},{s:"comp",l:"MP Sent"},{s:"comp",l:"Inductions"},{s:"comp",l:"Site Access"},{s:"comp",l:"Training / VOC"},
  {s:"notes",l:"Notes"},{s:"asg",l:"Assigned"}];
 COLS.forEach(function(c,i){c.first=i===0||COLS[i-1].s!==c.s;});
@@ -1670,7 +1670,6 @@ function render(){
         ['c','<b>'+esc(r.status==="new"?"New":s.l)+'</b>'+(pendingFor(r).length?' <span class="pend-tag" title="'+esc(pendingFor(r).map(chgSummary).join("; "))+'">Change pending</span>':'')],
         ['c '+mobCls(r),esc(dShort(r.mobDate))+esc(dueNote)],['c',esc(r.mobMethod||"")],['c',esc(dShort(r.demobDate))],['c',esc(r.demobMethod||"")],
         ckCell(r,"flights"),ckCell(r,"accom"),
-        ['c wrap',esc(r.travelDetails||""),r.travelDetails||""],
         ckCell(r,"das",r.dasDate&&chkVal(r,CHECKS[0])==="Booked"?dShort(r.dasDate):""),
         ckCell(r,"medical",r.medicalDate&&chkVal(r,CHECKS[1])==="Booked"?dShort(r.medicalDate):""),ckCell(r,"mobPack"),
         ckCell(r,"inductions",r.inductionDue&&chkVal(r,CHECKS[3])!=="Complete"&&chkVal(r,CHECKS[3])!=="N/A"?"due "+dShort(r.inductionDue):""),
