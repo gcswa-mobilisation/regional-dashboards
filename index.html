@@ -976,7 +976,7 @@ aside.drawer:is(#bkDrawer,#drawer){max-height:calc(90vh / 1.1)!important;width:m
       <div class="jc-card jc-details"><h3>Job details <span class="sub">changes here apply to everyone on the job, and update each person's row below</span></h3><div class="row chg-grid" id="jcFields"></div></div>
       <div class="jc-card jc-people"><h3>People on this job <span class="sub">change anyone's details individually; edited cells are highlighted</span></h3><div class="tablewrap"><table class="hold-t"><thead><tr><th>Name</th><th>Role</th><th>Crane</th><th>Mob date</th><th>Mob method</th><th>Demob date</th><th>Demob method</th><th>Person</th></tr></thead><tbody id="jcPeople"></tbody></table></div>
         <div id="jcAdds"></div><button type="button" class="btn small" id="jcAddBtn" style="margin-top:10px">+ Add a person to this job</button></div>
-      <div class="jc-card jc-reason"><h3>Reason for the change <span class="sub">tells the Mobilisation Team why it's changing</span></h3><div class="field"><label for="jcNote">Reason <span class="req">*</span></label><textarea id="jcNote" rows="2" placeholder="e.g. Client pushed the shutdown back two days and needs an extra rigger"></textarea></div>
+      <div class="jc-card jc-reason"><h3>Notes <span class="sub">optional – anything the Mobilisation Team should know</span></h3><div class="field"><label for="jcNote">Notes</label><textarea id="jcNote" rows="2" placeholder="e.g. Client pushed the shutdown back two days and needs an extra rigger"></textarea></div>
         <div class="actions"><button type="button" class="btn primary" id="jcSend">Send changes for approval</button><span class="sub" id="jcMsg" style="color:var(--crit)"></span></div></div>
     </div>
   </section>
@@ -2232,7 +2232,7 @@ function chgPanelHtml(r){
     '<div class="field"><label for="cp_div">Employer / labour hire</label><select id="cp_div">'+divOptions()+'</select></div>'+
     '<div class="field"><label for="cp_erms">BHP ERMS IO number</label><input id="cp_erms"></div>'+
     '<input id="cp_phone" type="hidden"></div></div></div>'+
-  '<div class="field"><label for="chgNote">Reason for the change <span class="req">*</span></label><textarea id="chgNote" rows="2" placeholder="e.g. Client pushed the shutdown back two days"></textarea></div>'+
+  '<div class="field"><label for="chgNote">Notes (optional)</label><textarea id="chgNote" rows="2" placeholder="e.g. Client pushed the shutdown back two days"></textarea></div>'+
   '<div class="actions"><button type="button" class="btn primary" id="chgSend">Send change for approval</button><span class="sub" id="chgMsg"></span></div></section>';
 }
 function wireChgPanel(r){
@@ -2244,7 +2244,6 @@ function wireChgPanel(r){
 }
 function sendChange(r,btn){
   var t=document.querySelector('input[name="chgType"]:checked').value,note=$("chgNote").value.trim(),m=$("chgMsg"),now=Date.now();
-  if(!note){m.textContent="Add the reason for the change.";$("chgNote").focus();return;}
   var doc={status:"pending",jobKey:jobKey(r),jobNumber:r.jobNumber||"",client:r.client||"",site:r.site||"",note:note,requestedBy:myName(),requestedEmail:(user&&user._email)||"",createdBy:myId||"",createdAt:now};
   if(t==="job"){
     var fields={};CJF.forEach(function(f){var v=$("cj_"+f[0]).value.trim(),o=r[f[0]]||"";if(v!==o)fields[f[0]]={from:o,to:v};});
@@ -2262,7 +2261,7 @@ function sendChange(r,btn){
   }
   btn.disabled=true;
   write(function(){return db.collection("changes").doc().set(doc);}).then(function(){
-    return db.doc("requests/"+r.id).update({updatedAt:now,history:(r.history||[]).concat([{at:now,by:myName(),text:"Change requested, waiting for the Mobilisation Team: "+chgSummary(doc)+" – "+note}])});
+    return db.doc("requests/"+r.id).update({updatedAt:now,history:(r.history||[]).concat([{at:now,by:myName(),text:"Change requested, waiting for the Mobilisation Team: "+chgSummary(doc)+(note?" – "+note:"")}])});
   }).then(function(){toast("Change sent to the Mobilisation Team to accept");}).catch(function(e){m.textContent=writeErr(e);btn.disabled=false;});
 }
 function renderChanges(){
@@ -2284,7 +2283,7 @@ function renderChanges(){
     return '<section class="hold-job chg-card" data-cid="'+esc(c.id)+'"><div class="hold-head"><div><span class="job">'+esc(c.jobNumber||"No job number")+'</span> <span class="meta">'+esc([c.client,c.site].filter(Boolean).join(" · "))+'</span>'+
       '<div class="sub">Requested by '+esc(c.requestedBy||"–")+(when?' · '+esc(when):'')+'</div></div>'+
       '<div class="hold-act"><button type="button" class="btn small" data-cview="'+esc((c.targetIds||[])[0]||"")+'">View</button>'+(canWrite?'<button type="button" class="btn small primary" data-capply="'+esc(c.id)+'">Accept &amp; apply</button><button type="button" class="btn small danger" data-cdecl="'+esc(c.id)+'">Decline</button>':'')+'</div></div>'+
-      '<div class="chg-body">'+body+'<div class="chg-note"><b>Reason:</b> '+esc(c.note||"")+'</div>'+
+      '<div class="chg-body">'+body+(c.note?'<div class="chg-note"><b>Notes:</b> '+esc(c.note)+'</div>':'')+
       '<div class="decline-box" data-cdbox="'+esc(c.id)+'" hidden><b>Decline this change?</b><input class="dc-detail" placeholder="Reason for declining"><button type="button" class="btn small danger-solid" data-cdgo="'+esc(c.id)+'">Decline</button><button type="button" class="btn small" data-cdx="'+esc(c.id)+'">Keep</button><span class="err dc-err">Enter a reason.</span></div></div></section>';
   }
   function fill(id,list,emptyTxt){var box=$(id);if(!box)return;box.innerHTML=list.length?list.sort(function(a,b){return (a.createdAt||0)-(b.createdAt||0);}).map(card).join(""):'<div class="empty"><h3>Nothing waiting</h3><p>'+emptyTxt+'</p></div>';
@@ -2315,7 +2314,8 @@ function applyChange(c,btn){
     if(!r){toast("The original request can't be found.");btn.disabled=false;return;}
     var np=c.newPerson||{};
     if(c.kind==="swap"){
-      p=nextRef().then(function(ref){
+      var newRef="";
+      p=nextRef().then(function(ref){newRef=ref;
         var base={};["source","requesterName","requesterCompany","teamMailbox","requesterEmail","client","site","jobNumber","project","siteSup","mrlWorkgroup","mrlSup","mrlSams","mobDate","mobMethod","shift","demobDate","demobMethod","depart","needFlights","needAccom","cc","assignedTo","tonnage"].forEach(function(k){if(r[k]!==undefined)base[k]=r[k];});
         var doc=Object.assign(base,np,{ref:ref,status:"new",createdAt:now,updatedAt:now,createdBy:c.createdBy||"",actionedDate:todayISO(),acceptedAt:now,acceptedBy:by,changedFields:["personnelName"],travelDetails:"",dasDate:"",medicalDate:"",inductionDue:"",notes:c.note||"",
           replacesId:r.id,replacesName:r.personnelName||"",
@@ -2325,6 +2325,7 @@ function applyChange(c,btn){
       }).then(function(){
         var wasMob=r.status==="mob",up={updatedAt:now,replacedByName:np.personnelName||"",
           history:(r.history||[]).concat([{at:now,by:by,text:"Replaced by "+(np.personnelName||"")+" (personnel swap"+who+"). A new line was added for "+(np.personnelName||"")+"."}])};
+        up.notes=(r.notes?r.notes+"\n":"")+"Swapped with "+(np.personnelName||"")+(newRef?" ("+newRef+")":"")+" on "+fmtDate(todayISO());
         if(wasMob){up.status="done";up.prevStatus=r.status;}
         else{up.status="cancel";up.prevStatus=r.status;up.cancelReason="Replaced by "+(np.personnelName||"");up.cancelDetail=c.note||"";up.cancelledAt=now;up.cancelledBy=by;}
         return write(function(){return db.doc("requests/"+r.id).update(up);});
@@ -2397,7 +2398,7 @@ function jcAddRow(){
 }
 function jcSubmit(btn){
   var G=jcJobs().filter(function(g){return g.key===jcSel;})[0],m=$("jcMsg");if(!G){m.textContent="This job can't be found any more.";return;}
-  var note=$("jcNote").value.trim();if(!note){m.textContent="Add the reason for the change.";$("jcNote").focus();return;}
+  var note=$("jcNote").value.trim();
   var f=G.items[0],now=Date.now(),base={status:"pending",jobKey:G.key,jobNumber:f.jobNumber||"",client:f.client||"",site:f.site||"",note:note,requestedBy:myName(),requestedEmail:(user&&user._email)||"",createdBy:myId||"",createdAt:now,source:"Change a Job"},docs=[];
   var fields={};CJF.forEach(function(x){var el=$("jc_"+x[0]),v=el.value.trim(),o=el.dataset.orig||"";if(v!==o)fields[x[0]]={from:o,to:v};});
   if(Object.keys(fields).length){
@@ -2430,7 +2431,7 @@ function jcSubmit(btn){
   btn.disabled=true;
   docs.reduce(function(ch,doc){return ch.then(function(){return write(function(){return db.collection("changes").doc().set(doc);});});},Promise.resolve()).then(function(){
     return G.items.reduce(function(ch,r){return ch.then(function(){var mine=docs.filter(function(d){return (d.targetIds||[]).indexOf(r.id)>=0&&d.kind!=="add";});if(!mine.length)return;
-      return db.doc("requests/"+r.id).update({updatedAt:now,history:(r.history||[]).concat(mine.map(function(d){return {at:now,by:myName(),text:"Change requested, waiting for the Mobilisation Team: "+chgSummary(d)+" – "+note};}))});});},Promise.resolve());
+      return db.doc("requests/"+r.id).update({updatedAt:now,history:(r.history||[]).concat(mine.map(function(d){return {at:now,by:myName(),text:"Change requested, waiting for the Mobilisation Team: "+chgSummary(d)+(note?" – "+note:"")};}))});});},Promise.resolve());
   }).then(function(){
     $("jcEditor").hidden=true;$("jcPick").hidden=false;$("jcSearch").value="";jcSearch();jcSel=null;
     $("jcDone").hidden=false;$("jcDone").textContent=docs.length+" change"+(docs.length>1?"s":"")+" for job "+(f.jobNumber||"")+" sent to the Mobilisation Team. The tracker keeps the current details until they accept.";
