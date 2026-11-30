@@ -862,6 +862,9 @@ aside.drawer:is(#bkDrawer,#drawer){max-height:calc(90vh / 1.1)!important;width:m
 #drawer #dStatus+.hint{display:none!important}
 :is(#bkDrawer,#drawer) .p-act{--sec:#8A8F98}
 .rep-tag{display:block;width:fit-content;margin-top:2px;font-size:10.5px;line-height:1.5;font-weight:700;color:#8a4b00;background:#fff3dd;border:1px solid #f1d39a;border-radius:999px;padding:0 7px;white-space:nowrap}
+/* Tracker views: no summary tiles, taller table */
+#summary,#bkSummary{display:none!important}
+#view-tracker .tablewrap,#bkv-tracker .tablewrap{max-height:calc(100vh / 1.1 - 215px)!important;min-height:420px}
 /* ===== Pending Approval: one page, red lines and strips (matches the forms) ===== */
 .hold-page{background:#fff;border:1.5px solid var(--ink);border-radius:10px;padding:20px 24px 6px;margin-top:4px}
 .hold-page .subtabs{padding:0 0 14px;margin:0 0 20px;border-bottom:1px solid var(--line)}
