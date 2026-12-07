@@ -889,6 +889,15 @@ aside.drawer:is(#bkDrawer,#drawer){max-height:calc(90vh / 1.1)!important;width:m
 #bkv-var .bv-tag{display:inline-block;font-size:10.5px;font-weight:700;background:var(--neutral-bg);color:var(--muted);border-radius:999px;padding:0 7px;margin-left:4px}
 .chg-kind.k-extend{background:#e6f0fb;color:#1f4e79}.chg-kind.k-change{background:#fff3dd;color:#8a4b00}.chg-kind.k-cancel{background:#fde7e7;color:#a01b1b}
 @media (max-width:800px){#bkv-var .bv-kinds{grid-template-columns:1fr}}
+/* Variation Request: tucked-away job cancellation */
+#view-change .jc-cancel{margin:18px 0 6px;border-top:1px dashed var(--line);padding-top:12px}
+#view-change .jc-cancel>summary{cursor:pointer;font-size:12.5px;color:var(--muted);text-decoration:underline;text-underline-offset:2px;width:fit-content;list-style:none}
+#view-change .jc-cancel>summary::-webkit-details-marker{display:none}
+#view-change .jc-cancel[open]>summary{color:var(--crit);font-weight:700}
+#view-change .jcx-body{margin-top:12px;border:1.5px solid #e9b4b4;background:#fdf3f3;border-radius:10px;padding:14px 16px;max-width:640px}
+#view-change .jcx-warn{margin:0 0 12px;font-size:13px}
+#view-change #jcxSend:disabled{opacity:.45;cursor:not-allowed}
+.chg-kind.k-jobcancel{background:#fde7e7;color:#a01b1b}
 /* ===== Pending Approval: one page, red lines and strips (matches the forms) ===== */
 .hold-page{background:#fff;border:1.5px solid var(--ink);border-radius:10px;padding:20px 24px 6px;margin-top:4px}
 .hold-page .subtabs{padding:0 0 14px;margin:0 0 20px;border-bottom:1px solid var(--line)}
@@ -1005,6 +1014,13 @@ aside.drawer:is(#bkDrawer,#drawer){max-height:calc(90vh / 1.1)!important;width:m
         <div id="jcAdds"></div><button type="button" class="btn small" id="jcAddBtn" style="margin-top:10px">+ Add a person to this job</button></div>
       <div class="jc-card jc-reason"><h3>Notes <span class="sub">optional – anything the Mobilisation Team should know</span></h3><div class="field"><label for="jcNote">Notes</label><textarea id="jcNote" rows="2" placeholder="e.g. Client pushed the shutdown back two days and needs an extra rigger"></textarea></div>
         <div class="actions"><button type="button" class="btn primary" id="jcSend">Send changes for approval</button><span class="sub" id="jcMsg" style="color:var(--crit)"></span></div></div>
+      <details class="jc-cancel" id="jcCancel"><summary>Need to cancel this whole job?</summary>
+        <div class="jcx-body">
+          <p class="jcx-warn"><b>This asks the Mobilisation Team to cancel every person on this job.</b> Only use it if the whole job is off. To take one person off, use <i>Remove from job</i> on their line above instead.</p>
+          <div class="field"><label for="jcxReason">Reason for cancelling <span class="req">*</span></label><textarea id="jcxReason" rows="2" placeholder="e.g. Client has cancelled the shutdown"></textarea></div>
+          <div class="field"><label for="jcxConfirm">Type the job number <b id="jcxJob"></b> to confirm</label><input id="jcxConfirm" autocomplete="off"></div>
+          <div class="actions"><button type="button" class="btn danger-solid" id="jcxSend" disabled>Send cancellation request</button><span class="sub" id="jcxMsg" style="color:var(--crit)"></span></div>
+        </div></details>
     </div>
   </section>
 
@@ -2260,6 +2276,7 @@ var PERSF=[["personnelName","Name"],["role","Role"],["tonnage","Crane tonnage"],
 function fmtVal(k,v){return v?(/Date$/.test(k)?fmtDate(v):String(v)):"–";}
 function pendingFor(r){return changes.filter(function(c){return c.status==="pending"&&(c.targetIds||[]).indexOf(r.id)>=0;});}
 function chgSummary(c){
+  if(c.type==="job"&&c.kind==="cancel")return "Cancel the whole job ("+(c.targetIds||[]).length+" "+((c.targetIds||[]).length===1?"person":"people")+")";
   if(c.type==="job")return "Job change: "+Object.keys(c.fields||{}).map(function(k){var f=CJL.filter(function(x){return x[0]===k;})[0];return (f?f[1]:k)+" "+fmtVal(k,c.fields[k].from)+" → "+fmtVal(k,c.fields[k].to);}).join(", ");
   var np=c.newPerson||{};
   if(c.kind==="swap"){var sv=[np.mobDate?"mob "+fmtDate(np.mobDate):"",np.mobMethod,np.shift,np.demobDate?"demob "+fmtDate(np.demobDate):"",np.demobMethod].filter(Boolean).join(" ");return "New line: "+(np.personnelName||"")+(np.role?" ("+np.role+")":"")+", replacing "+(c.oldName||"")+(sv?" – "+sv:"");}
@@ -2322,7 +2339,9 @@ function renderChanges(){
   var tot=nNew+pj.length+pp.length,b=$("holdCount");b.textContent=tot;b.hidden=!tot;
   function card(c){
     var when=c.createdAt?fmtStamp(c.createdAt):"",body="";
-    if(c.type==="job"){
+    if(c.type==="job"&&c.kind==="cancel"){
+      body='<div class="chg-line"><span class="chg-kind k-jobcancel">Cancel job</span> <b>'+esc(chgSummary(c))+'</b></div><div class="chg-meta">Everyone on it: <b>'+esc((c.names||[]).join(", "))+'</b></div>';
+    }else if(c.type==="job"){
       var tg=c.targetIds||[],first=requests.find(function(x){return x.id===tg[0];})||{};
       body='<table class="hold-t chg-t"><thead><tr><th>Field</th><th>Was</th><th>Change to</th><th>Now in tracker</th></tr></thead><tbody>'+Object.keys(c.fields||{}).map(function(k){var f=CJL.filter(function(x){return x[0]===k;})[0];return '<tr><td>'+esc(f?f[1]:k)+'</td><td>'+esc(fmtVal(k,c.fields[k].from))+'</td><td class="chg-to">'+esc(fmtVal(k,c.fields[k].to))+'</td><td class="sub">'+esc(fmtVal(k,first[k]))+'</td></tr>';}).join("")+'</tbody></table>'+
         '<div class="chg-meta">Applies to: <b>'+esc((c.names||[]).join(", "))+'</b></div>';
@@ -2339,7 +2358,9 @@ function renderChanges(){
   }
   function fill(id,list,emptyTxt){var box=$(id);if(!box)return;box.innerHTML=list.length?list.sort(function(a,b){return (a.createdAt||0)-(b.createdAt||0);}).map(card).join(""):'<div class="empty"><h3>Nothing waiting</h3><p>'+emptyTxt+'</p></div>';
     box.querySelectorAll("[data-cview]").forEach(function(x){x.addEventListener("click",function(){if(x.dataset.cview)openDrawer(x.dataset.cview);});});
-    box.querySelectorAll("[data-capply]").forEach(function(x){x.addEventListener("click",function(){applyChange(changes.find(function(c){return c.id===x.dataset.capply;}),x);});});
+    box.querySelectorAll("[data-capply]").forEach(function(x){x.addEventListener("click",function(){var c=changes.find(function(c){return c.id===x.dataset.capply;});
+      if(c&&c.kind==="cancel"&&!x.dataset.armed){x.dataset.armed="1";x.textContent="Click again to cancel all "+(c.targetIds||[]).length;x.classList.add("danger-solid");setTimeout(function(){if(x.isConnected&&!x.disabled){delete x.dataset.armed;x.textContent="Accept & apply";x.classList.remove("danger-solid");}},6000);return;}
+      applyChange(c,x);});});
     box.querySelectorAll("[data-cdecl]").forEach(function(x){x.addEventListener("click",function(){var d=box.querySelector('[data-cdbox="'+x.dataset.cdecl+'"]');d.hidden=!d.hidden;if(!d.hidden)d.querySelector("input").focus();});});
     box.querySelectorAll("[data-cdx]").forEach(function(x){x.addEventListener("click",function(){box.querySelector('[data-cdbox="'+x.dataset.cdx+'"]').hidden=true;});});
     box.querySelectorAll("[data-cdgo]").forEach(function(x){x.addEventListener("click",function(){declineChange(changes.find(function(c){return c.id===x.dataset.cdgo;}),x.closest(".decline-box"),x);});});
@@ -2353,7 +2374,11 @@ function closeChange(c,status,extra){var now=Date.now();return db.doc("changes/"
 function applyChange(c,btn){
   if(!c||c.status!=="pending")return;btn.disabled=true;var now=Date.now(),by=myName(),who=c.requestedBy?" (requested by "+c.requestedBy+")":"";
   var p=Promise.resolve();
-  if(c.type==="job"){
+  if(c.type==="job"&&c.kind==="cancel"){
+    (c.targetIds||[]).forEach(function(id){p=p.then(function(){var r=requests.find(function(x){return x.id===id;});if(!r||CLOSED[r.status])return;
+      return write(function(){return db.doc("requests/"+id).update({status:"cancel",prevStatus:r.status,cancelReason:"Job cancelled (variation request)",cancelDetail:c.note||"",cancelledAt:now,cancelledBy:by,updatedAt:now,
+        history:(r.history||[]).concat([{at:now,by:by,text:"Job cancellation accepted"+who+(c.note?": "+c.note:"")}])});});});});
+  }else if(c.type==="job"){
     (c.targetIds||[]).forEach(function(id){p=p.then(function(){var r=requests.find(function(x){return x.id===id;});if(!r||CLOSED[r.status])return;
       var ch={updatedAt:now};Object.keys(c.fields).forEach(function(k){ch[k]=c.fields[k].to;});
       if(ch.mobMethod!==undefined||ch.demobMethod!==undefined){var mm=ch.mobMethod!==undefined?ch.mobMethod:r.mobMethod,dm=ch.demobMethod!==undefined?ch.demobMethod:r.demobMethod;ch.needFlights=/^F/i.test(mm||"")||/^F/i.test(dm||"");}
@@ -2420,7 +2445,7 @@ function jcSearch(){
 function jcOpen(key){
   var G=jcJobs().filter(function(g){return g.key===key;})[0];if(!G)return;jcSel=key;jcAddN=0;
   var f=G.items[0],pend=changes.filter(function(c){return c.status==="pending"&&c.jobKey===key;});
-  $("jcPick").hidden=true;$("jcEditor").hidden=false;
+  $("jcPick").hidden=true;$("jcEditor").hidden=false;jcxReset();
   $("jcHead").innerHTML='<span class="job">'+esc(f.jobNumber||"No job number")+'</span> <span class="meta">'+esc([f.client,f.site,f.project].filter(Boolean).join(" · "))+'</span>'+
     (pend.length?'<div class="chg-pending" style="margin:8px 0 0"><b>Already waiting for the Mobilisation Team:</b>'+pend.map(function(c){return '<div>'+esc(chgSummary(c))+'</div>';}).join("")+'</div>':'');
   $("jcFields").innerHTML=CJF.map(function(x){var v=f[x[0]]||"",differ=G.items.some(function(r){return (r[x[0]]||"")!==v;});
@@ -2492,6 +2517,28 @@ $("jcSearch").addEventListener("input",function(){$("jcDone").hidden=true;jcSear
 $("jcBack").addEventListener("click",function(){$("jcEditor").hidden=true;$("jcPick").hidden=false;jcSel=null;});
 $("jcAddBtn").addEventListener("click",jcAddRow);
 $("jcSend").addEventListener("click",function(){jcSubmit(this);});
+/* ---------- variation: cancel the whole job (tucked away) ---------- */
+function jcxJobNo(){var G=jcJobs().filter(function(g){return g.key===jcSel;})[0];return G?((G.items[0].jobNumber||"").trim()||"CANCEL"):"";}
+function jcxReset(){var d=$("jcCancel");if(!d)return;d.open=false;$("jcxReason").value="";$("jcxConfirm").value="";$("jcxMsg").textContent="";$("jcxSend").disabled=true;$("jcxJob").textContent=jcxJobNo();}
+function jcxCheck(){$("jcxSend").disabled=!($("jcxConfirm").value.trim().toLowerCase()===jcxJobNo().toLowerCase()&&$("jcxReason").value.trim());}
+$("jcCancel").addEventListener("toggle",function(){$("jcxJob").textContent=jcxJobNo();jcxCheck();});
+$("jcxConfirm").addEventListener("input",jcxCheck);$("jcxReason").addEventListener("input",jcxCheck);
+$("jcxSend").addEventListener("click",function(){
+  var btn=this,m=$("jcxMsg"),G=jcJobs().filter(function(g){return g.key===jcSel;})[0];m.textContent="";
+  if(!G){m.textContent="This job can't be found any more.";return;}
+  var reason=$("jcxReason").value.trim();if(!reason){m.textContent="Add the reason for cancelling.";return;}
+  if($("jcxConfirm").value.trim().toLowerCase()!==jcxJobNo().toLowerCase()){m.textContent="The job number doesn't match.";return;}
+  var live=G.items.filter(function(r){return !CLOSED[r.status];});if(!live.length){m.textContent="Everyone on this job is already closed.";return;}
+  var f=G.items[0],now=Date.now(),doc={status:"pending",type:"job",kind:"cancel",jobKey:G.key,jobNumber:f.jobNumber||"",client:f.client||"",site:f.site||"",note:reason,requestedBy:myName(),requestedEmail:(user&&user._email)||"",createdBy:myId||"",createdAt:now,source:"Change a Job",
+    targetIds:live.map(function(r){return r.id;}),names:live.map(function(r){return r.personnelName;})};
+  btn.disabled=true;
+  write(function(){return db.collection("changes").doc().set(doc);}).then(function(){
+    return live.reduce(function(ch,r){return ch.then(function(){return write(function(){return db.doc("requests/"+r.id).update({updatedAt:now,history:(r.history||[]).concat([{at:now,by:myName(),text:"Job cancellation requested, waiting for the Mobilisation Team: "+reason}])});});});},Promise.resolve());
+  }).then(function(){toast("Cancellation request sent to the Mobilisation Team");jcxReset();
+    var d=$("jcDone");if(d){d.hidden=false;d.textContent="Cancellation request for job "+(f.jobNumber||"")+" sent. Nothing changes until the Mobilisation Team accepts it in Pending Requests › Job Changes.";}
+  }).catch(function(e){m.textContent=writeErr(e);btn.disabled=false;});
+});
+
 /* ---------- several people per request ---------- */
 var xpN=0;
 function divOptions(){
