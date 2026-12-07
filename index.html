@@ -827,8 +827,9 @@ tr.grp .grp-in .jm-btn{margin-left:4px}
 #jmPop .jm-all{margin-left:auto;font-weight:400;font-size:13px}
 #jmPop .jm-pps{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:4px 14px}
 #jmPop .jm-pp{font-size:13.5px;display:block}
+#jmPop .jm-acnote{margin-top:8px;font-size:13px}
+#jmPop input[type=radio]{width:16px;height:16px;accent-color:#ED1C25}
 #jmPop .jm-pw{display:flex;flex-direction:column;gap:3px;padding:4px 0}
-#jmPop .jm-acc{font-size:13px;padding:5px 8px;margin-left:22px;width:calc(100% - 22px)!important}
 #jmPop .jm-cols{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13.5px}
 #jmPop input[type=checkbox]{width:16px;height:16px;accent-color:#ED1C25}
 #jmPop .jm-prev{overflow:auto;background:#fff;border:1px dashed var(--line);border-radius:8px;padding:12px}
@@ -2234,20 +2235,11 @@ function fillJob(r,msg){
   clearPeople();$("sameJob").hidden=true;formNotice(msg,"");$("pName").focus();
 if(typeof mrlToggle==="function")mrlToggle();bhpToggle();}
 /* ---------- email personnel list to client (job line) ---------- */
-var JM_COLS=[["first","First name",1],["last","Last name",1],["role","Role",1],["tonnage","Crane tonnage",1],["mobDate","Mob date",1],["mobMethod","Mob method",1],["shift","Shift",0],["demobDate","Demob date",1],["demobMethod","Demob method",1],["accom","Accommodation",1],["employer","Employer",0],["phone","Mobile",0],["status","Status",0]];
-var jmKey=null,jmSel={},jmCols={},jmAll=false,jmAcc={},jmBk=null,jmBkSub=null;
-function jmLoadBk(){if(jmBkSub||!db)return;try{jmBkSub=db.collection("bookings").onSnapshot(function(snap){jmBk=snap.docs.map(function(x){var o=Object.assign({},x.data());o.id=x.id;return o;});if($("jmPop"))jmRender();},function(){});}catch(e){}}
-function jmAccAuto(r){
-  var nm=String(r.personnelName||"").trim().toLowerCase(),jn=String(r.jobNumber||"").trim().toLowerCase();
-  var b=(jmBk||[]).filter(function(x){return x.status!=="cancel"&&(x.types||[]).indexOf("accom")>=0&&x.accom&&String(x.jobNumber||"").trim().toLowerCase()===jn&&(x.travellers||[]).some(function(t){return String(t.name||"").trim().toLowerCase()===nm;});})[0];
-  if(b){var a=b.accom;return [a.type,a.where].filter(Boolean).join(" – ")||"Required";}
-  var m=/accom[^:]*:\s*([^\n;]+)/i.exec(r.travelDetails||"");if(m)return m[1].trim();
-  if(r.needAccom)return "Required";
-  return "";
-}
+var JM_COLS=[["first","First name",1],["last","Last name",1],["role","Role",1],["tonnage","Crane tonnage",1],["mobDate","Mob date",1],["mobMethod","Mob method",1],["shift","Shift",0],["demobDate","Demob date",1],["demobMethod","Demob method",1],["employer","Employer",0],["phone","Mobile",0],["status","Status",0]];
+var jmKey=null,jmSel={},jmCols={},jmAll=false;
 var JM_ROLE={"crane operator":"CO","operator":"CO","rigger":"RI","operator/rigger":"CO/RI","crane op/builder":"CO/CB","crane builder":"CB","crane tech":"CT","dogman":"DM","supervisor":"SUP"};
 function jmDate(v){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(v||"");return m?m[3]+"/"+m[2]:"TBC";}
-function jmVal(r,k){var v=r[k]||"";if(k==="accom")return jmAcc[r.id]!=null?jmAcc[r.id]:jmAccAuto(r);if(k==="mobDate"||k==="demobDate")return jmDate(v);if(k==="first"||k==="last"){if(isTBA(r))return k==="first"?"TBA":"";var n=String(r.personnelName||"").trim().split(/\s+/),f=n.shift()||"";return k==="first"?f:n.join(" ");}if(k==="role")return JM_ROLE[String(v).trim().toLowerCase()]||v;if(k==="status")return st(r.status).l;if(k==="employer")return String(v).replace(/^[^-]*-\s*/,"");if(k==="personnelName"&&isTBA(r))return "TBA";return v;}
+function jmVal(r,k){var v=r[k]||"";if(k==="mobDate"||k==="demobDate")return jmDate(v);if(k==="first"||k==="last"){if(isTBA(r))return k==="first"?"TBA":"";var n=String(r.personnelName||"").trim().split(/\s+/),f=n.shift()||"";return k==="first"?f:n.join(" ");}if(k==="role")return JM_ROLE[String(v).trim().toLowerCase()]||v;if(k==="status")return st(r.status).l;if(k==="employer")return String(v).replace(/^[^-]*-\s*/,"");if(k==="personnelName"&&isTBA(r))return "TBA";return v;}
 function jmPeople(){return requests.filter(function(r){return jobKey(r)===jmKey&&(jmAll||(r.status!=="cancel"&&r.status!=="done"));}).sort(function(a,b){return (a.mobDate||"9999").localeCompare(b.mobDate||"9999")||String(a.personnelName).localeCompare(String(b.personnelName));});}
 function jmTable(list,cols){
   var th='style="border:1px solid #000;background:#fff;padding:6px 8px;text-align:left;font-weight:bold;text-transform:uppercase;font-family:Arial,sans-serif;font-size:11pt;color:#000"',td='style="border:1px solid #000;padding:8px 8px;font-family:Arial,sans-serif;font-size:11pt;color:#000;min-width:70px"';
@@ -2258,16 +2250,18 @@ function jmBuild(){
   var p=$("jmPop");if(!p)return null;
   var list=jmPeople().filter(function(r){return jmSel[r.id]!==false;}),cols=JM_COLS.filter(function(c){return jmCols[c[0]];});
   var head=p.querySelector("#jmHead").value.trim(),intro=p.querySelector("#jmIntro").value.trim(),sign=p.querySelector("#jmSign").value.trim(),F='style="font-family:Arial,sans-serif;font-size:10pt;margin:0 0 12px"';
-  var html='<div style="font-family:Arial,sans-serif;font-size:10pt">'+(intro?intro.split(/\n\s*\n/).map(function(l){return '<p '+F+'>'+esc(l.trim()).replace(/\n/g,"<br>")+'</p>';}).join(""):"")+(head?'<p style="font-family:Arial,sans-serif;font-size:11pt;font-weight:bold;text-decoration:underline;margin:12px 0 4px">'+esc(head)+'</p>':"")+jmTable(list,cols)+'<p '+F.replace("0 0 12px","12px 0 0")+'>'+esc(sign).replace(/\n/g,"<br>")+'</p></div>';
-  var plain=(intro?intro+"\n\n":"")+(head?head+"\n":"")+cols.map(function(c){return c[1];}).join("\t")+"\n"+list.map(function(r){return cols.map(function(c){return jmVal(r,c[0]);}).join("\t");}).join("\n")+"\n\n"+sign;
+  var acr=p.querySelector('input[name="jmAc"]:checked'),ac=acr?acr.value:"",acn=(p.querySelector("#jmAcNote")||{}).value||"";acn=acn.trim();
+  var acTxt=ac==="req"?"Accommodation is required for all personnel for the duration of the stay."+(acn?" "+acn+(/[.!?]$/.test(acn)?"":"."):""):ac==="no"?"Accommodation is not required."+(acn?" "+acn+(/[.!?]$/.test(acn)?"":"."):""):"";
+  var acHtml=acTxt?'<p style="font-family:Arial,sans-serif;font-size:10pt;margin:12px 0 0"><b>Accommodation:</b> '+esc(acTxt.replace(/^Accommodation is /,"").replace(/^./,function(c){return c.toUpperCase();}))+'</p>':"";
+  var html='<div style="font-family:Arial,sans-serif;font-size:10pt">'+(intro?intro.split(/\n\s*\n/).map(function(l){return '<p '+F+'>'+esc(l.trim()).replace(/\n/g,"<br>")+'</p>';}).join(""):"")+(head?'<p style="font-family:Arial,sans-serif;font-size:11pt;font-weight:bold;text-decoration:underline;margin:12px 0 4px">'+esc(head)+'</p>':"")+jmTable(list,cols)+acHtml+'<p '+F.replace("0 0 12px","12px 0 0")+'>'+esc(sign).replace(/\n/g,"<br>")+'</p></div>';
+  var plain=(intro?intro+"\n\n":"")+(head?head+"\n":"")+cols.map(function(c){return c[1];}).join("\t")+"\n"+list.map(function(r){return cols.map(function(c){return jmVal(r,c[0]);}).join("\t");}).join("\n")+(acTxt?"\n\n"+acTxt:"")+"\n\n"+sign;
   var split=function(s){return String(s||"").split(/[;,\s]+/).map(function(x){return x.trim();}).filter(function(x){return /@/.test(x);});};
   return {list:list,cols:cols,html:html,rich:html,body:plain,subject:p.querySelector("#jmSubj").value.trim(),to:split(p.querySelector("#jmTo").value),cc:split(p.querySelector("#jmCc").value)};
 }
 function jmRender(){
   var p=$("jmPop");if(!p)return;
-  var all=jmPeople(),fa=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.jma;
-  p.querySelector("#jmPeople").innerHTML=all.length?all.map(function(r){return '<div class="jm-pw"><label class="jm-pp"><input type="checkbox" data-jmp="'+esc(r.id)+'"'+(jmSel[r.id]!==false?" checked":"")+'> <b>'+esc(isTBA(r)?"TBA":r.personnelName||"")+'</b> <span class="sub">'+esc([r.role,r.mobDate?"mob "+fmtDate(r.mobDate):"",(r.status==="cancel"||r.status==="done")?st(r.status).l:""].filter(Boolean).join(" · "))+'</span></label><input type="text" class="jm-acc" data-jma="'+esc(r.id)+'" placeholder="Accommodation, e.g. Camp – Newman" value="'+esc(jmVal(r,"accom"))+'"></div>';}).join(""):'<span class="sub">No open personnel on this job. Tick "Include demobilised and cancelled" to see everyone.</span>';
-  if(fa){var fi=p.querySelector('[data-jma="'+fa+'"]');if(fi){fi.focus();var L=fi.value.length;try{fi.setSelectionRange(L,L);}catch(x){}}}
+  var all=jmPeople();
+  p.querySelector("#jmPeople").innerHTML=all.length?all.map(function(r){return '<div class="jm-pw"><label class="jm-pp"><input type="checkbox" data-jmp="'+esc(r.id)+'"'+(jmSel[r.id]!==false?" checked":"")+'> <b>'+esc(isTBA(r)?"TBA":r.personnelName||"")+'</b> <span class="sub">'+esc([r.role,r.mobDate?"mob "+fmtDate(r.mobDate):"",(r.status==="cancel"||r.status==="done")?st(r.status).l:""].filter(Boolean).join(" · "))+'</span></label></div>';}).join(""):'<span class="sub">No open personnel on this job. Tick "Include demobilised and cancelled" to see everyone.</span>';
   jmPrev();
 }
 function jmPrev(){
@@ -2279,7 +2273,7 @@ function jmPrev(){
 }
 function jmClose(){var p=$("jmPop");if(p)p.remove();jmKey=null;}
 function jobMail(key){
-  jmClose();jmKey=key;jmSel={};jmAll=false;jmCols={};jmAcc={};jmLoadBk();JM_COLS.forEach(function(c){jmCols[c[0]]=!!c[2];});
+  jmClose();jmKey=key;jmSel={};jmAll=false;jmCols={};JM_COLS.forEach(function(c){jmCols[c[0]]=!!c[2];});
   var f=requests.filter(function(r){return jobKey(r)===key;})[0];if(!f)return;
   var where=[f.client,f.site].filter(Boolean).join(" "),me=myName();
   var p=document.createElement("div");p.id="jmPop";
@@ -2289,8 +2283,13 @@ function jobMail(key){
    '<div class="field"><label for="jmCc">CC</label><input id="jmCc" type="text" placeholder="Optional"></div>'+
    '<div class="field jm-wide"><label for="jmSubj">Subject</label><input id="jmSubj" type="text"></div>'+
    '<div class="field jm-wide"><label for="jmIntro">Message</label><textarea id="jmIntro" rows="3"></textarea></div><div class="field"><label for="jmHead">Table heading</label><input id="jmHead" type="text" value="Logistics:"></div></div>'+
-   '<div class="jm-sec"><div class="jm-st">People <span class="sub" id="jmCount"></span><span class="sub">· type each person\'s accommodation if it isn\'t filled in</span><label class="jm-all"><input type="checkbox" id="jmAllChk"> Include demobilised and cancelled</label></div><div id="jmPeople" class="jm-pps"></div></div>'+
+   '<div class="jm-sec"><div class="jm-st">People <span class="sub" id="jmCount"></span><label class="jm-all"><input type="checkbox" id="jmAllChk"> Include demobilised and cancelled</label></div><div id="jmPeople" class="jm-pps"></div></div>'+
    '<div class="jm-sec"><div class="jm-st">Columns</div><div class="jm-cols">'+JM_COLS.map(function(c){return '<label><input type="checkbox" data-jmc="'+c[0]+'"'+(c[2]?" checked":"")+'> '+esc(c[1])+'</label>';}).join("")+'</div></div>'+
+   '<div class="jm-sec"><div class="jm-st">Accommodation</div><div class="jm-cols">'+
+   '<label><input type="radio" name="jmAc" value="" checked> Don\'t mention</label>'+
+   '<label><input type="radio" name="jmAc" value="req"> Required for the duration of the stay</label>'+
+   '<label><input type="radio" name="jmAc" value="no"> Not required</label></div>'+
+   '<input type="text" id="jmAcNote" class="jm-acnote" placeholder="Optional detail, e.g. single rooms, camp near site" hidden></div>'+
    '<div class="field jm-wide"><label for="jmSign">Sign-off</label><textarea id="jmSign" rows="2"></textarea></div>'+
    '<div class="jm-sec"><div class="jm-st">Preview</div><div id="jmPrev" class="jm-prev"></div></div>'+
    '<div id="jmMsg" class="jm-msg"></div></div>'+
@@ -2300,8 +2299,9 @@ function jobMail(key){
   p.querySelector("#jmIntro").value="Hi,\n\nPlease see below the GCS personnel for job "+(f.jobNumber||"")+(where?" at "+where:"")+".";
   p.querySelector("#jmSign").value="Kind regards,\n"+(me||"")+"\nGCSWA Mobilisation Team";
   p.addEventListener("click",function(ev){if(ev.target===p||ev.target.closest("#jmX"))jmClose();});
-  p.addEventListener("input",function(ev){if(ev.target.dataset.jma)jmAcc[ev.target.dataset.jma]=ev.target.value;jmPrev();});
+  p.addEventListener("input",function(ev){jmPrev();});
   p.addEventListener("change",function(ev){var t=ev.target;
+    if(t.name==="jmAc"){p.querySelector("#jmAcNote").hidden=!t.value;jmPrev();return;}
     if(t.type!=="checkbox")return;
     if(t.dataset.jmp){jmSel[t.dataset.jmp]=t.checked;}
     else if(t.dataset.jmc){jmCols[t.dataset.jmc]=t.checked;}
