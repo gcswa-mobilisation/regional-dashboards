@@ -809,6 +809,31 @@ aside.drawer:is(#bkDrawer,#drawer){max-height:calc(90vh / 1.1)!important;width:m
 :is(#bkDrawer,#drawer) .p-hist{cursor:pointer}
 :is(#bkDrawer,#drawer) .p-hist>.section-h::after{content:"Open \2197";margin-left:auto;font-size:11.5px;font-weight:700;color:var(--muted)}
 :is(#bkDrawer,#drawer) .p-hist:hover>.section-h::after{color:var(--ink)}
+tr.grp .grp-in .jm-btn{margin-left:4px}
+#jmPop{position:fixed;inset:0;z-index:1000;background:rgba(15,21,25,.45);display:flex;align-items:center;justify-content:center;padding:20px}
+#jmPop .jm-box{background:var(--surface);border:1.5px solid #1a1a1a;border-radius:12px;width:min(920px,96vw);max-height:92vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+#jmPop .jm-h{display:flex;align-items:center;gap:10px;background:rgba(237,28,37,.14);padding:12px 16px}
+#jmPop .jm-h b{font-size:16px;font-weight:800}
+#jmPop .jm-h span{color:var(--muted);font-size:13px}
+#jmPop .jm-h button{margin-left:auto}
+#jmPop .jm-body{overflow:auto;padding:14px 18px;display:flex;flex-direction:column;gap:12px}
+#jmPop .jm-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+#jmPop .jm-wide{grid-column:1/-1}
+#jmPop .field label{color:#000;font-weight:800}
+#jmPop input[type=text],#jmPop textarea{width:100%;box-sizing:border-box}
+#jmPop .jm-sec{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+#jmPop .jm-st{font-weight:800;margin-bottom:8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#jmPop .jm-st .sub{font-weight:400}
+#jmPop .jm-all{margin-left:auto;font-weight:400;font-size:13px}
+#jmPop .jm-pps{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:4px 14px}
+#jmPop .jm-pp{font-size:13.5px;display:block}
+#jmPop .jm-cols{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13.5px}
+#jmPop input[type=checkbox]{width:16px;height:16px;accent-color:#ED1C25}
+#jmPop .jm-prev{overflow:auto;background:#fff;border:1px dashed var(--line);border-radius:8px;padding:12px}
+#jmPop .jm-msg:empty{display:none}
+#jmPop .jm-msg{font-size:13.5px;background:var(--surface-2);border-radius:8px;padding:10px 12px}
+#jmPop .jm-f{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px;border-top:1px solid var(--line)}
+@media(max-width:640px){#jmPop .jm-grid{grid-template-columns:1fr}}
 #histPop{position:fixed;inset:0;z-index:1000;background:rgba(15,21,25,.45);display:flex;align-items:center;justify-content:center;padding:20px}
 #histPop .hp-box{background:var(--surface);border:1.5px solid #1a1a1a;border-radius:12px;width:min(760px,94vw);max-height:calc(86vh / 1.1);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.25)}
 #histPop .hp-h{display:flex;align-items:center;gap:10px;background:rgba(237,28,37,.14);padding:12px 16px}
@@ -1383,7 +1408,8 @@ aside.drawer:is(#bkDrawer,#drawer){max-height:calc(90vh / 1.1)!important;width:m
 
 <script src="msal-browser.min.js"></script>
 <script>window.GCS_CONFIG={clientId:"c7e70e32-ed49-494e-a7f1-961da54965a5",tenantId:"57748ca0-bc92-41ba-9b24-cb0499aa80a4",siteHost:"generalcraneserviceswa.sharepoint.com",sitePath:"/sites/08nwregionoperations",lists:{requests:"Regional Mobilisation Requests",changes:"Regional Mobilisation Changes",bookings:"Regional Booking Requests",_config:"Regional Dashboard Config"},editors:["emma.field@gcswa.com.au","caitlin.ross@gcswa.com.au","renee.chapple@gcswa.com.au","rhiannon.swan@gcswa.com.au","megan.breetzke@gcswa.com.au","laura.fallon@gcswa.com.au","chezarn.taylor@gcswa.com.au"]};</script>
-<script src="gcs-runtime.js"></script><script>
+<script src="gcs-runtime.js"></script>
+<script>
 /* ===== Shared stats renderer (Mobilisation + Bookings) ===== */
 window.GCSStats=(function(){
   var DAY=86400000;
@@ -1722,6 +1748,7 @@ function render(){
     var head='<tr class="grp'+(closed?" closed":"")+'" data-g="'+esc(G.key)+'" tabindex="0" aria-expanded="'+(!closed)+'"><td colspan="'+NC+'"><div class="grp-in">'+
       '<span class="chev" aria-hidden="true">▾</span><span class="job">'+(f.jobNumber?esc(f.jobNumber):"No job number")+'</span>'+
       '<span class="meta">'+esc(where)+'</span>'+
+      '<span class="sp"></span><button type="button" class="btn small jm-btn" data-mailjob="'+esc(G.key)+'" title="Email the personnel on this job to the client">\u2709 Email client</button>'+
 
       '</div></td></tr>';
     if(closed)return head;
@@ -1755,10 +1782,11 @@ function render(){
   });
   tb.querySelectorAll("tr.grp").forEach(function(tr){
     function tog(){collapsed[tr.dataset.g]=!collapsed[tr.dataset.g];render();}
-    tr.addEventListener("click",function(e){if(e.target.closest("[data-add]"))return;tog();});
-    tr.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.target.closest("[data-add]"))tog();});
+    tr.addEventListener("click",function(e){if(e.target.closest("[data-add],[data-mailjob]"))return;tog();});
+    tr.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.target.closest("[data-add],[data-mailjob]"))tog();});
   });
   tb.querySelectorAll("[data-add]").forEach(function(b){b.addEventListener("click",function(e){e.stopPropagation();addToJob(b.dataset.add);});});
+  tb.querySelectorAll("[data-mailjob]").forEach(function(b){b.addEventListener("click",function(e){e.stopPropagation();jobMail(b.dataset.mailjob);});});
   var es=$("emptyState");
   if(!loaded){es.hidden=false;return;}
   es.hidden=list.length>0;
@@ -2203,6 +2231,88 @@ function fillJob(r,msg){
   ["pName","pRole","tonnage","erms","phone","notes"].forEach(function(id){$(id).value="";});tbaReset();$("pDiv").value="";divChanged();$("pFound").hidden=true;autoP={erms:"",role:""};
   clearPeople();$("sameJob").hidden=true;formNotice(msg,"");$("pName").focus();
 if(typeof mrlToggle==="function")mrlToggle();bhpToggle();}
+/* ---------- email personnel list to client (job line) ---------- */
+var JM_COLS=[["first","First name",1],["last","Last name",1],["role","Role",1],["tonnage","Crane tonnage",0],["mobDate","Mob date",1],["mobMethod","Mob method",1],["shift","Shift",0],["demobDate","Demob date",1],["demobMethod","Demob method",1],["employer","Employer",0],["phone","Mobile",0],["status","Status",0]];
+var jmKey=null,jmSel={},jmCols={},jmAll=false;
+var JM_ROLE={"crane operator":"CO","operator":"CO","rigger":"RI","operator/rigger":"CO/RI","crane op/builder":"CO/CB","crane builder":"CB","crane tech":"CT","dogman":"DM","supervisor":"SUP"};
+function jmDate(v){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(v||"");return m?m[3]+"/"+m[2]:"TBC";}
+function jmVal(r,k){var v=r[k]||"";if(k==="mobDate"||k==="demobDate")return jmDate(v);if(k==="first"||k==="last"){if(isTBA(r))return k==="first"?"TBA":"";var n=String(r.personnelName||"").trim().split(/\s+/),f=n.shift()||"";return k==="first"?f:n.join(" ");}if(k==="role")return JM_ROLE[String(v).trim().toLowerCase()]||v;if(k==="status")return st(r.status).l;if(k==="employer")return String(v).replace(/^[^-]*-\s*/,"");if(k==="personnelName"&&isTBA(r))return "TBA";return v;}
+function jmPeople(){return requests.filter(function(r){return jobKey(r)===jmKey&&(jmAll||(r.status!=="cancel"&&r.status!=="done"));}).sort(function(a,b){return (a.mobDate||"9999").localeCompare(b.mobDate||"9999")||String(a.personnelName).localeCompare(String(b.personnelName));});}
+function jmTable(list,cols){
+  var th='style="border:1px solid #000;background:#fff;padding:6px 8px;text-align:left;font-weight:bold;text-transform:uppercase;font-family:Arial,sans-serif;font-size:11pt;color:#000"',td='style="border:1px solid #000;padding:8px 8px;font-family:Arial,sans-serif;font-size:11pt;color:#000;min-width:70px"';
+  return '<table cellpadding="0" cellspacing="0" border="1" style="border-collapse:collapse;border:1px solid #000"><thead><tr>'+cols.map(function(c){return '<th '+th+'>'+esc(c[1].toUpperCase())+'</th>';}).join("")+'</tr></thead><tbody>'+
+    list.map(function(r){return '<tr>'+cols.map(function(c){return '<td '+td+'>'+esc(jmVal(r,c[0]))+'</td>';}).join("")+'</tr>';}).join("")+'</tbody></table>';
+}
+function jmBuild(){
+  var p=$("jmPop");if(!p)return null;
+  var list=jmPeople().filter(function(r){return jmSel[r.id]!==false;}),cols=JM_COLS.filter(function(c){return jmCols[c[0]];});
+  var head=p.querySelector("#jmHead").value.trim(),intro=p.querySelector("#jmIntro").value.trim(),sign=p.querySelector("#jmSign").value.trim(),F='style="font-family:Arial,sans-serif;font-size:10pt;margin:0 0 12px"';
+  var html='<div style="font-family:Arial,sans-serif;font-size:10pt">'+(intro?intro.split(/\n\s*\n/).map(function(l){return '<p '+F+'>'+esc(l.trim()).replace(/\n/g,"<br>")+'</p>';}).join(""):"")+(head?'<p style="font-family:Arial,sans-serif;font-size:11pt;font-weight:bold;text-decoration:underline;margin:12px 0 4px">'+esc(head)+'</p>':"")+jmTable(list,cols)+'<p '+F.replace("0 0 12px","12px 0 0")+'>'+esc(sign).replace(/\n/g,"<br>")+'</p></div>';
+  var plain=(intro?intro+"\n\n":"")+(head?head+"\n":"")+cols.map(function(c){return c[1];}).join("\t")+"\n"+list.map(function(r){return cols.map(function(c){return jmVal(r,c[0]);}).join("\t");}).join("\n")+"\n\n"+sign;
+  var split=function(s){return String(s||"").split(/[;,\s]+/).map(function(x){return x.trim();}).filter(function(x){return /@/.test(x);});};
+  return {list:list,cols:cols,html:html,rich:html,body:plain,subject:p.querySelector("#jmSubj").value.trim(),to:split(p.querySelector("#jmTo").value),cc:split(p.querySelector("#jmCc").value)};
+}
+function jmRender(){
+  var p=$("jmPop");if(!p)return;
+  var all=jmPeople();
+  p.querySelector("#jmPeople").innerHTML=all.length?all.map(function(r){return '<label class="jm-pp"><input type="checkbox" data-jmp="'+esc(r.id)+'"'+(jmSel[r.id]!==false?" checked":"")+'> <b>'+esc(isTBA(r)?"TBA":r.personnelName||"")+'</b> <span class="sub">'+esc([r.role,r.mobDate?"mob "+fmtDate(r.mobDate):"",(r.status==="cancel"||r.status==="done")?st(r.status).l:""].filter(Boolean).join(" · "))+'</span></label>';}).join(""):'<span class="sub">No open personnel on this job. Tick "Include demobilised and cancelled" to see everyone.</span>';
+  var e=jmBuild();
+  p.querySelector("#jmPrev").innerHTML=e.list.length&&e.cols.length?e.html:'<span class="sub">Tick at least one person and one column.</span>';
+  p.querySelector("#jmDraft").disabled=p.querySelector("#jmCopy").disabled=!(e.list.length&&e.cols.length);
+  p.querySelector("#jmCount").textContent=e.list.length+" of "+all.length+" people";
+}
+function jmClose(){var p=$("jmPop");if(p)p.remove();jmKey=null;}
+function jobMail(key){
+  jmClose();jmKey=key;jmSel={};jmAll=false;jmCols={};JM_COLS.forEach(function(c){jmCols[c[0]]=!!c[2];});
+  var f=requests.filter(function(r){return jobKey(r)===key;})[0];if(!f)return;
+  var where=[f.client,f.site].filter(Boolean).join(" "),me=myName();
+  var p=document.createElement("div");p.id="jmPop";
+  p.innerHTML='<div class="jm-box" role="dialog" aria-label="Email personnel list"><div class="jm-h"><b>Email personnel list</b><span>'+esc((f.jobNumber||"No job number")+(where?" · "+where:""))+'</span><button type="button" class="btn" id="jmX">✕ Close</button></div>'+
+   '<div class="jm-body"><div class="jm-grid">'+
+   '<div class="field"><label for="jmTo">To (client)</label><input id="jmTo" type="text" placeholder="name@client.com.au; another@client.com.au"></div>'+
+   '<div class="field"><label for="jmCc">CC</label><input id="jmCc" type="text" placeholder="Optional"></div>'+
+   '<div class="field jm-wide"><label for="jmSubj">Subject</label><input id="jmSubj" type="text"></div>'+
+   '<div class="field jm-wide"><label for="jmIntro">Message</label><textarea id="jmIntro" rows="3"></textarea></div><div class="field"><label for="jmHead">Table heading</label><input id="jmHead" type="text" value="Logistics:"></div></div>'+
+   '<div class="jm-sec"><div class="jm-st">People <span class="sub" id="jmCount"></span><label class="jm-all"><input type="checkbox" id="jmAllChk"> Include demobilised and cancelled</label></div><div id="jmPeople" class="jm-pps"></div></div>'+
+   '<div class="jm-sec"><div class="jm-st">Columns</div><div class="jm-cols">'+JM_COLS.map(function(c){return '<label><input type="checkbox" data-jmc="'+c[0]+'"'+(c[2]?" checked":"")+'> '+esc(c[1])+'</label>';}).join("")+'</div></div>'+
+   '<div class="field jm-wide"><label for="jmSign">Sign-off</label><textarea id="jmSign" rows="2"></textarea></div>'+
+   '<div class="jm-sec"><div class="jm-st">Preview</div><div id="jmPrev" class="jm-prev"></div></div>'+
+   '<div id="jmMsg" class="jm-msg"></div></div>'+
+   '<div class="jm-f"><button type="button" class="btn" id="jmCopy">Copy email</button><button type="button" class="btn primary" id="jmDraft">Create Outlook draft</button></div></div>';
+  document.body.appendChild(p);
+  p.querySelector("#jmSubj").value="Personnel – Job "+(f.jobNumber||"")+(where?" – "+where:"")+(f.project?" ("+f.project+")":"");
+  p.querySelector("#jmIntro").value="Hi,\n\nPlease see below the GCS personnel for job "+(f.jobNumber||"")+(where?" at "+where:"")+".";
+  p.querySelector("#jmSign").value="Kind regards,\n"+(me||"")+"\nGCSWA Mobilisation Team";
+  p.addEventListener("click",function(ev){if(ev.target===p||ev.target.closest("#jmX"))jmClose();});
+  p.addEventListener("input",function(){jmRender();});
+  p.addEventListener("change",function(ev){var t=ev.target;
+    if(t.dataset.jmp){jmSel[t.dataset.jmp]=t.checked;}
+    else if(t.dataset.jmc){jmCols[t.dataset.jmc]=t.checked;}
+    else if(t.id==="jmAllChk"){jmAll=t.checked;}
+    jmRender();});
+  p.querySelector("#jmCopy").addEventListener("click",function(){var e=jmBuild();copyRich(e.rich,e.body,"Email copied with the table. Paste it into a new email (Ctrl+V).");});
+  p.querySelector("#jmDraft").addEventListener("click",function(){jmDraft(this);});
+  jmRender();setTimeout(function(){var t=p.querySelector("#jmTo");if(t)t.focus();},30);
+}
+function jmDraft(btn){
+  var e=jmBuild(),m=$("jmMsg");if(!e||!e.list.length)return;
+  btn.disabled=true;m.innerHTML="Creating draft in Outlook…";
+  Promise.resolve(window.claude&&window.claude.use?window.claude.use("mcp"):null).then(function(mcp){
+    if(!mcp)throw {code:"capability_disabled"};
+    var input={subject:e.subject,body:e.html,bodyType:"html"};if(e.to.length)input.to=e.to;if(e.cc.length)input.cc=e.cc;
+    return mcp.callTool(MS,"outlook_create_draft",input,{cache:false});
+  }).then(function(res){
+    var pl=res&&res.payload||{},link=pl.webLink||pl.weblink||(pl.draft&&pl.draft.webLink)||"";
+    m.innerHTML=link?'Draft created. <a href="'+esc(link)+'" target="_blank" rel="noopener">Open it in Outlook</a> to check and send.':"Draft created in your Outlook Drafts folder. Check it there and send.";
+    toast("Personnel list draft created");
+    if(db&&canWrite){var now=Date.now(),who=myName(),to=e.to.join(", ");e.list.forEach(function(r){var nh=(r.history||[]).concat([{at:now,by:who,text:"Personnel list for job "+(r.jobNumber||"")+" drafted to client"+(to?" ("+to+")":"")}]);r.history=nh;db.doc("requests/"+r.id).update({history:nh,updatedAt:now}).catch(function(){});});}
+  }).catch(function(err){
+    var c=err&&err.code,why={needs_reauth:"Your Microsoft 365 connection has expired.",capability_disabled:"Outlook drafts can't be created in this view.",not_granted:"Outlook drafts can't be created in this view.",tool_error:"Outlook refused the draft. Check the email addresses."}[c]||"Couldn't create the draft. Check your Drafts folder first in case it was made.";
+    m.innerHTML='<b>'+esc(why)+'</b> Use these instead: <button type="button" class="btn small primary" id="jmFb1">1. Copy email</button> <a class="btn small" style="text-decoration:none" target="_blank" rel="noopener" href="'+esc(composeLink(e))+'">2. Open new email in Outlook</a> <span class="sub">then select the body (Ctrl+A) and paste (Ctrl+V).</span>';
+    $("jmFb1").addEventListener("click",function(){copyRich(e.rich,e.body,"Email copied with the table. Paste it into the email body (Ctrl+V).");});
+  }).then(function(){btn.disabled=false;});
+}
+window.addEventListener("keydown",function(e){if(e.key==="Escape"&&$("jmPop")){jmClose();e.stopImmediatePropagation();e.preventDefault();}},true);
 function addToJob(key){
   var r=requests.filter(function(x){return jobKey(x)===key;}).sort(function(a,b){return (b.updatedAt||0)-(a.updatedAt||0);})[0];if(!r)return;
   if(editingId)stopEdit();
