@@ -810,6 +810,16 @@ aside.drawer:is(#bkDrawer,#drawer){max-height:calc(90vh / 1.1)!important;width:m
 :is(#bkDrawer,#drawer) .p-hist>.section-h::after{content:"Open \2197";margin-left:auto;font-size:11.5px;font-weight:700;color:var(--muted)}
 :is(#bkDrawer,#drawer) .p-hist:hover>.section-h::after{color:var(--ink)}
 tr.grp .grp-in .jm-btn{margin-left:4px}
+#rtioBox{grid-template-columns:1fr 2fr}
+.rtio-grid .opt{font-weight:400;color:var(--muted)}
+#rtioBox .rtio-note{grid-column:1/-1;font-size:12.5px;color:var(--muted);margin-top:-4px}
+.rtio-p{border:1px dashed #b9b9b9;border-radius:10px;padding:8px 12px 10px;margin:6px 0 12px;background:#fafafa}
+.rtio-h{font-weight:800;font-size:13px;margin-bottom:6px}
+.rtio-h .hint{font-weight:400}
+.rtio-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 12px}
+.rtio-grid .field{margin:0}
+#reqForm .xp .xp-rtio{grid-column:1/-1;order:99}
+#reqForm .xp .xp-rtio:not([hidden]){display:block}
 #jmPop{position:fixed;inset:0;z-index:1000;background:rgba(15,21,25,.45);display:flex;align-items:center;justify-content:center;padding:20px}
 #jmPop .jm-box{background:var(--surface);border:1.5px solid #1a1a1a;border-radius:12px;width:min(920px,96vw);max-height:92vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.25)}
 #jmPop .jm-h{display:flex;align-items:center;gap:10px;background:rgba(237,28,37,.14);padding:12px 16px}
@@ -1087,7 +1097,7 @@ tr.grp .grp-in .jm-btn{margin-left:4px}
             <div class="field"><label for="pDiv">Employer / labour hire</label><select id="pDiv"><option value="">Loading divisions…</option></select><input id="pEmployer" placeholder="Company name" hidden></div>
             <div class="field"><label for="pRole">Role <span class="req">*</span></label><input id="pRole" list="roles" placeholder="e.g. Crane Tech"><span class="err">Enter the role.</span>
               <datalist id="roles"><option>Operator</option><option>Operator/Rigger</option><option>Crane Operator</option><option>Crane Op/Builder</option><option>Crane Builder</option><option>Crane Tech</option><option>Rigger</option><option>Dogman</option><option>Supervisor</option></datalist></div>
-            <div class="field"><label for="tonnage">Crane tonnage <span class="req">*</span></label><input id="tonnage" list="tonnages" placeholder="e.g. 80T"><span class="hint">Crane size for this job. Enter N/A if it doesn't apply.</span><span class="err">Enter the crane tonnage, or N/A.</span>
+            <div class="field"><label for="tonnage"><span class="ton-l">Crane tonnage</span> <span class="req">*</span></label><input id="tonnage" list="tonnages" placeholder="e.g. 80T"><span class="hint">Crane size for this job. Enter N/A if it doesn't apply.</span><span class="err">Enter the crane tonnage, or N/A.</span>
               <datalist id="tonnages"><option>N/A</option><option>Franna</option><option>20T</option><option>25T</option><option>40T</option><option>55T</option><option>60T</option><option>80T</option><option>100T</option><option>130T</option><option>160T</option><option>220T</option><option>220T Crawler</option><option>300T</option><option>400T</option></datalist></div>
             <div class="field"><label for="shift">Shift</label><select id="shift"><option value="">Select…</option><option>DS</option><option>NS</option><option>DS/NS</option><option>NS/DS</option></select></div>
             <div class="field"><label for="erms">BHP ERMS IO number</label><input id="erms" inputmode="numeric"><span class="hint">Filled from BambooHR when the person is found.</span></div>
@@ -1097,6 +1107,7 @@ tr.grp .grp-in .jm-btn{margin-left:4px}
             <div class="field"><label for="demobMethod">Demob method</label><select id="demobMethod"><option value="">Select…</option><option>FOA</option><option>FOP</option><option>FOAC</option><option>FOPC</option><option>DOA</option><option>DOP</option><option>Onsite</option></select></div>
             <input id="phone" type="hidden"><input id="depart" type="hidden"><input type="checkbox" id="needAccom" hidden>
           </div>
+<div class="rtio-p" id="p1Rtio" hidden><div class="rtio-h">RTIO details <span class="hint">– sent to RTIO in the personnel table. SAP and Pegasus ID fill in from BambooHR when on file.</span></div><div class="rtio-grid"><div class="field"><label for="r_sap">SAP no.</label><input id="r_sap" type="text" inputmode="numeric"></div><div class="field"><label for="r_peg">Pegasus ID</label><input id="r_peg" type="text"></div><div class="field"><label for="r_commute">Commute</label><select id="r_commute"><option value="">Select…</option><option>DIDO</option><option>FIFO</option><option>BIBO</option><option>Local</option><option>Residential</option></select></div><div class="field"><label for="r_first">First shift</label><input id="r_first" type="date"></div><div class="field"><label for="r_last">Last shift</label><input id="r_last" type="date"></div><div class="field"><label for="r_sdfd">SD/FD <span class="opt">(optional)</span></label><input id="r_sdfd" type="date"></div><div class="field"><label for="r_voc">VOC</label><input id="r_voc" type="text"></div><div class="field"><label for="r_pegstat">Pegasus compliant / issue</label><input id="r_pegstat" type="text"></div><div class="field"><label for="r_kgc">KGC comments</label><input id="r_kgc" type="text"></div></div></div>
           <div id="morePeople"></div><div id="moreTravel" hidden></div><div id="t1Label" hidden></div>
           <div class="actions" style="margin:2px 0 14px"><button type="button" class="btn small" id="addPersonBtn">+ Add another person to this job</button><span class="hint">Each person gets their own line here and in the tracker. Leave an extra person's dates or methods blank to use Person 1's.</span></div>
         </fieldset>
@@ -1112,6 +1123,11 @@ tr.grp .grp-in .jm-btn{margin-left:4px}
           <div class="row">
             <div class="field"><label for="project">Project / shutdown</label><input id="project" autocomplete="off" placeholder="e.g. Wodgina Processing Shutdown"></div>
             <div class="field"><label for="siteSup">Site supervisor / contact</label><input id="siteSup" placeholder="e.g. Daniel Ramm"></div>
+          </div>
+          <div class="row rtio-box" id="rtioBox" hidden>
+            <div class="field"><label for="hireType">Hire type <span class="req">*</span></label><select id="hireType"><option value="">Select…</option><option>Wet</option><option>Dry</option></select><span class="err">Choose wet or dry hire.</span></div>
+            <div class="field"><label for="ctNumber">C&amp;T number <span class="req">*</span></label><input id="ctNumber" placeholder="e.g. C&amp;T26-1261" autocomplete="off"><span class="err">Enter the C&amp;T number.</span></div>
+            <div class="rtio-note">RTIO table: <b>Hire Type</b> and <b>C&amp;T</b> come from here, <b>SITE</b> from Site above, and <b>Class</b> from each person's Crane tonnage / Class.</div>
           </div>
           <div class="row mrl-box" id="mrlBox" hidden>
             <div class="field"><label for="mrlWorkgroup">MRL Workgroup <span class="req">*</span></label><input id="mrlWorkgroup" placeholder="e.g. Wodgina Processing"><span class="err">Enter the MRL workgroup.</span></div>
@@ -1839,9 +1855,9 @@ function renderDrawer(){
   var jobCard='<section class="bk-card bk-job"><h4>Job details</h4><div class="bk-tiles">'+
     tile("Job number",r.jobNumber?'<span class="mono">'+esc(r.jobNumber)+'</span>':"",1)+tile("Client",r.client)+tile("Site",r.site)+tile("Project / shutdown",r.project)+
     tile("Site contact",r.siteSup)+tile("Requested by",r.requesterName)+tile("Received",r.createdAt?fmtStamp(r.createdAt):"")+
-    tile("MRL Workgroup",r.mrlWorkgroup)+tile("MRL Supervisor",r.mrlSup)+tile("MRL SAMS approver / travel arranger",r.mrlSams)+'</div>'+
+    tile("Hire type",r.hireType)+tile("C&T number",r.ctNumber)+tile("MRL Workgroup",r.mrlWorkgroup)+tile("MRL Supervisor",r.mrlSup)+tile("MRL SAMS approver / travel arranger",r.mrlSams)+'</div>'+
     '<div class="bk-travs bk-per"><div class="bk-sub-h" style="border:0">Personnel</div><div class="bt-trav"><b>'+esc(perName)+'</b><span>'+esc([r.role,r.employer].filter(Boolean).join(" · "))+'</span></div>'+(r.replacesName?'<div class="rep-tag">Replacing '+esc(r.replacesName)+'</div>':r.replacedByName?'<div class="rep-tag">Replaced by '+esc(r.replacedByName)+'</div>':'')+
-    '<div class="bk-tiles">'+tile("Crane tonnage",r.tonnage)+tile("BHP ERMS IO no.",r.bhpErms?'<span class="mono">'+esc(r.bhpErms)+'</span>':"",1)+'</div></div></section>';
+    '<div class="bk-tiles">'+tile("Crane tonnage",r.tonnage)+tile("BHP ERMS IO no.",r.bhpErms?'<span class="mono">'+esc(r.bhpErms)+'</span>':"",1)+tile("SAP no.",r.sapNo)+tile("Pegasus ID",r.pegasusId)+tile("Commute",r.commute)+tile("First shift",r.firstShift?fmtDate(r.firstShift):"")+tile("Last shift",r.lastShift?fmtDate(r.lastShift):"")+tile("SD/FD",r.sdfd?fmtDate(r.sdfd):"")+tile("VOC",r.voc)+tile("Pegasus compliant / issue",r.pegasusStatus)+tile("KGC comments",r.kgcComments)+'</div></div></section>';
   var datesCard='<section class="bk-card bk-dates"><h4>Dates &amp; travel</h4><div class="bk-tiles">'+
     tile("Mob",r.mobDate?'<b>'+esc(fmtDate(r.mobDate))+'</b> '+esc(r.mobMethod||"")+' '+dueTag:"",1)+
     tile("Demob",r.demobDate?fmtDate(r.demobDate)+" "+(r.demobMethod||""):(r.demobMethod||""))+tile("Shift",r.shift)+tile("Travelling from",r.depart)+tile("Needs",travelNeeds)+tile("Travel & accom details",r.travelDetails)+'</div></section>';
@@ -2080,7 +2096,7 @@ function copyText(t,msg){
 function fallbackCopy(t,msg){var ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();var ok=false;try{ok=document.execCommand("copy");}catch(e){}document.body.removeChild(ta);if(ok)toast(msg);else{var d=$("dMsg");if(d){d.style.whiteSpace="pre-wrap";d.textContent=t;}toast("Copy was blocked. The email is shown below the buttons.");}}
 
 /* ---------- form ---------- */
-var F=["clientOther","mrlWorkgroup","mrlSup","mrlSams","rqAssign","erms","phone","tonnage","rqPick","rqName","rqTeam","rqCompany","rqEmail","source","pName","pDiv","pEmployer","pRole","client","site","jobNo","project","siteSup","mobDate","mobMethod","shift","demobDate","demobMethod","depart","notes","cc"];
+var F=["clientOther","mrlWorkgroup","mrlSup","mrlSams","hireType","ctNumber","r_sap","r_peg","r_commute","r_first","r_last","r_sdfd","r_voc","r_pegstat","r_kgc","rqAssign","erms","phone","tonnage","rqPick","rqName","rqTeam","rqCompany","rqEmail","source","pName","pDiv","pEmployer","pRole","client","site","jobNo","project","siteSup","mobDate","mobMethod","shift","demobDate","demobMethod","depart","notes","cc"];
 var CBX=["needAccom"];
 function setInvalid(id,bad){var f=$(id).closest(".field");if(f)f.classList.toggle("invalid",!!bad);return !!bad;}
 function parseCC(s){return s.split(/[,;\s]+/).map(function(x){return x.trim();}).filter(Boolean);}
@@ -2090,7 +2106,7 @@ function validate(){
   chk("rqPick",!$("rqPick").value||($("rqPick").value==="__other"&&!$("rqName").value.trim()));chk("rqTeam",!$("rqTeam").value||($("rqTeam").value==="__other"&&!$("rqCompany").value.trim()));chk("rqEmail",!validEmail($("rqEmail").value.trim()));chk("rqAssign",!$("rqAssign").value);
   chk("pName",!$("pName").value.trim());chk("pRole",!$("pRole").value.trim());chk("tonnage",!$("tonnage").value.trim());
   chk("client",!$("client").value||($("client").value==="Other"&&!$("clientOther").value.trim()));var isMrl=/^\s*MRL\b/i.test($("client").value);chk("mrlWorkgroup",isMrl&&!$("mrlWorkgroup").value.trim());chk("mrlSams",isMrl&&!$("mrlSams").value.trim());chk("mrlSup",isMrl&&!$("mrlSup").value.trim());chk("site",!$("site").value.trim());chk("jobNo",!$("jobNo").value.trim());
-  chk("mobDate",!$("mobDate").value);chk("demobDate",!!($("demobDate").value&&$("mobDate").value&&$("demobDate").value<$("mobDate").value));
+  chk("hireType",isRTIOc()&&!$("hireType").value);chk("ctNumber",isRTIOc()&&!$("ctNumber").value.trim());chk("mobDate",!$("mobDate").value);chk("demobDate",!!($("demobDate").value&&$("mobDate").value&&$("demobDate").value<$("mobDate").value));
   chk("cc",parseCC($("cc").value).some(function(e){return !validEmail(e);}));
   if(first)$(first).focus();
   return !bad;
@@ -2101,10 +2117,12 @@ function formFields(){return {
     source:$("source").value,assignedTo:$("rqAssign").value,requesterName:$("rqName").value.trim(),requesterCompany:($("rqTeam").value==="__other"?$("rqCompany").value.trim():$("rqTeam").value),teamMailbox:TEAM_MAIL[$("rqTeam").value]||"",requesterEmail:$("rqEmail").value.trim(),
     personnelName:$("pName").value.trim(),bhpErms:$("erms").value.trim(),phone:$("phone").value.trim(),employer:($("pDiv").value==="__other"?$("pEmployer").value.trim():$("pDiv").value),role:$("pRole").value.trim(),tonnage:$("tonnage").value.trim(),
     client:$("client").value==="Other"?$("clientOther").value.trim():$("client").value.trim(),site:$("site").value.trim(),jobNumber:$("jobNo").value.trim(),project:$("project").value.trim(),siteSup:$("siteSup").value.trim(),mrlWorkgroup:/^\s*MRL\b/i.test($("client").value)?$("mrlWorkgroup").value.trim():"",mrlSams:/^\s*MRL\b/i.test($("client").value)?$("mrlSams").value.trim():"",mrlSup:/^\s*MRL\b/i.test($("client").value)?$("mrlSup").value.trim():"",
+    hireType:isRTIOc()?$("hireType").value:"",ctNumber:isRTIOc()?$("ctNumber").value.trim():"",
+    sapNo:isRTIOc()?$("r_sap").value.trim():"",pegasusId:isRTIOc()?$("r_peg").value.trim():"",commute:isRTIOc()?$("r_commute").value:"",firstShift:isRTIOc()?$("r_first").value:"",lastShift:isRTIOc()?$("r_last").value:"",sdfd:isRTIOc()?$("r_sdfd").value:"",voc:isRTIOc()?$("r_voc").value.trim():"",pegasusStatus:isRTIOc()?$("r_pegstat").value.trim():"",kgcComments:isRTIOc()?$("r_kgc").value.trim():"",
     mobDate:$("mobDate").value,mobMethod:$("mobMethod").value,shift:$("shift").value,demobDate:$("demobDate").value,demobMethod:$("demobMethod").value,depart:$("depart").value.trim(),
     needFlights:/^F/i.test($("mobMethod").value)||/^F/i.test($("demobMethod").value),needAccom:$("needAccom").checked,
     notes:$("notes").value.trim(),cc:parseCC($("cc").value)};}
-var FIELD_LABELS={source:"How received",assignedTo:"Assigned to",requesterName:"Requester",requesterCompany:"Team",requesterEmail:"Requester email",personnelName:"Personnel name",bhpErms:"BHP ERMS IO number",phone:"Mobile",employer:"Employer",role:"Role",tonnage:"Crane tonnage",client:"Client",site:"Site",jobNumber:"Job number",project:"Project / shutdown",siteSup:"Site contact",mrlWorkgroup:"MRL Workgroup",mrlSup:"MRL Supervisor",mrlSams:"MRL SAMS approver / travel arranger",mobDate:"Mob date",mobMethod:"Mob method",shift:"Shift",demobDate:"Demob date",demobMethod:"Demob method",depart:"Travelling from",needAccom:"Accommodation needed",notes:"Notes",cc:"CC"};
+var FIELD_LABELS={source:"How received",assignedTo:"Assigned to",requesterName:"Requester",requesterCompany:"Team",requesterEmail:"Requester email",personnelName:"Personnel name",bhpErms:"BHP ERMS IO number",phone:"Mobile",employer:"Employer",role:"Role",tonnage:"Crane tonnage",client:"Client",site:"Site",jobNumber:"Job number",project:"Project / shutdown",siteSup:"Site contact",mrlWorkgroup:"MRL Workgroup",mrlSup:"MRL Supervisor",mrlSams:"MRL SAMS approver / travel arranger",hireType:"Hire type",ctNumber:"C&T number",sapNo:"SAP no.",pegasusId:"Pegasus ID",commute:"Commute",firstShift:"First shift",lastShift:"Last shift",sdfd:"SD/FD",voc:"VOC",pegasusStatus:"Pegasus compliant / issue",kgcComments:"KGC comments",mobDate:"Mob date",mobMethod:"Mob method",shift:"Shift",demobDate:"Demob date",demobMethod:"Demob method",depart:"Travelling from",needAccom:"Accommodation needed",notes:"Notes",cc:"CC"};
 var editingId=null;
 function canEditReq(r){if(!canWrite)return false;if(myId&&r.createdBy===myId)return true;try{if(user&&user.canEdit&&user.canEdit())return true;}catch(e){}try{if(user&&user.isOwner&&user.isOwner())return true;}catch(e){}return false;}
 function setEditMode(r){
@@ -2126,8 +2144,9 @@ function startEdit(r){
   $("source").value=r.source||"Submitted in portal";$("rqAssign").value=r.assignedTo||"";
   $("pName").value=r.personnelName||"";$("pFound").hidden=true;
   if(r.employer&&DIVS.indexOf(r.employer)>=0){$("pDiv").value=r.employer;divChanged();}else if(r.employer){$("pDiv").value="__other";divChanged();$("pEmployer").value=r.employer;}else{$("pDiv").value="";divChanged();}
-  $("pRole").value=r.role||"";$("erms").value=r.bhpErms||"";$("phone").value=r.phone||"";autoP={erms:"",role:""};
+  $("pRole").value=r.role||"";$("erms").value=r.bhpErms||"";$("phone").value=r.phone||"";autoP={erms:"",role:"",sap:"",peg:""};
   ["tonnage","client","site","jobNo","project","siteSup","mrlWorkgroup","mrlSup","mrlSams","mobDate","mobMethod","shift","demobDate","demobMethod","depart","notes"].forEach(function(id){var k={jobNo:"jobNumber"}[id]||id;$(id).value=r[k]||"";});
+  RTIO_MAP.forEach(function(x){$(x[0]).value=r[x[1]]||"";});
   $("needAccom").checked=!!r.needAccom;setClient(r.client);
   $("cc").value=(r.cc||[]).join(", ");
   show("new");window.scrollTo(0,0);
@@ -2169,7 +2188,7 @@ $("reqForm").addEventListener("submit",function(e){
     clearForm(true);clearPeople();window.scrollTo(0,0);lastJob=f;$("sameJob").hidden=false;$("sameJobTxt").textContent="Job "+jn;
   }).catch(function(err){formNotice((done.length?"Submitted "+done.join(", ")+", but the rest failed: ":"")+writeErr(err),"crit");if(done.length){var rows=xpRows();/* drop rows already saved */var saved=done.slice(1);rows.forEach(function(el){if(saved.indexOf(el.querySelector(".xp-name").value.trim())>=0)el.remove();});xpRenumber();}}).then(function(){$("submitBtn").disabled=!canWrite;});
 });
-function clearForm(keepRequester){F.forEach(function(id){if(keepRequester&&(id==="rqPick"||id==="rqName"||id==="rqTeam"||id==="rqCompany"||id==="rqEmail"||id==="source"||id==="rqAssign"))return;var el=$(id);if(el.tagName==="SELECT")el.selectedIndex=0;else el.value="";var f=el.closest(".field");if(f)f.classList.remove("invalid");});CBX.forEach(function(id){$(id).checked=false;});tbaReset();clientToggle();divChanged();$("pFound").hidden=true;autoP={erms:"",role:""};if(!keepRequester){pickChanged();teamChanged();}if(typeof mrlToggle==="function")mrlToggle();bhpToggle();}
+function clearForm(keepRequester){F.forEach(function(id){if(keepRequester&&(id==="rqPick"||id==="rqName"||id==="rqTeam"||id==="rqCompany"||id==="rqEmail"||id==="source"||id==="rqAssign"))return;var el=$(id);if(el.tagName==="SELECT")el.selectedIndex=0;else el.value="";var f=el.closest(".field");if(f)f.classList.remove("invalid");});CBX.forEach(function(id){$(id).checked=false;});tbaReset();clientToggle();divChanged();$("pFound").hidden=true;autoP={erms:"",role:"",sap:"",peg:""};if(!keepRequester){pickChanged();teamChanged();}if(typeof mrlToggle==="function")mrlToggle();bhpToggle();}
 
 /* ---------- drafts (planners save part-finished job requests) ---------- */
 var drafts=[],draftId=null;
@@ -2227,16 +2246,32 @@ $("saveDraftBtn").addEventListener("click",function(){
 
 $("clearBtn").addEventListener("click",function(){draftId=null;$("draftBanner").hidden=true;$("sameJob").hidden=true;clearPeople();clearForm(false);formNotice("");prefillRequester();});
 
-var lastJob=null,JOBF=[["client","client"],["site","site"],["jobNo","jobNumber"],["project","project"],["siteSup","siteSup"],["mrlWorkgroup","mrlWorkgroup"],["mrlSup","mrlSup"],["mrlSams","mrlSams"],["mobDate","mobDate"],["mobMethod","mobMethod"],["shift","shift"],["demobDate","demobDate"],["demobMethod","demobMethod"],["depart","depart"]];
+var lastJob=null,JOBF=[["client","client"],["site","site"],["jobNo","jobNumber"],["project","project"],["siteSup","siteSup"],["hireType","hireType"],["ctNumber","ctNumber"],["mrlWorkgroup","mrlWorkgroup"],["mrlSup","mrlSup"],["mrlSams","mrlSams"],["mobDate","mobDate"],["mobMethod","mobMethod"],["shift","shift"],["demobDate","demobDate"],["demobMethod","demobMethod"],["depart","depart"]];
 function fillJob(r,msg){
   JOBF.forEach(function(p){$(p[0]).value=r[p[1]]||"";var f=$(p[0]).closest(".field");if(f)f.classList.remove("invalid");});
   $("needAccom").checked=!!r.needAccom;setClient(r.client);
-  ["pName","pRole","tonnage","erms","phone","notes"].forEach(function(id){$(id).value="";});tbaReset();$("pDiv").value="";divChanged();$("pFound").hidden=true;autoP={erms:"",role:""};
+  ["pName","pRole","tonnage","erms","phone","notes"].forEach(function(id){$(id).value="";});tbaReset();$("pDiv").value="";divChanged();$("pFound").hidden=true;autoP={erms:"",role:"",sap:"",peg:""};
   clearPeople();$("sameJob").hidden=true;formNotice(msg,"");$("pName").focus();
 if(typeof mrlToggle==="function")mrlToggle();bhpToggle();}
 /* ---------- email personnel list to client (job line) ---------- */
 var JM_COLS=[["first","First name",1],["last","Last name",1],["role","Role",1],["tonnage","Crane tonnage",1],["mobDate","Mob date",1],["mobMethod","Mob method",1],["shift","Shift",0],["demobDate","Demob date",1],["demobMethod","Demob method",1],["employer","Employer",0],["phone","Mobile",0],["status","Status",0]];
-var jmKey=null,jmSel={},jmCols={},jmAll=false;
+var JM_RTIO=[["hireType","Hire Type",1],["ctNumber","C&T",1],["site","SITE",1],["tonnage","Class",1,"cls"],["last","Surname",1,"dk"],["first","First Name",1],["sapNo","SAP",1,"dk"],["pegasusId","Pegasus ID",1],["shift","Shift",1],["commute","Commute",1],["mobDate","Mobe",1],["firstShift","First Shift",1],["lastShift","Last Shift",1],["sdfd","SD/FD",1],["demobDate","Demob",1],["kgcComments","KGC Comments",1],["voc","VOC",1],["pegasusStatus","Pegasus Compliant/Issue",1],["ctComments","C&T Comments",1]];
+var jmKey=null,jmSel={},jmCols={},jmAll=false,jmRt=false;
+function jmColsDef(){return jmRt?JM_RTIO:JM_COLS;}
+function jmDateFull(v){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(v||"");return m?m[3]+"/"+m[2]+"/"+m[1]:"";}
+function jmTableRtio(list,cols){
+  var base="border:1px solid #000;padding:3px 6px;font-family:Arial,sans-serif;font-size:8pt;color:#000;text-align:center;vertical-align:middle;";
+  return '<table cellpadding="0" cellspacing="0" border="1" style="border-collapse:collapse;border:1px solid #000"><thead><tr>'+cols.map(function(c){return '<th style="'+base+'font-weight:bold;background:'+(c[3]==="dk"?"#A6A6A6":"#D9D9D9")+'">'+esc(c[1])+'</th>';}).join("")+'</tr></thead><tbody>'+
+    list.map(function(r){return '<tr>'+cols.map(function(c){return '<td style="'+base+'">'+esc(jmValRt(r,c[0]))+'</td>';}).join("")+'</tr>';}).join("")+'</tbody></table>';
+}
+function jmValRt(r,k){
+  if(k==="mobDate"||k==="demobDate"||k==="firstShift"||k==="lastShift"||k==="sdfd")return jmDateFull(r[k]);
+  if(k==="first"||k==="last")return jmVal(r,k);
+  if(k==="commute")return r.commute||commuteOf(r.mobMethod);
+  if(k==="ctComments")return "";
+  if(k==="tonnage")return /^N\/?A$/i.test(r.tonnage||"")?"":(r.tonnage||"");
+  return r[k]||"";
+}
 var JM_ROLE={"crane operator":"CO","operator":"CO","rigger":"RI","operator/rigger":"CO/RI","crane op/builder":"CO/CB","crane builder":"CB","crane tech":"CT","dogman":"DM","supervisor":"SUP"};
 function jmDate(v){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(v||"");return m?m[3]+"/"+m[2]:"TBC";}
 function jmVal(r,k){var v=r[k]||"";if(k==="mobDate"||k==="demobDate")return jmDate(v);if(k==="first"||k==="last"){if(isTBA(r))return k==="first"?"TBA":"";var n=String(r.personnelName||"").trim().split(/\s+/),f=n.shift()||"";return k==="first"?f:n.join(" ");}if(k==="role")return JM_ROLE[String(v).trim().toLowerCase()]||v;if(k==="status")return st(r.status).l;if(k==="employer")return String(v).replace(/^[^-]*-\s*/,"");if(k==="personnelName"&&isTBA(r))return "TBA";return v;}
@@ -2248,13 +2283,13 @@ function jmTable(list,cols){
 }
 function jmBuild(){
   var p=$("jmPop");if(!p)return null;
-  var list=jmPeople().filter(function(r){return jmSel[r.id]!==false;}),cols=JM_COLS.filter(function(c){return jmCols[c[0]];});
+  var list=jmPeople().filter(function(r){return jmSel[r.id]!==false;}),cols=jmColsDef().filter(function(c){return jmCols[c[0]];});
   var head=p.querySelector("#jmHead").value.trim(),intro=p.querySelector("#jmIntro").value.trim(),sign=p.querySelector("#jmSign").value.trim(),F='style="font-family:Arial,sans-serif;font-size:10pt;margin:0 0 12px"';
   var acr=p.querySelector('input[name="jmAc"]:checked'),ac=acr?acr.value:"",acn=(p.querySelector("#jmAcNote")||{}).value||"";acn=acn.trim();
   var acTxt=ac==="req"?"Accommodation is required for all personnel for the duration of the stay."+(acn?" "+acn+(/[.!?]$/.test(acn)?"":"."):""):ac==="no"?"Accommodation is not required."+(acn?" "+acn+(/[.!?]$/.test(acn)?"":"."):""):"";
   var acHtml=acTxt?'<p style="font-family:Arial,sans-serif;font-size:10pt;margin:12px 0 0"><b>Accommodation:</b> '+esc(acTxt.replace(/^Accommodation is /,"").replace(/^./,function(c){return c.toUpperCase();}))+'</p>':"";
-  var html='<div style="font-family:Arial,sans-serif;font-size:10pt">'+(intro?intro.split(/\n\s*\n/).map(function(l){return '<p '+F+'>'+esc(l.trim()).replace(/\n/g,"<br>")+'</p>';}).join(""):"")+(head?'<p style="font-family:Arial,sans-serif;font-size:11pt;font-weight:bold;text-decoration:underline;margin:12px 0 4px">'+esc(head)+'</p>':"")+jmTable(list,cols)+acHtml+'<p '+F.replace("0 0 12px","12px 0 0")+'>'+esc(sign).replace(/\n/g,"<br>")+'</p></div>';
-  var plain=(intro?intro+"\n\n":"")+(head?head+"\n":"")+cols.map(function(c){return c[1];}).join("\t")+"\n"+list.map(function(r){return cols.map(function(c){return jmVal(r,c[0]);}).join("\t");}).join("\n")+(acTxt?"\n\n"+acTxt:"")+"\n\n"+sign;
+  var html='<div style="font-family:Arial,sans-serif;font-size:10pt">'+(intro?intro.split(/\n\s*\n/).map(function(l){return '<p '+F+'>'+esc(l.trim()).replace(/\n/g,"<br>")+'</p>';}).join(""):"")+(head?'<p style="font-family:Arial,sans-serif;font-size:11pt;font-weight:bold;text-decoration:underline;margin:12px 0 4px">'+esc(head)+'</p>':"")+(jmRt?jmTableRtio(list,cols):jmTable(list,cols))+acHtml+'<p '+F.replace("0 0 12px","12px 0 0")+'>'+esc(sign).replace(/\n/g,"<br>")+'</p></div>';
+  var plain=(intro?intro+"\n\n":"")+(head?head+"\n":"")+cols.map(function(c){return c[1];}).join("\t")+"\n"+list.map(function(r){return cols.map(function(c){return jmRt?jmValRt(r,c[0]):jmVal(r,c[0]);}).join("\t");}).join("\n")+(acTxt?"\n\n"+acTxt:"")+"\n\n"+sign;
   var split=function(s){return String(s||"").split(/[;,\s]+/).map(function(x){return x.trim();}).filter(function(x){return /@/.test(x);});};
   return {list:list,cols:cols,html:html,rich:html,body:plain,subject:p.querySelector("#jmSubj").value.trim(),to:split(p.querySelector("#jmTo").value),cc:split(p.querySelector("#jmCc").value)};
 }
@@ -2273,8 +2308,9 @@ function jmPrev(){
 }
 function jmClose(){var p=$("jmPop");if(p)p.remove();jmKey=null;}
 function jobMail(key){
-  jmClose();jmKey=key;jmSel={};jmAll=false;jmCols={};JM_COLS.forEach(function(c){jmCols[c[0]]=!!c[2];});
+  jmClose();jmKey=key;jmSel={};jmAll=false;jmCols={};
   var f=requests.filter(function(r){return jobKey(r)===key;})[0];if(!f)return;
+  jmRt=/RTIO|Rio\s*Tinto/i.test(f.client||"");jmColsDef().forEach(function(c){jmCols[c[0]]=!!c[2];});
   var where=[f.client,f.site].filter(Boolean).join(" "),me=myName();
   var p=document.createElement("div");p.id="jmPop";
   p.innerHTML='<div class="jm-box" role="dialog" aria-label="Email personnel list"><div class="jm-h"><b>Email personnel list</b><span>'+esc((f.jobNumber||"No job number")+(where?" · "+where:""))+'</span><button type="button" class="btn" id="jmX">✕ Close</button></div>'+
@@ -2282,9 +2318,9 @@ function jobMail(key){
    '<div class="field"><label for="jmTo">To (client)</label><input id="jmTo" type="text" placeholder="name@client.com.au; another@client.com.au"></div>'+
    '<div class="field"><label for="jmCc">CC</label><input id="jmCc" type="text" placeholder="Optional"></div>'+
    '<div class="field jm-wide"><label for="jmSubj">Subject</label><input id="jmSubj" type="text"></div>'+
-   '<div class="field jm-wide"><label for="jmIntro">Message</label><textarea id="jmIntro" rows="3"></textarea></div><div class="field"><label for="jmHead">Table heading</label><input id="jmHead" type="text" value="Logistics:"></div></div>'+
+   '<div class="field jm-wide"><label for="jmIntro">Message</label><textarea id="jmIntro" rows="3"></textarea></div><div class="field"><label for="jmHead">Table heading</label><input id="jmHead" type="text" value="'+(jmRt?"":"Logistics:")+'"></div></div>'+
    '<div class="jm-sec"><div class="jm-st">People <span class="sub" id="jmCount"></span><label class="jm-all"><input type="checkbox" id="jmAllChk"> Include demobilised and cancelled</label></div><div id="jmPeople" class="jm-pps"></div></div>'+
-   '<div class="jm-sec"><div class="jm-st">Columns</div><div class="jm-cols">'+JM_COLS.map(function(c){return '<label><input type="checkbox" data-jmc="'+c[0]+'"'+(c[2]?" checked":"")+'> '+esc(c[1])+'</label>';}).join("")+'</div></div>'+
+   '<div class="jm-sec"><div class="jm-st">Columns'+(jmRt?' <span class="sub">RTIO template</span>':'')+'</div><div class="jm-cols">'+jmColsDef().map(function(c){return '<label><input type="checkbox" data-jmc="'+c[0]+'"'+(c[2]?" checked":"")+'> '+esc(c[1])+'</label>';}).join("")+'</div></div>'+
    '<div class="jm-sec"><div class="jm-st">Accommodation</div><div class="jm-cols">'+
    '<label><input type="radio" name="jmAc" value="" checked> Don\'t mention</label>'+
    '<label><input type="radio" name="jmAc" value="req"> Required for the duration of the stay</label>'+
@@ -2337,7 +2373,14 @@ function addToJob(key){
   fillJob(r,"Job details copied from job "+r.jobNumber+" ("+[r.client,r.site].filter(Boolean).join(" ")+"). Add the next person, and change their dates if they differ.");
 }
 $("sameJobBtn").addEventListener("click",function(){if(lastJob)fillJob(lastJob,"Job details kept from job "+lastJob.jobNumber+". Add the next person.");});
-function mrlToggle(){$("mrlBox").hidden=!/^\s*MRL\b/i.test($("client").value);}
+function mrlToggle(){$("mrlBox").hidden=!/^\s*MRL\b/i.test($("client").value);rtioToggle();}
+var RTIO_MAP=[["hireType","hireType"],["ctNumber","ctNumber"],["r_sap","sapNo"],["r_peg","pegasusId"],["r_commute","commute"],["r_first","firstShift"],["r_last","lastShift"],["r_sdfd","sdfd"],["r_voc","voc"],["r_pegstat","pegasusStatus"],["r_kgc","kgcComments"]];
+function isRTIOc(){return /RTIO|Rio\s*Tinto/i.test($("client").value);}
+function rtioToggle(){var on=isRTIOc();document.querySelectorAll("#reqForm .ton-l").forEach(function(l){l.textContent=on?"Crane tonnage / Class":"Crane tonnage";});$("rtioBox").hidden=!on;$("p1Rtio").hidden=!on;document.querySelectorAll("#reqForm .xp-rtio").forEach(function(d){d.hidden=!on;});}
+function commuteOf(m){return /^D/i.test(m||"")?"DIDO":/^F/i.test(m||"")?"FIFO":"";}
+var autoCommute="";
+$("mobMethod").addEventListener("change",function(){var c=$("r_commute");if(!c.value||c.value===autoCommute){autoCommute=commuteOf($("mobMethod").value);c.value=autoCommute;}});
+$("client").addEventListener("change",rtioToggle);
 $("client").addEventListener("input",mrlToggle);
 /* ---------- New Jobs holding area ---------- */
 var holdOpen={};
@@ -2519,7 +2562,7 @@ function applyChange(c,btn){
     if(c.kind==="swap"){
       var newRef="";
       p=nextRef().then(function(ref){newRef=ref;
-        var base={};["source","requesterName","requesterCompany","teamMailbox","requesterEmail","client","site","jobNumber","project","siteSup","mrlWorkgroup","mrlSup","mrlSams","mobDate","mobMethod","shift","demobDate","demobMethod","depart","needFlights","needAccom","cc","assignedTo","tonnage"].forEach(function(k){if(r[k]!==undefined)base[k]=r[k];});
+        var base={};["source","requesterName","requesterCompany","teamMailbox","requesterEmail","client","site","jobNumber","project","siteSup","hireType","ctNumber","mrlWorkgroup","mrlSup","mrlSams","mobDate","mobMethod","shift","demobDate","demobMethod","depart","needFlights","needAccom","cc","assignedTo","tonnage"].forEach(function(k){if(r[k]!==undefined)base[k]=r[k];});
         var doc=Object.assign(base,np,{ref:ref,status:"new",createdAt:now,updatedAt:now,createdBy:c.createdBy||"",actionedDate:todayISO(),acceptedAt:now,acceptedBy:by,changedFields:[],travelDetails:"",dasDate:"",medicalDate:"",inductionDue:"",notes:c.note||"",
           replacesId:r.id,replacesName:r.personnelName||"",
           checklist:{flights:"Pending",accom:"No"},
@@ -2535,7 +2578,7 @@ function applyChange(c,btn){
       });
     }else if(c.kind==="add"){
       p=nextRef().then(function(ref){
-        var base={};["source","requesterName","requesterCompany","teamMailbox","requesterEmail","client","site","jobNumber","project","siteSup","mrlWorkgroup","mrlSup","mrlSams","mobDate","mobMethod","shift","demobDate","demobMethod","depart","needFlights","needAccom","cc","assignedTo"].forEach(function(k){if(r[k]!==undefined)base[k]=r[k];});
+        var base={};["source","requesterName","requesterCompany","teamMailbox","requesterEmail","client","site","jobNumber","project","siteSup","hireType","ctNumber","mrlWorkgroup","mrlSup","mrlSams","mobDate","mobMethod","shift","demobDate","demobMethod","depart","needFlights","needAccom","cc","assignedTo"].forEach(function(k){if(r[k]!==undefined)base[k]=r[k];});
         var doc=Object.assign(base,np,{ref:ref,status:"new",createdAt:now,updatedAt:now,createdBy:c.createdBy||"",actionedDate:todayISO(),acceptedAt:now,acceptedBy:by,changedFields:["personnelName"],travelDetails:"",dasDate:"",medicalDate:"",inductionDue:"",notes:c.note||"",
           checklist:{flights:"Pending",accom:"No"},
           history:[{at:now,by:by,text:"Added to job "+(r.jobNumber||"")+" by personnel change"+who+", accepted into tracker"}]});
@@ -2693,10 +2736,11 @@ function addPersonRow(){
     '<div class="field"><label>Personnel name <span class="req">*</span></label><input class="xp-name" list="personnelList" autocomplete="off" placeholder="Start typing a name"><span class="hint xp-found" hidden></span><span class="err">Enter the person\'s name, or tick TBA.</span><label class="chk tba-chk"><input type="checkbox" class="tba-cb"> TBA – not manned yet</label></div>'+
     '<div class="field"><label>Employer / labour hire</label><select class="xp-div">'+divOptions()+'</select><input class="xp-emp" placeholder="Company name" hidden style="margin-top:6px"></div>'+
     '<div class="field"><label>Role <span class="req">*</span></label><input class="xp-role" list="roles" placeholder="e.g. Crane Tech"><span class="err">Enter the role.</span></div>'+
-    '<div class="field"><label>Crane tonnage <span class="req">*</span></label><input class="xp-ton" list="tonnages" placeholder="e.g. 80T"><span class="err">Enter the tonnage, or N/A.</span></div>'+
+    '<div class="field"><label><span class="ton-l">Crane tonnage</span> <span class="req">*</span></label><input class="xp-ton" list="tonnages" placeholder="e.g. 80T"><span class="err">Enter the tonnage, or N/A.</span></div>'+
     '<div class="field"><label>Shift</label><select class="xp-shift">'+methodOpts("shift")+'</select></div></div>'+
     '<div class="row"><div class="field"><label>BHP ERMS IO number</label><input class="xp-erms" inputmode="numeric"></div>'+
-    '<input class="xp-phone" type="hidden"></div>';
+    '<input class="xp-phone" type="hidden"></div>'+
+    '<div class="rtio-p xp-rtio" hidden><div class="rtio-h">RTIO details <span class="hint">– leave shift dates and commute blank to use Person 1\'s</span></div><div class="rtio-grid"><div class="field"><label>SAP no.</label><input class="xp-sap" type="text" inputmode="numeric"></div><div class="field"><label>Pegasus ID</label><input class="xp-peg" type="text"></div><div class="field"><label>Commute</label><select class="xp-commute"><option value="">Select…</option><option>DIDO</option><option>FIFO</option><option>BIBO</option><option>Local</option><option>Residential</option></select></div><div class="field"><label>First shift</label><input class="xp-first" type="date"></div><div class="field"><label>Last shift</label><input class="xp-last" type="date"></div><div class="field"><label>SD/FD <span class="opt">(optional)</span></label><input class="xp-sdfd" type="date"></div><div class="field"><label>VOC</label><input class="xp-voc" type="text"></div><div class="field"><label>Pegasus compliant / issue</label><input class="xp-pegstat" type="text"></div><div class="field"><label>KGC comments</label><input class="xp-kgc" type="text"></div></div></div>';
   var tb=document.createElement("div");tb.className="xp-travel";tb.dataset.n=n;
   tb.innerHTML='<div class="xp-sub"><span class="xp-tno"></span> <span class="hint">– leave blank to use Person 1\'s travel above</span></div>'+
     '<div class="row three">'+
@@ -2707,12 +2751,14 @@ function addPersonRow(){
     '<div class="field"><label>Demob date</label><input class="xp-demob" type="date"><span class="err">Demob date can\'t be before the mob date.</span></div>'+
     '<div class="field"><label>Demob method</label><select class="xp-demobm">'+methodOpts("demobMethod")+'</select></div></div></div>';
   $("morePeople").appendChild(el);el.appendChild(tb);el._tb=tb;
-  var q=function(c){return el.querySelector(c)||tb.querySelector(c);},auto={role:"",erms:""};
+  var q=function(c){return el.querySelector(c)||tb.querySelector(c);},auto={role:"",erms:"",sap:"",peg:""};
   function look(){
     var nm=q(".xp-name").value.trim(),p=PIDX[nm.toLowerCase()],h=q(".xp-found");
     if(!p){h.hidden=!nm||!PERS.length;h.textContent="Not found in BambooHR. Fill in the details.";return;}
     h.hidden=false;h.textContent="Found in BambooHR"+(p.d?" · "+p.d:"");
     if(!q(".xp-erms").value||q(".xp-erms").value===auto.erms){q(".xp-erms").value=p.e||"";auto.erms=p.e||"";}
+    if(!q(".xp-sap").value||q(".xp-sap").value===auto.sap){q(".xp-sap").value=p.s||"";auto.sap=p.s||"";}
+    if(!q(".xp-peg").value||q(".xp-peg").value===auto.peg){q(".xp-peg").value=p.g||"";auto.peg=p.g||"";}
     if(p.d&&DIVS.indexOf(p.d)>=0){q(".xp-div").value=p.d;q(".xp-emp").hidden=true;}
     var t=(p.t||"").replace(/^\[[^\]]*\]\s*/,"");if(t&&(!q(".xp-role").value||q(".xp-role").value===auto.role)){q(".xp-role").value=t;auto.role=t;}
   }
@@ -2722,7 +2768,7 @@ function addPersonRow(){
   q(".xp-div").addEventListener("change",function(){var o=q(".xp-div").value==="__other";q(".xp-emp").hidden=!o;if(o)q(".xp-emp").focus();});
   q(".xp-rm").addEventListener("click",function(){el.remove();tb.remove();xpRenumber();});
   [".xp-mob",".xp-demob"].forEach(function(c){q(c).addEventListener("input",function(){q(".xp-demob").closest(".field").classList.remove("invalid");});});
-  xpRenumber();bhpToggle();q(".xp-erms").addEventListener("input",function(){q(".xp-erms").closest(".field").classList.remove("invalid");});q(".xp-name").focus();
+  xpRenumber();bhpToggle();rtioToggle();q(".xp-erms").addEventListener("input",function(){q(".xp-erms").closest(".field").classList.remove("invalid");});q(".xp-name").focus();
 }
 function clearPeople(){$("morePeople").innerHTML="";$("moreTravel").innerHTML="";xpRenumber();}
 function alignTravel(){return;
@@ -2738,6 +2784,9 @@ function extraPeople(){
     if(q(".xp-mob").value)o.mobDate=q(".xp-mob").value;if(q(".xp-mobm").value)o.mobMethod=q(".xp-mobm").value;
     if(q(".xp-demob").value)o.demobDate=q(".xp-demob").value;if(q(".xp-demobm").value)o.demobMethod=q(".xp-demobm").value;
     if(q(".xp-shift").value)o.shift=q(".xp-shift").value;
+    if(isRTIOc()){o.sapNo=q(".xp-sap").value.trim();o.pegasusId=q(".xp-peg").value.trim();o.voc=q(".xp-voc").value.trim();o.pegasusStatus=q(".xp-pegstat").value.trim();o.kgcComments=q(".xp-kgc").value.trim();
+      var cm=q(".xp-commute").value||(q(".xp-mobm").value?commuteOf(q(".xp-mobm").value):"");if(cm)o.commute=cm;
+      [["xp-first","firstShift"],["xp-last","lastShift"],["xp-sdfd","sdfd"]].forEach(function(x){if(q("."+x[0]).value)o[x[1]]=q("."+x[0]).value;});}
     return o;});
 }
 function validatePeople(){
@@ -2864,13 +2913,16 @@ function teamMailFor(r){return r.teamMailbox||TEAM_MAIL[r.requesterCompany]||"";
 function ccList(r){var all=[TEAM_BOX,teamMailFor(r)].concat(r.cc||[]).filter(Boolean),seen={};return all.filter(function(e){var k=e.toLowerCase();if(seen[k])return false;seen[k]=1;return true;});}
 var PERS=[],PIDX={};
 function renderPersonnel(list){PERS=list||[];PIDX={};PERS.forEach(function(p){PIDX[p.n.toLowerCase()]=p;});PERS.forEach(function(p){if(p.a&&!PIDX[p.a.toLowerCase()])PIDX[p.a.toLowerCase()]=p;});$("personnelList").innerHTML=PERS.map(function(p){return '<option value="'+esc(p.n)+'">'+(p.a?esc("Goes by "+p.a):"")+'</option>';}).join("");if(!renderPersonnel._fix){renderPersonnel._fix=1;document.addEventListener("change",function(e){var t=e.target;if(!t||t.tagName!=="INPUT"||t.getAttribute("list")!=="personnelList")return;var q=PIDX[t.value.trim().toLowerCase()];if(q&&q.n!==t.value.trim())t.value=q.n;},true);}}
-var autoP={erms:"",role:""};
+var autoP={erms:"",role:"",sap:"",peg:""};
 function personPicked(fromPaste){
   var p=PIDX[$("pName").value.trim().toLowerCase()],h=$("pFound");
   if(!p){h.hidden=!$("pName").value.trim()||!PERS.length;h.textContent="Not found in BambooHR. Fill in the details below.";
-    if($("erms").value===autoP.erms){$("erms").value="";autoP.erms="";}return;}
+    if($("erms").value===autoP.erms){$("erms").value="";autoP.erms="";}
+    if($("r_sap").value===autoP.sap){$("r_sap").value="";autoP.sap="";}if($("r_peg").value===autoP.peg){$("r_peg").value="";autoP.peg="";}return;}
   h.hidden=false;h.textContent="Found in BambooHR"+(p.d?" · "+p.d:"")+(p.e?"":" · no BHP ERMS IO number on file");
   if(!$("erms").value||$("erms").value===autoP.erms){$("erms").value=p.e||"";autoP.erms=p.e||"";}
+  if(!$("r_sap").value||$("r_sap").value===autoP.sap){$("r_sap").value=p.s||"";autoP.sap=p.s||"";}
+  if(!$("r_peg").value||$("r_peg").value===autoP.peg){$("r_peg").value=p.g||"";autoP.peg=p.g||"";}
   if(p.d&&(!$("pDiv").value||!fromPaste)&&DIVS.indexOf(p.d)>=0){$("pDiv").value=p.d;divChanged();}
   var t=(p.t||"").replace(/^\[[^\]]*\]\s*/,"");
   if(t&&(!$("pRole").value||$("pRole").value===autoP.role)){$("pRole").value=t;autoP.role=t;}
