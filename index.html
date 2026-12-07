@@ -827,6 +827,8 @@ tr.grp .grp-in .jm-btn{margin-left:4px}
 #jmPop .jm-all{margin-left:auto;font-weight:400;font-size:13px}
 #jmPop .jm-pps{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:4px 14px}
 #jmPop .jm-pp{font-size:13.5px;display:block}
+#jmPop .jm-pw{display:flex;flex-direction:column;gap:3px;padding:4px 0}
+#jmPop .jm-acc{font-size:13px;padding:5px 8px;margin-left:22px;width:calc(100% - 22px)!important}
 #jmPop .jm-cols{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13.5px}
 #jmPop input[type=checkbox]{width:16px;height:16px;accent-color:#ED1C25}
 #jmPop .jm-prev{overflow:auto;background:#fff;border:1px dashed var(--line);border-radius:8px;padding:12px}
@@ -1067,7 +1069,7 @@ tr.grp .grp-in .jm-btn{margin-left:4px}
             <div class="field"><label for="rqEmail">Your email <span class="req">*</span></label><input id="rqEmail" type="email" autocomplete="email"><span class="err">Enter a valid email address.</span></div>
           </div>
           <div class="row">
-            <div class="field"><label for="source">How was this received?</label>
+            <div class="field" hidden><label for="source">How was this received?</label>
               <select id="source"><option>Submitted in portal</option><option>Emailed to Mobilisation Team</option><option>Phone / Teams message</option></select>
               <span class="hint">Mobilisation Team: choose the email option when logging a request that arrived by email.</span></div>
             <div class="field"><label for="rqAssign">Assign to Mobilisation Team member <span class="req">*</span></label>
@@ -1084,8 +1086,8 @@ tr.grp .grp-in .jm-btn{margin-left:4px}
             <div class="field"><label for="pDiv">Employer / labour hire</label><select id="pDiv"><option value="">Loading divisions…</option></select><input id="pEmployer" placeholder="Company name" hidden></div>
             <div class="field"><label for="pRole">Role <span class="req">*</span></label><input id="pRole" list="roles" placeholder="e.g. Crane Tech"><span class="err">Enter the role.</span>
               <datalist id="roles"><option>Operator</option><option>Operator/Rigger</option><option>Crane Operator</option><option>Crane Op/Builder</option><option>Crane Builder</option><option>Crane Tech</option><option>Rigger</option><option>Dogman</option><option>Supervisor</option></datalist></div>
-            <div class="field"><label for="tonnage">Crane tonnage</label><input id="tonnage" list="tonnages" placeholder="e.g. 80T"><span class="hint">Crane size for this job, if applicable.</span>
-              <datalist id="tonnages"><option>Franna</option><option>20T</option><option>25T</option><option>40T</option><option>55T</option><option>60T</option><option>80T</option><option>100T</option><option>130T</option><option>160T</option><option>220T</option><option>220T Crawler</option><option>300T</option><option>400T</option></datalist></div>
+            <div class="field"><label for="tonnage">Crane tonnage <span class="req">*</span></label><input id="tonnage" list="tonnages" placeholder="e.g. 80T"><span class="hint">Crane size for this job. Enter N/A if it doesn't apply.</span><span class="err">Enter the crane tonnage, or N/A.</span>
+              <datalist id="tonnages"><option>N/A</option><option>Franna</option><option>20T</option><option>25T</option><option>40T</option><option>55T</option><option>60T</option><option>80T</option><option>100T</option><option>130T</option><option>160T</option><option>220T</option><option>220T Crawler</option><option>300T</option><option>400T</option></datalist></div>
             <div class="field"><label for="shift">Shift</label><select id="shift"><option value="">Select…</option><option>DS</option><option>NS</option><option>DS/NS</option><option>NS/DS</option></select></div>
             <div class="field"><label for="erms">BHP ERMS IO number</label><input id="erms" inputmode="numeric"><span class="hint">Filled from BambooHR when the person is found.</span></div>
             <div class="field"><label for="mobDate">Mob date <span class="req">*</span></label><input id="mobDate" type="date"><span class="err">Choose the mob date.</span></div>
@@ -2085,7 +2087,7 @@ function validate(){
   var bad=false,first=null;
   function chk(id,cond){if(setInvalid(id,cond)){bad=true;if(!first)first=id;}}
   chk("rqPick",!$("rqPick").value||($("rqPick").value==="__other"&&!$("rqName").value.trim()));chk("rqTeam",!$("rqTeam").value||($("rqTeam").value==="__other"&&!$("rqCompany").value.trim()));chk("rqEmail",!validEmail($("rqEmail").value.trim()));chk("rqAssign",!$("rqAssign").value);
-  chk("pName",!$("pName").value.trim());chk("pRole",!$("pRole").value.trim());
+  chk("pName",!$("pName").value.trim());chk("pRole",!$("pRole").value.trim());chk("tonnage",!$("tonnage").value.trim());
   chk("client",!$("client").value||($("client").value==="Other"&&!$("clientOther").value.trim()));var isMrl=/^\s*MRL\b/i.test($("client").value);chk("mrlWorkgroup",isMrl&&!$("mrlWorkgroup").value.trim());chk("mrlSams",isMrl&&!$("mrlSams").value.trim());chk("mrlSup",isMrl&&!$("mrlSup").value.trim());chk("site",!$("site").value.trim());chk("jobNo",!$("jobNo").value.trim());
   chk("mobDate",!$("mobDate").value);chk("demobDate",!!($("demobDate").value&&$("mobDate").value&&$("demobDate").value<$("mobDate").value));
   chk("cc",parseCC($("cc").value).some(function(e){return !validEmail(e);}));
@@ -2232,11 +2234,20 @@ function fillJob(r,msg){
   clearPeople();$("sameJob").hidden=true;formNotice(msg,"");$("pName").focus();
 if(typeof mrlToggle==="function")mrlToggle();bhpToggle();}
 /* ---------- email personnel list to client (job line) ---------- */
-var JM_COLS=[["first","First name",1],["last","Last name",1],["role","Role",1],["tonnage","Crane tonnage",0],["mobDate","Mob date",1],["mobMethod","Mob method",1],["shift","Shift",0],["demobDate","Demob date",1],["demobMethod","Demob method",1],["employer","Employer",0],["phone","Mobile",0],["status","Status",0]];
-var jmKey=null,jmSel={},jmCols={},jmAll=false;
+var JM_COLS=[["first","First name",1],["last","Last name",1],["role","Role",1],["tonnage","Crane tonnage",1],["mobDate","Mob date",1],["mobMethod","Mob method",1],["shift","Shift",0],["demobDate","Demob date",1],["demobMethod","Demob method",1],["accom","Accommodation",1],["employer","Employer",0],["phone","Mobile",0],["status","Status",0]];
+var jmKey=null,jmSel={},jmCols={},jmAll=false,jmAcc={},jmBk=null,jmBkSub=null;
+function jmLoadBk(){if(jmBkSub||!db)return;try{jmBkSub=db.collection("bookings").onSnapshot(function(snap){jmBk=snap.docs.map(function(x){var o=Object.assign({},x.data());o.id=x.id;return o;});if($("jmPop"))jmRender();},function(){});}catch(e){}}
+function jmAccAuto(r){
+  var nm=String(r.personnelName||"").trim().toLowerCase(),jn=String(r.jobNumber||"").trim().toLowerCase();
+  var b=(jmBk||[]).filter(function(x){return x.status!=="cancel"&&(x.types||[]).indexOf("accom")>=0&&x.accom&&String(x.jobNumber||"").trim().toLowerCase()===jn&&(x.travellers||[]).some(function(t){return String(t.name||"").trim().toLowerCase()===nm;});})[0];
+  if(b){var a=b.accom;return [a.type,a.where].filter(Boolean).join(" – ")||"Required";}
+  var m=/accom[^:]*:\s*([^\n;]+)/i.exec(r.travelDetails||"");if(m)return m[1].trim();
+  if(r.needAccom)return "Required";
+  return "";
+}
 var JM_ROLE={"crane operator":"CO","operator":"CO","rigger":"RI","operator/rigger":"CO/RI","crane op/builder":"CO/CB","crane builder":"CB","crane tech":"CT","dogman":"DM","supervisor":"SUP"};
 function jmDate(v){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(v||"");return m?m[3]+"/"+m[2]:"TBC";}
-function jmVal(r,k){var v=r[k]||"";if(k==="mobDate"||k==="demobDate")return jmDate(v);if(k==="first"||k==="last"){if(isTBA(r))return k==="first"?"TBA":"";var n=String(r.personnelName||"").trim().split(/\s+/),f=n.shift()||"";return k==="first"?f:n.join(" ");}if(k==="role")return JM_ROLE[String(v).trim().toLowerCase()]||v;if(k==="status")return st(r.status).l;if(k==="employer")return String(v).replace(/^[^-]*-\s*/,"");if(k==="personnelName"&&isTBA(r))return "TBA";return v;}
+function jmVal(r,k){var v=r[k]||"";if(k==="accom")return jmAcc[r.id]!=null?jmAcc[r.id]:jmAccAuto(r);if(k==="mobDate"||k==="demobDate")return jmDate(v);if(k==="first"||k==="last"){if(isTBA(r))return k==="first"?"TBA":"";var n=String(r.personnelName||"").trim().split(/\s+/),f=n.shift()||"";return k==="first"?f:n.join(" ");}if(k==="role")return JM_ROLE[String(v).trim().toLowerCase()]||v;if(k==="status")return st(r.status).l;if(k==="employer")return String(v).replace(/^[^-]*-\s*/,"");if(k==="personnelName"&&isTBA(r))return "TBA";return v;}
 function jmPeople(){return requests.filter(function(r){return jobKey(r)===jmKey&&(jmAll||(r.status!=="cancel"&&r.status!=="done"));}).sort(function(a,b){return (a.mobDate||"9999").localeCompare(b.mobDate||"9999")||String(a.personnelName).localeCompare(String(b.personnelName));});}
 function jmTable(list,cols){
   var th='style="border:1px solid #000;background:#fff;padding:6px 8px;text-align:left;font-weight:bold;text-transform:uppercase;font-family:Arial,sans-serif;font-size:11pt;color:#000"',td='style="border:1px solid #000;padding:8px 8px;font-family:Arial,sans-serif;font-size:11pt;color:#000;min-width:70px"';
@@ -2254,8 +2265,13 @@ function jmBuild(){
 }
 function jmRender(){
   var p=$("jmPop");if(!p)return;
-  var all=jmPeople();
-  p.querySelector("#jmPeople").innerHTML=all.length?all.map(function(r){return '<label class="jm-pp"><input type="checkbox" data-jmp="'+esc(r.id)+'"'+(jmSel[r.id]!==false?" checked":"")+'> <b>'+esc(isTBA(r)?"TBA":r.personnelName||"")+'</b> <span class="sub">'+esc([r.role,r.mobDate?"mob "+fmtDate(r.mobDate):"",(r.status==="cancel"||r.status==="done")?st(r.status).l:""].filter(Boolean).join(" · "))+'</span></label>';}).join(""):'<span class="sub">No open personnel on this job. Tick "Include demobilised and cancelled" to see everyone.</span>';
+  var all=jmPeople(),fa=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.jma;
+  p.querySelector("#jmPeople").innerHTML=all.length?all.map(function(r){return '<div class="jm-pw"><label class="jm-pp"><input type="checkbox" data-jmp="'+esc(r.id)+'"'+(jmSel[r.id]!==false?" checked":"")+'> <b>'+esc(isTBA(r)?"TBA":r.personnelName||"")+'</b> <span class="sub">'+esc([r.role,r.mobDate?"mob "+fmtDate(r.mobDate):"",(r.status==="cancel"||r.status==="done")?st(r.status).l:""].filter(Boolean).join(" · "))+'</span></label><input type="text" class="jm-acc" data-jma="'+esc(r.id)+'" placeholder="Accommodation, e.g. Camp – Newman" value="'+esc(jmVal(r,"accom"))+'"></div>';}).join(""):'<span class="sub">No open personnel on this job. Tick "Include demobilised and cancelled" to see everyone.</span>';
+  if(fa){var fi=p.querySelector('[data-jma="'+fa+'"]');if(fi){fi.focus();var L=fi.value.length;try{fi.setSelectionRange(L,L);}catch(x){}}}
+  jmPrev();
+}
+function jmPrev(){
+  var p=$("jmPop");if(!p)return;var all=jmPeople();
   var e=jmBuild();
   p.querySelector("#jmPrev").innerHTML=e.list.length&&e.cols.length?e.html:'<span class="sub">Tick at least one person and one column.</span>';
   p.querySelector("#jmDraft").disabled=p.querySelector("#jmCopy").disabled=!(e.list.length&&e.cols.length);
@@ -2263,7 +2279,7 @@ function jmRender(){
 }
 function jmClose(){var p=$("jmPop");if(p)p.remove();jmKey=null;}
 function jobMail(key){
-  jmClose();jmKey=key;jmSel={};jmAll=false;jmCols={};JM_COLS.forEach(function(c){jmCols[c[0]]=!!c[2];});
+  jmClose();jmKey=key;jmSel={};jmAll=false;jmCols={};jmAcc={};jmLoadBk();JM_COLS.forEach(function(c){jmCols[c[0]]=!!c[2];});
   var f=requests.filter(function(r){return jobKey(r)===key;})[0];if(!f)return;
   var where=[f.client,f.site].filter(Boolean).join(" "),me=myName();
   var p=document.createElement("div");p.id="jmPop";
@@ -2273,7 +2289,7 @@ function jobMail(key){
    '<div class="field"><label for="jmCc">CC</label><input id="jmCc" type="text" placeholder="Optional"></div>'+
    '<div class="field jm-wide"><label for="jmSubj">Subject</label><input id="jmSubj" type="text"></div>'+
    '<div class="field jm-wide"><label for="jmIntro">Message</label><textarea id="jmIntro" rows="3"></textarea></div><div class="field"><label for="jmHead">Table heading</label><input id="jmHead" type="text" value="Logistics:"></div></div>'+
-   '<div class="jm-sec"><div class="jm-st">People <span class="sub" id="jmCount"></span><label class="jm-all"><input type="checkbox" id="jmAllChk"> Include demobilised and cancelled</label></div><div id="jmPeople" class="jm-pps"></div></div>'+
+   '<div class="jm-sec"><div class="jm-st">People <span class="sub" id="jmCount"></span><span class="sub">· type each person\'s accommodation if it isn\'t filled in</span><label class="jm-all"><input type="checkbox" id="jmAllChk"> Include demobilised and cancelled</label></div><div id="jmPeople" class="jm-pps"></div></div>'+
    '<div class="jm-sec"><div class="jm-st">Columns</div><div class="jm-cols">'+JM_COLS.map(function(c){return '<label><input type="checkbox" data-jmc="'+c[0]+'"'+(c[2]?" checked":"")+'> '+esc(c[1])+'</label>';}).join("")+'</div></div>'+
    '<div class="field jm-wide"><label for="jmSign">Sign-off</label><textarea id="jmSign" rows="2"></textarea></div>'+
    '<div class="jm-sec"><div class="jm-st">Preview</div><div id="jmPrev" class="jm-prev"></div></div>'+
@@ -2284,8 +2300,9 @@ function jobMail(key){
   p.querySelector("#jmIntro").value="Hi,\n\nPlease see below the GCS personnel for job "+(f.jobNumber||"")+(where?" at "+where:"")+".";
   p.querySelector("#jmSign").value="Kind regards,\n"+(me||"")+"\nGCSWA Mobilisation Team";
   p.addEventListener("click",function(ev){if(ev.target===p||ev.target.closest("#jmX"))jmClose();});
-  p.addEventListener("input",function(){jmRender();});
+  p.addEventListener("input",function(ev){if(ev.target.dataset.jma)jmAcc[ev.target.dataset.jma]=ev.target.value;jmPrev();});
   p.addEventListener("change",function(ev){var t=ev.target;
+    if(t.type!=="checkbox")return;
     if(t.dataset.jmp){jmSel[t.dataset.jmp]=t.checked;}
     else if(t.dataset.jmc){jmCols[t.dataset.jmc]=t.checked;}
     else if(t.id==="jmAllChk"){jmAll=t.checked;}
@@ -2676,7 +2693,7 @@ function addPersonRow(){
     '<div class="field"><label>Personnel name <span class="req">*</span></label><input class="xp-name" list="personnelList" autocomplete="off" placeholder="Start typing a name"><span class="hint xp-found" hidden></span><span class="err">Enter the person\'s name, or tick TBA.</span><label class="chk tba-chk"><input type="checkbox" class="tba-cb"> TBA – not manned yet</label></div>'+
     '<div class="field"><label>Employer / labour hire</label><select class="xp-div">'+divOptions()+'</select><input class="xp-emp" placeholder="Company name" hidden style="margin-top:6px"></div>'+
     '<div class="field"><label>Role <span class="req">*</span></label><input class="xp-role" list="roles" placeholder="e.g. Crane Tech"><span class="err">Enter the role.</span></div>'+
-    '<div class="field"><label>Crane tonnage</label><input class="xp-ton" list="tonnages" placeholder="e.g. 80T"></div>'+
+    '<div class="field"><label>Crane tonnage <span class="req">*</span></label><input class="xp-ton" list="tonnages" placeholder="e.g. 80T"><span class="err">Enter the tonnage, or N/A.</span></div>'+
     '<div class="field"><label>Shift</label><select class="xp-shift">'+methodOpts("shift")+'</select></div></div>'+
     '<div class="row"><div class="field"><label>BHP ERMS IO number</label><input class="xp-erms" inputmode="numeric"></div>'+
     '<input class="xp-phone" type="hidden"></div>';
@@ -2725,7 +2742,7 @@ function extraPeople(){
 }
 function validatePeople(){
   var bad=false,first=null;
-  xpRows().forEach(function(el){[".xp-name",".xp-role"].forEach(function(c){var i=el.querySelector(c),b=!i.value.trim();i.closest(".field").classList.toggle("invalid",b);if(b){bad=true;if(!first)first=i;}});
+  xpRows().forEach(function(el){[".xp-name",".xp-role",".xp-ton"].forEach(function(c){var i=el.querySelector(c),b=!i.value.trim();i.closest(".field").classList.toggle("invalid",b);if(b){bad=true;if(!first)first=i;}});
     var m=el._tb.querySelector(".xp-mob").value||$("mobDate").value,dm=el._tb.querySelector(".xp-demob"),d=dm.value||$("demobDate").value,b2=!!(m&&d&&d<m);dm.closest(".field").classList.toggle("invalid",b2);if(b2){bad=true;if(!first)first=dm;}});
   if(first)first.focus();return !bad;
 }
