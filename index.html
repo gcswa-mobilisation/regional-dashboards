@@ -1,8 +1,10 @@
 <!DOCTYPE html>
-<html lang="en-AU">
+<html lang="en-AU" data-theme="light" style="color-scheme:light">
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
+<meta name="color-scheme" content="only light">
+<script>(function(){var h=document.documentElement;function f(){if(h.getAttribute("data-theme")!=="light")h.setAttribute("data-theme","light");}f();try{new MutationObserver(f).observe(h,{attributes:true,attributeFilter:["data-theme"]});}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GCSWA Regional Mobilisation Dashboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2295,7 +2297,8 @@ function jmTableRtio(list,cols,ed){
 }
 var jmEd={},jmJob={};
 var JM_RTE=[["tonnage","Class","text",70],["shift","Shift","shift",80],["commute","Commute","commute",86],["firstShift","First shift","date",128],["lastShift","Last shift","date",128],["sdfd","SD/FD","date",128],["sapNo","SAP","text",90],["pegasusId","Pegasus ID","text",90],["kgcComments","KGC comments","text",150],["voc","VOC","text",130],["pegasusStatus","Pegasus compliant / issue","text",160]];
-function jmRv(r,k){if((k==="hireType"||k==="ctNumber")&&jmJob[k]!=null)return jmJob[k];var e=jmEd[r.id];return e&&e[k]!=null?e[k]:(r[k]||"");}
+function jmBhr(r,k){if(k!=="sapNo"&&k!=="pegasusId")return "";try{var p=PIDX[String(r.personnelName||"").trim().toLowerCase()];return p?(k==="sapNo"?p.s:p.g)||"":"";}catch(x){return "";}}
+function jmRv(r,k){if((k==="hireType"||k==="ctNumber")&&jmJob[k]!=null)return jmJob[k];var e=jmEd[r.id];return e&&e[k]!=null?e[k]:(r[k]||jmBhr(r,k));}
 function jmDirty(){var n=0;jmPeople().forEach(function(r){var e=jmEd[r.id]||{};Object.keys(e).forEach(function(k){if((e[k]||"")!==(r[k]||""))n++;});["hireType","ctNumber"].forEach(function(k){if(jmJob[k]!=null&&jmJob[k]!==(r[k]||""))n++;});});return n;}
 function jmColBox(){var b=$("jmColBox");if(!b)return;b.innerHTML=jmColsDef().map(function(c){return '<label><input type="checkbox" data-jmc="'+c[0]+'"'+(jmCols[c[0]]?" checked":"")+'> '+esc(c[1])+'</label>';}).join("");}
 function jmSetTpl(rt){var p=$("jmPop");if(!p)return;jmRt=rt;jmCols={};jmColsDef().forEach(function(c){jmCols[c[0]]=!!c[2];});
