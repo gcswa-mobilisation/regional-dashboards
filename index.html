@@ -2255,14 +2255,15 @@ function fillJob(r,msg){
 if(typeof mrlToggle==="function")mrlToggle();bhpToggle();}
 /* ---------- email personnel list to client (job line) ---------- */
 var JM_COLS=[["first","First name",1],["last","Last name",1],["role","Role",1],["tonnage","Crane tonnage",1],["mobDate","Mob date",1],["mobMethod","Mob method",1],["shift","Shift",0],["demobDate","Demob date",1],["demobMethod","Demob method",1],["employer","Employer",0],["phone","Mobile",0],["status","Status",0]];
-var JM_RTIO=[["hireType","Hire Type",1],["ctNumber","C&T",1],["site","SITE",1],["tonnage","Class",1,"cls"],["last","Surname",1,"dk"],["first","First Name",1],["sapNo","SAP",1,"dk"],["pegasusId","Pegasus ID",1],["shift","Shift",1],["commute","Commute",1],["mobDate","Mobe",1],["firstShift","First Shift",1],["lastShift","Last Shift",1],["sdfd","SD/FD",1],["demobDate","Demob",1],["kgcComments","KGC Comments",1],["voc","VOC",1],["pegasusStatus","Pegasus Compliant/Issue",1],["ctComments","C&T Comments",1]];
+var JM_RTIO=[["hireType","Hire Type",1,"",72],["ctNumber","C&T",1,"",100],["site","SITE",1,"",76],["tonnage","Class",1,"",48],["last","Surname",1,"dk",68],["first","First Name",1,"dk",58],["sapNo","SAP",1,"dk",72],["pegasusId","Pegasus ID",1,"dk",62],["shift","Shift",1,"",40],["commute","Commute",1,"",64],["mobDate","Mobe",1,"",80],["firstShift","First Shift",1,"",80],["lastShift","Last Shift",1,"",80],["sdfd","SD/FD",1,"",80],["demobDate","Demob",1,"",80],["kgcComments","KGC Comments",1,"",128],["voc","VOC",1,"",140],["pegasusStatus","Pegasus Compliant/Issue",1,"",136],["ctComments","C&T Comments",1,"",86]];
 var jmKey=null,jmSel={},jmCols={},jmAll=false,jmRt=false;
 function jmColsDef(){return jmRt?JM_RTIO:JM_COLS;}
 function jmDateFull(v){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(v||"");return m?m[3]+"/"+m[2]+"/"+m[1]:"";}
 function jmTableRtio(list,cols){
-  var base="border:1px solid #000;padding:3px 6px;font-family:Arial,sans-serif;font-size:8pt;color:#000;text-align:center;vertical-align:middle;";
-  return '<table cellpadding="0" cellspacing="0" border="1" style="border-collapse:collapse;border:1px solid #000"><thead><tr>'+cols.map(function(c){return '<th style="'+base+'font-weight:bold;background:'+(c[3]==="dk"?"#A6A6A6":"#D9D9D9")+'">'+esc(c[1])+'</th>';}).join("")+'</tr></thead><tbody>'+
-    list.map(function(r){return '<tr>'+cols.map(function(c){return '<td style="'+base+'">'+esc(jmValRt(r,c[0]))+'</td>';}).join("")+'</tr>';}).join("")+'</tbody></table>';
+  var base="border:1px solid #000;padding:2px 4px;font-family:Arial,sans-serif;font-size:8pt;font-weight:bold;color:#000;text-align:center;vertical-align:middle;";
+  var tw=cols.reduce(function(a,c){return a+(c[4]||70);},0);
+  return '<table cellpadding="0" cellspacing="0" border="1" width="'+tw+'" style="border-collapse:collapse;border:1px solid #000;table-layout:fixed;width:'+tw+'px"><colgroup>'+cols.map(function(c){return '<col width="'+(c[4]||70)+'" style="width:'+(c[4]||70)+'px">';}).join("")+'</colgroup><thead><tr>'+cols.map(function(c){return '<th width="'+(c[4]||70)+'" style="'+base+'height:30px;background:'+(c[3]==="dk"?"#A6A6A6":"#D9D9D9")+';word-wrap:break-word">'+esc(c[1])+'</th>';}).join("")+'</tr></thead><tbody>'+
+    list.map(function(r){return '<tr>'+cols.map(function(c){return '<td width="'+(c[4]||70)+'" style="'+base+'height:16px;white-space:nowrap;overflow:hidden">'+esc(jmValRt(r,c[0]))+'</td>';}).join("")+'</tr>';}).join("")+'</tbody></table>';
 }
 function jmValRt(r,k){
   if(k==="mobDate"||k==="demobDate"||k==="firstShift"||k==="lastShift"||k==="sdfd")return jmDateFull(r[k]);
