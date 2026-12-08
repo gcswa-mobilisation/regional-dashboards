@@ -837,6 +837,8 @@ tr.grp .grp-in .jm-btn{margin-left:4px}
 #jmPop .jm-all{margin-left:auto;font-weight:400;font-size:13px}
 #jmPop .jm-pps{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:4px 14px}
 #jmPop .jm-pp{font-size:13.5px;display:block}
+#jmPop .jm-tpl{display:flex;gap:16px;align-items:center;font-size:14px;padding:4px 0 2px}
+#jmPop .jm-tpl label{display:flex;gap:6px;align-items:center}
 #jmPop .jm-rtjob{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:8px;font-size:13px;font-weight:700}
 #jmPop .jm-rtjob label{display:flex;align-items:center;gap:6px}
 #jmPop .jm-rtjob input,#jmPop .jm-rtjob select{padding:4px 8px;font-size:13px}
@@ -2279,6 +2281,10 @@ var jmEd={},jmJob={};
 var JM_RTE=[["tonnage","Class","text",70],["shift","Shift","shift",80],["commute","Commute","commute",86],["firstShift","First shift","date",128],["lastShift","Last shift","date",128],["sdfd","SD/FD","date",128],["sapNo","SAP","text",90],["pegasusId","Pegasus ID","text",90],["kgcComments","KGC comments","text",150],["voc","VOC","text",130],["pegasusStatus","Pegasus compliant / issue","text",160]];
 function jmRv(r,k){if((k==="hireType"||k==="ctNumber")&&jmJob[k]!=null)return jmJob[k];var e=jmEd[r.id];return e&&e[k]!=null?e[k]:(r[k]||"");}
 function jmDirty(){var n=0;jmPeople().forEach(function(r){var e=jmEd[r.id]||{};Object.keys(e).forEach(function(k){if((e[k]||"")!==(r[k]||""))n++;});["hireType","ctNumber"].forEach(function(k){if(jmJob[k]!=null&&jmJob[k]!==(r[k]||""))n++;});});return n;}
+function jmColBox(){var b=$("jmColBox");if(!b)return;b.innerHTML=jmColsDef().map(function(c){return '<label><input type="checkbox" data-jmc="'+c[0]+'"'+(jmCols[c[0]]?" checked":"")+'> '+esc(c[1])+'</label>';}).join("");}
+function jmSetTpl(rt){var p=$("jmPop");if(!p)return;jmRt=rt;jmCols={};jmColsDef().forEach(function(c){jmCols[c[0]]=!!c[2];});
+  p.querySelector(".jm-rt").hidden=!rt;var h=p.querySelector("#jmHead");if(rt&&h.value==="Logistics:")h.value="";else if(!rt&&!h.value)h.value="Logistics:";
+  jmColBox();jmRender();}
 function jmRtGrid(){
   var p=$("jmPop");if(!p||!jmRt)return;var all=jmPeople(),f=all[0]||{};
   var opt=function(list,v){return '<option value="">–</option>'+list.map(function(o){return '<option'+(o===v?" selected":"")+'>'+esc(o)+'</option>';}).join("");};
@@ -2348,19 +2354,20 @@ function jmPrev(){
 function jmClose(){var p=$("jmPop");if(p)p.remove();jmKey=null;}
 function jobMail(key){
   jmClose();jmKey=key;jmSel={};jmAll=false;jmCols={};jmEd={};jmJob={};
-  var f=requests.filter(function(r){return jobKey(r)===key;})[0];if(!f)return;
+  var same=requests.filter(function(r){return jobKey(r)===key;}),open=same.filter(function(r){return r.status!=="cancel"&&r.status!=="done";});
+  var f=(open.slice().sort(function(a,b){return (b.updatedAt||b.createdAt||0)-(a.updatedAt||a.createdAt||0);})[0])||same[0];if(!f)return;
   jmRt=/RTIO|Rio\s*Tinto/i.test(f.client||"");jmColsDef().forEach(function(c){jmCols[c[0]]=!!c[2];});
   var where=[f.client,f.site].filter(Boolean).join(" "),me=myName();
   var p=document.createElement("div");p.id="jmPop";
   p.innerHTML='<div class="jm-box" role="dialog" aria-label="Email personnel list"><div class="jm-h"><b>Email personnel list</b><span>'+esc((f.jobNumber||"No job number")+(where?" · "+where:""))+'</span><button type="button" class="btn" id="jmX">✕ Close</button></div>'+
-   '<div class="jm-body"><div class="jm-grid">'+
+   '<div class="jm-body"><div class="jm-tpl"><b>Table</b><label><input type="radio" name="jmTpl" value="std"'+(jmRt?'':' checked')+'> Standard</label><label><input type="radio" name="jmTpl" value="rtio"'+(jmRt?' checked':'')+'> RTIO</label></div><div class="jm-grid">'+
    '<div class="field"><label for="jmTo">To (client)</label><input id="jmTo" type="text" placeholder="name@client.com.au; another@client.com.au"></div>'+
    '<div class="field"><label for="jmCc">CC</label><input id="jmCc" type="text" placeholder="Optional"></div>'+
    '<div class="field jm-wide"><label for="jmSubj">Subject</label><input id="jmSubj" type="text"></div>'+
    '<div class="field jm-wide"><label for="jmIntro">Message</label><textarea id="jmIntro" rows="3"></textarea></div><div class="field"><label for="jmHead">Table heading</label><input id="jmHead" type="text" value="'+(jmRt?"":"Logistics:")+'"></div></div>'+
    '<div class="jm-sec"><div class="jm-st">People <span class="sub" id="jmCount"></span><label class="jm-all"><input type="checkbox" id="jmAllChk"> Include demobilised and cancelled</label></div><div id="jmPeople" class="jm-pps"></div></div>'+
-   (jmRt?'<div class="jm-sec jm-rt"><div class="jm-st">RTIO details <span class="sub">fill in anything missing – saved to the job</span><button type="button" class="btn small" id="jmRtSave" style="margin-left:auto">Save details to job</button></div><div id="jmRtJob" class="jm-rtjob"></div><div id="jmRtGrid" class="jm-rtg"></div><div id="jmRtMsg" class="sub"></div></div>':'')+
-   '<div class="jm-sec"><div class="jm-st">Columns'+(jmRt?' <span class="sub">RTIO template</span>':'')+'</div><div class="jm-cols">'+jmColsDef().map(function(c){return '<label><input type="checkbox" data-jmc="'+c[0]+'"'+(c[2]?" checked":"")+'> '+esc(c[1])+'</label>';}).join("")+'</div></div>'+
+   ('<div class="jm-sec jm-rt"'+(jmRt?'':' hidden')+'><div class="jm-st">RTIO details <span class="sub">fill in anything missing – saved to the job</span><button type="button" class="btn small" id="jmRtSave" style="margin-left:auto">Save details to job</button></div><div id="jmRtJob" class="jm-rtjob"></div><div id="jmRtGrid" class="jm-rtg"></div><div id="jmRtMsg" class="sub"></div></div>')+
+   '<div class="jm-sec"><div class="jm-st">Columns</div><div class="jm-cols" id="jmColBox"></div></div>'+
    '<div class="jm-sec"><div class="jm-st">Accommodation</div><div class="jm-cols">'+
    '<label><input type="radio" name="jmAc" value="" checked> Don\'t mention</label>'+
    '<label><input type="radio" name="jmAc" value="req"> Required for the duration of the stay</label>'+
@@ -2381,6 +2388,7 @@ function jobMail(key){
     jmPrev();});
   p.addEventListener("change",function(ev){var t=ev.target;
     if(t.dataset.rte||t.dataset.rtj){if(t.dataset.rte)(jmEd[t.dataset.rte]=jmEd[t.dataset.rte]||{})[t.dataset.k]=t.value;else jmJob[t.dataset.rtj]=t.value;jmRtState();jmPrev();return;}
+    if(t.name==="jmTpl"){jmSetTpl(t.value==="rtio");return;}
     if(t.name==="jmAc"){p.querySelector("#jmAcNote").hidden=!t.value;jmPrev();return;}
     if(t.type!=="checkbox")return;
     if(t.dataset.jmp){jmSel[t.dataset.jmp]=t.checked;}
@@ -2389,7 +2397,8 @@ function jobMail(key){
     jmRender();});
   p.querySelector("#jmCopy").addEventListener("click",function(){var e=jmBuild();copyRich(e.rich,e.body,"Email copied with the table. Paste it into a new email (Ctrl+V).");});
   p.querySelector("#jmDraft").addEventListener("click",function(){jmDraft(this);});
-  if(jmRt)p.querySelector("#jmRtSave").addEventListener("click",function(){jmRtSave(false);});
+  p.querySelector("#jmRtSave").addEventListener("click",function(){jmRtSave(false);});
+  jmColBox();
   jmRender();setTimeout(function(){var t=p.querySelector("#jmTo");if(t)t.focus();},30);
 }
 function jmDraft(btn){
