@@ -837,6 +837,16 @@ tr.grp .grp-in .jm-btn{margin-left:4px}
 #jmPop .jm-all{margin-left:auto;font-weight:400;font-size:13px}
 #jmPop .jm-pps{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:4px 14px}
 #jmPop .jm-pp{font-size:13.5px;display:block}
+#jmPop .jm-rtjob{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:8px;font-size:13px;font-weight:700}
+#jmPop .jm-rtjob label{display:flex;align-items:center;gap:6px}
+#jmPop .jm-rtjob input,#jmPop .jm-rtjob select{padding:4px 8px;font-size:13px}
+#jmPop .jm-rtg{overflow:auto;max-width:100%;margin-bottom:6px}
+#jmPop .jm-rtt{border-collapse:collapse;font-size:12.5px}
+#jmPop .jm-rtt th{text-align:left;font-weight:800;padding:4px 6px;background:var(--surface-2);border-bottom:1px solid var(--line);white-space:nowrap}
+#jmPop .jm-rtt td{padding:3px 4px;border-bottom:1px solid var(--line)}
+#jmPop .jm-rtt td.nm,#jmPop .jm-rtt th:first-child{position:sticky;left:0;background:var(--surface);z-index:1;font-weight:700;white-space:nowrap;padding-right:10px}
+#jmPop .jm-rtt th:first-child{background:var(--surface-2)}
+#jmPop .jm-rtt input,#jmPop .jm-rtt select{width:100%;box-sizing:border-box;padding:4px 6px;font-size:12.5px;min-height:0;height:30px}
 #jmPop .jm-acnote{margin-top:8px;font-size:13px}
 #jmPop input[type=radio]{width:16px;height:16px;accent-color:#ED1C25}
 #jmPop .jm-pw{display:flex;flex-direction:column;gap:3px;padding:4px 0}
@@ -2262,16 +2272,44 @@ function jmDateFull(v){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(v||"");return m?m[3
 function jmTableRtio(list,cols){
   var base="border:1px solid #000;padding:2px 4px;font-family:Arial,sans-serif;font-size:8pt;font-weight:bold;color:#000;text-align:center;vertical-align:middle;";
   var tw=cols.reduce(function(a,c){return a+(c[4]||70);},0);
-  return '<table cellpadding="0" cellspacing="0" border="1" width="'+tw+'" style="border-collapse:collapse;border:1px solid #000;table-layout:fixed;width:'+tw+'px"><colgroup>'+cols.map(function(c){return '<col width="'+(c[4]||70)+'" style="width:'+(c[4]||70)+'px">';}).join("")+'</colgroup><thead><tr>'+cols.map(function(c){return '<th width="'+(c[4]||70)+'" style="'+base+'height:30px;background:'+(c[3]==="dk"?"#A6A6A6":"#D9D9D9")+';word-wrap:break-word">'+esc(c[1])+'</th>';}).join("")+'</tr></thead><tbody>'+
+  return '<table cellpadding="0" cellspacing="0" border="1" width="'+tw+'" style="border-collapse:collapse;border:1px solid #000;table-layout:fixed;width:'+tw+'px"><colgroup>'+cols.map(function(c){return '<col width="'+(c[4]||70)+'" style="width:'+(c[4]||70)+'px">';}).join("")+'</colgroup><thead><tr>'+cols.map(function(c){return '<th width="'+(c[4]||70)+'" style="'+base+'height:30px;white-space:normal;background:'+(c[3]==="dk"?"#A6A6A6":"#D9D9D9")+';word-wrap:break-word">'+esc(c[1])+'</th>';}).join("")+'</tr></thead><tbody>'+
     list.map(function(r){return '<tr>'+cols.map(function(c){return '<td width="'+(c[4]||70)+'" style="'+base+'height:16px;white-space:nowrap;overflow:hidden">'+esc(jmValRt(r,c[0]))+'</td>';}).join("")+'</tr>';}).join("")+'</tbody></table>';
 }
+var jmEd={},jmJob={};
+var JM_RTE=[["tonnage","Class","text",70],["shift","Shift","shift",80],["commute","Commute","commute",86],["firstShift","First shift","date",128],["lastShift","Last shift","date",128],["sdfd","SD/FD","date",128],["sapNo","SAP","text",90],["pegasusId","Pegasus ID","text",90],["kgcComments","KGC comments","text",150],["voc","VOC","text",130],["pegasusStatus","Pegasus compliant / issue","text",160]];
+function jmRv(r,k){if((k==="hireType"||k==="ctNumber")&&jmJob[k]!=null)return jmJob[k];var e=jmEd[r.id];return e&&e[k]!=null?e[k]:(r[k]||"");}
+function jmDirty(){var n=0;jmPeople().forEach(function(r){var e=jmEd[r.id]||{};Object.keys(e).forEach(function(k){if((e[k]||"")!==(r[k]||""))n++;});["hireType","ctNumber"].forEach(function(k){if(jmJob[k]!=null&&jmJob[k]!==(r[k]||""))n++;});});return n;}
+function jmRtGrid(){
+  var p=$("jmPop");if(!p||!jmRt)return;var all=jmPeople(),f=all[0]||{};
+  var opt=function(list,v){return '<option value="">–</option>'+list.map(function(o){return '<option'+(o===v?" selected":"")+'>'+esc(o)+'</option>';}).join("");};
+  p.querySelector("#jmRtJob").innerHTML='<label>Hire type <select data-rtj="hireType">'+opt(["Wet","Dry"],jmJob.hireType!=null?jmJob.hireType:(f.hireType||""))+'</select></label>'+
+    '<label>C&amp;T number <input type="text" data-rtj="ctNumber" placeholder="e.g. C&amp;T26-1261" value="'+esc(jmJob.ctNumber!=null?jmJob.ctNumber:(f.ctNumber||""))+'"></label>';
+  p.querySelector("#jmRtGrid").innerHTML=all.length?'<table class="jm-rtt"><thead><tr><th>Person</th>'+JM_RTE.map(function(c){return '<th style="min-width:'+c[3]+'px">'+esc(c[1])+'</th>';}).join("")+'</tr></thead><tbody>'+
+    all.map(function(r){return '<tr><td class="nm">'+esc(isTBA(r)?"TBA":r.personnelName||"")+'</td>'+JM_RTE.map(function(c){var v=jmRv(r,c[0]),a=' data-rte="'+esc(r.id)+'" data-k="'+c[0]+'"';
+      if(c[0]==="commute"&&!v)v=commuteOf(r.mobMethod);
+      if(c[2]==="shift")return '<td><select'+a+'>'+opt(["DS","NS","DS/NS","NS/DS"],v)+'</select></td>';
+      if(c[2]==="commute")return '<td><select'+a+'>'+opt(["DIDO","FIFO","BIBO","Local","Residential"],v)+'</select></td>';
+      return '<td><input type="'+(c[2]==="date"?"date":"text")+'"'+a+' value="'+esc(v)+'"></td>';}).join("")+'</tr>';}).join("")+'</tbody></table>':'';
+  jmRtState();
+}
+function jmRtState(){var p=$("jmPop");if(!p||!jmRt)return;var n=jmDirty();p.querySelector("#jmRtSave").disabled=!n||!canWrite;p.querySelector("#jmRtMsg").textContent=!canWrite?"You can change these for this email, but only the Mobilisation Team can save them to the job.":n?n+" unsaved change"+(n>1?"s":"")+". They'll also be saved when you create the draft.":"Saved details are shown. Change anything that's missing.";}
+function jmRtSave(quiet){
+  if(!db||!canWrite||!jmRt)return Promise.resolve();
+  var now=Date.now(),who=myName(),L=FIELD_LABELS,jobs=[];
+  jmPeople().forEach(function(r){var e=Object.assign({},jmEd[r.id]||{});["hireType","ctNumber"].forEach(function(k){if(jmJob[k]!=null)e[k]=jmJob[k];});
+    var ch={},lab=[];Object.keys(e).forEach(function(k){if((e[k]||"")!==(r[k]||"")){ch[k]=e[k];lab.push(L[k]||k);}});
+    if(!lab.length)return;ch.updatedAt=now;ch.history=(r.history||[]).concat([{at:now,by:who,text:"RTIO details updated: "+lab.join(", ")}]);
+    Object.assign(r,ch);jobs.push(write(function(){return db.doc("requests/"+r.id).update(ch);}));});
+  jmEd={};jmJob={};
+  return Promise.all(jobs).then(function(){if(jobs.length&&!quiet)toast("RTIO details saved to "+jobs.length+" "+(jobs.length>1?"people":"person"));jmRtGrid();}).catch(function(err){toast(writeErr(err));});
+}
 function jmValRt(r,k){
-  if(k==="mobDate"||k==="demobDate"||k==="firstShift"||k==="lastShift"||k==="sdfd")return jmDateFull(r[k]);
+  if(k==="mobDate"||k==="demobDate"||k==="firstShift"||k==="lastShift"||k==="sdfd")return jmDateFull(jmRv(r,k));
   if(k==="first"||k==="last")return jmVal(r,k);
-  if(k==="commute")return r.commute||commuteOf(r.mobMethod);
+  if(k==="commute")return jmRv(r,"commute")||commuteOf(r.mobMethod);
   if(k==="ctComments")return "";
-  if(k==="tonnage")return /^N\/?A$/i.test(r.tonnage||"")?"":(r.tonnage||"");
-  return r[k]||"";
+  if(k==="tonnage"){var t=jmRv(r,"tonnage");return /^N\/?A$/i.test(t)?"":t;}
+  return jmRv(r,k);
 }
 var JM_ROLE={"crane operator":"CO","operator":"CO","rigger":"RI","operator/rigger":"CO/RI","crane op/builder":"CO/CB","crane builder":"CB","crane tech":"CT","dogman":"DM","supervisor":"SUP"};
 function jmDate(v){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(v||"");return m?m[3]+"/"+m[2]:"TBC";}
@@ -2298,7 +2336,7 @@ function jmRender(){
   var p=$("jmPop");if(!p)return;
   var all=jmPeople();
   p.querySelector("#jmPeople").innerHTML=all.length?all.map(function(r){return '<div class="jm-pw"><label class="jm-pp"><input type="checkbox" data-jmp="'+esc(r.id)+'"'+(jmSel[r.id]!==false?" checked":"")+'> <b>'+esc(isTBA(r)?"TBA":r.personnelName||"")+'</b> <span class="sub">'+esc([r.role,r.mobDate?"mob "+fmtDate(r.mobDate):"",(r.status==="cancel"||r.status==="done")?st(r.status).l:""].filter(Boolean).join(" · "))+'</span></label></div>';}).join(""):'<span class="sub">No open personnel on this job. Tick "Include demobilised and cancelled" to see everyone.</span>';
-  jmPrev();
+  jmRtGrid();jmPrev();
 }
 function jmPrev(){
   var p=$("jmPop");if(!p)return;var all=jmPeople();
@@ -2309,7 +2347,7 @@ function jmPrev(){
 }
 function jmClose(){var p=$("jmPop");if(p)p.remove();jmKey=null;}
 function jobMail(key){
-  jmClose();jmKey=key;jmSel={};jmAll=false;jmCols={};
+  jmClose();jmKey=key;jmSel={};jmAll=false;jmCols={};jmEd={};jmJob={};
   var f=requests.filter(function(r){return jobKey(r)===key;})[0];if(!f)return;
   jmRt=/RTIO|Rio\s*Tinto/i.test(f.client||"");jmColsDef().forEach(function(c){jmCols[c[0]]=!!c[2];});
   var where=[f.client,f.site].filter(Boolean).join(" "),me=myName();
@@ -2321,6 +2359,7 @@ function jobMail(key){
    '<div class="field jm-wide"><label for="jmSubj">Subject</label><input id="jmSubj" type="text"></div>'+
    '<div class="field jm-wide"><label for="jmIntro">Message</label><textarea id="jmIntro" rows="3"></textarea></div><div class="field"><label for="jmHead">Table heading</label><input id="jmHead" type="text" value="'+(jmRt?"":"Logistics:")+'"></div></div>'+
    '<div class="jm-sec"><div class="jm-st">People <span class="sub" id="jmCount"></span><label class="jm-all"><input type="checkbox" id="jmAllChk"> Include demobilised and cancelled</label></div><div id="jmPeople" class="jm-pps"></div></div>'+
+   (jmRt?'<div class="jm-sec jm-rt"><div class="jm-st">RTIO details <span class="sub">fill in anything missing – saved to the job</span><button type="button" class="btn small" id="jmRtSave" style="margin-left:auto">Save details to job</button></div><div id="jmRtJob" class="jm-rtjob"></div><div id="jmRtGrid" class="jm-rtg"></div><div id="jmRtMsg" class="sub"></div></div>':'')+
    '<div class="jm-sec"><div class="jm-st">Columns'+(jmRt?' <span class="sub">RTIO template</span>':'')+'</div><div class="jm-cols">'+jmColsDef().map(function(c){return '<label><input type="checkbox" data-jmc="'+c[0]+'"'+(c[2]?" checked":"")+'> '+esc(c[1])+'</label>';}).join("")+'</div></div>'+
    '<div class="jm-sec"><div class="jm-st">Accommodation</div><div class="jm-cols">'+
    '<label><input type="radio" name="jmAc" value="" checked> Don\'t mention</label>'+
@@ -2336,8 +2375,12 @@ function jobMail(key){
   p.querySelector("#jmIntro").value="Hi,\n\nPlease see below the GCS personnel for job "+(f.jobNumber||"")+(where?" at "+where:"")+".";
   p.querySelector("#jmSign").value="Kind regards,\n"+(me||"")+"\nGCSWA Mobilisation Team";
   p.addEventListener("click",function(ev){if(ev.target===p||ev.target.closest("#jmX"))jmClose();});
-  p.addEventListener("input",function(ev){jmPrev();});
+  p.addEventListener("input",function(ev){var t=ev.target;
+    if(t.dataset.rte){(jmEd[t.dataset.rte]=jmEd[t.dataset.rte]||{})[t.dataset.k]=t.value;jmRtState();}
+    else if(t.dataset.rtj){jmJob[t.dataset.rtj]=t.value;jmRtState();}
+    jmPrev();});
   p.addEventListener("change",function(ev){var t=ev.target;
+    if(t.dataset.rte||t.dataset.rtj){if(t.dataset.rte)(jmEd[t.dataset.rte]=jmEd[t.dataset.rte]||{})[t.dataset.k]=t.value;else jmJob[t.dataset.rtj]=t.value;jmRtState();jmPrev();return;}
     if(t.name==="jmAc"){p.querySelector("#jmAcNote").hidden=!t.value;jmPrev();return;}
     if(t.type!=="checkbox")return;
     if(t.dataset.jmp){jmSel[t.dataset.jmp]=t.checked;}
@@ -2346,6 +2389,7 @@ function jobMail(key){
     jmRender();});
   p.querySelector("#jmCopy").addEventListener("click",function(){var e=jmBuild();copyRich(e.rich,e.body,"Email copied with the table. Paste it into a new email (Ctrl+V).");});
   p.querySelector("#jmDraft").addEventListener("click",function(){jmDraft(this);});
+  if(jmRt)p.querySelector("#jmRtSave").addEventListener("click",function(){jmRtSave(false);});
   jmRender();setTimeout(function(){var t=p.querySelector("#jmTo");if(t)t.focus();},30);
 }
 function jmDraft(btn){
@@ -2358,7 +2402,7 @@ function jmDraft(btn){
   }).then(function(res){
     var pl=res&&res.payload||{},link=pl.webLink||pl.weblink||(pl.draft&&pl.draft.webLink)||"";
     m.innerHTML=link?'Draft created. <a href="'+esc(link)+'" target="_blank" rel="noopener">Open it in Outlook</a> to check and send.':"Draft created in your Outlook Drafts folder. Check it there and send.";
-    toast("Personnel list draft created");
+    toast("Personnel list draft created");jmRtSave(true);
     if(db&&canWrite){var now=Date.now(),who=myName(),to=e.to.join(", ");e.list.forEach(function(r){var nh=(r.history||[]).concat([{at:now,by:who,text:"Personnel list for job "+(r.jobNumber||"")+" drafted to client"+(to?" ("+to+")":"")}]);r.history=nh;db.doc("requests/"+r.id).update({history:nh,updatedAt:now}).catch(function(){});});}
   }).catch(function(err){
     var c=err&&err.code,why={needs_reauth:"Your Microsoft 365 connection has expired.",capability_disabled:"Outlook drafts can't be created in this view.",not_granted:"Outlook drafts can't be created in this view.",tool_error:"Outlook refused the draft. Check the email addresses."}[c]||"Couldn't create the draft. Check your Drafts folder first in case it was made.";
