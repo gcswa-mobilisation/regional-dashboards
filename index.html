@@ -997,6 +997,7 @@ tr.grp .pr-chip:hover{background:#fff}
       <button role="tab" id="tab-change" aria-selected="false" data-view="change">Variation Request</button>
       <button role="tab" id="tab-hold" aria-selected="false" data-view="hold">Pending Requests <span class="tab-badge" id="holdCount" hidden></span></button>
       <button role="tab" id="tab-tracker" aria-selected="true" data-view="tracker">Active Mobilisations</button>
+      <button role="tab" id="tab-rio" aria-selected="false" data-view="rio">KGC – RIO</button>
     </nav>
     <nav class="tabs" id="bkTabs" role="tablist" hidden><button role="tab" data-bview="new" aria-selected="false">Submit Booking</button><button role="tab" data-bview="var" aria-selected="false">Booking Variation</button><button role="tab" data-bview="hold" aria-selected="false">Pending Requests <span class="tab-badge" id="bkHoldCount" hidden></span></button><button role="tab" data-bview="tracker" aria-selected="true">Active Bookings</button></nav>
   </div>
@@ -1138,6 +1139,9 @@ tr.grp .pr-chip:hover{background:#fff}
             <div class="field"><label for="project">Project / shutdown</label><input id="project" autocomplete="off" placeholder="e.g. Wodgina Processing Shutdown"></div>
             <div class="field"><label for="siteSup">Site supervisor / contact</label><input id="siteSup" placeholder="e.g. Daniel Ramm"></div>
             <div class="field"><label for="prNo">PR (project) number</label><input id="prNo" autocomplete="off" placeholder="Optional, e.g. PR10345"><span class="hint">One PR can cover several job numbers. They're linked in the tracker.</span></div>
+          </div>
+          <div class="row">
+            <div class="field"><label class="chk"><input type="checkbox" id="kgcJob"> <b>KGC job</b> – show this job on the KGC – RIO tab instead of Active Mobilisations</label></div>
           </div>
           <div class="row rtio-box" id="rtioBox" hidden>
             <div class="field"><label for="hireType">Hire type <span class="req">*</span></label><select id="hireType"><option value="">Select…</option><option>Wet</option><option>Dry</option></select><span class="err">Choose wet or dry hire.</span></div>
@@ -1663,9 +1667,14 @@ function nextRef(){
 function validEmail(e){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);}
 
 /* ---------- tabs ---------- */
+var trkMode="main";
+function isRioJob(r){return !!(r&&r.kgc);}
 function show(view){
+  var real=view==="rio"?"tracker":view,was=trkMode;if(real==="tracker")trkMode=view==="rio"?"rio":"main";
   document.querySelectorAll("#mobTabs button").forEach(function(b){b.setAttribute("aria-selected",b.dataset.view===view?"true":"false");});
-  document.querySelectorAll(".view").forEach(function(v){v.classList.toggle("active",v.id==="view-"+view);});
+  document.querySelectorAll(".view").forEach(function(v){v.classList.toggle("active",v.id==="view-"+real);});
+  document.body.classList.toggle("trk-rio",real==="tracker"&&trkMode==="rio");
+  if(real==="tracker"&&was!==trkMode&&typeof render==="function")render();
   if(location.hash!=="#"+view){try{history.replaceState(null,"","#"+view);}catch(e){}}
 }
 window.__mobStats=function(){renderStats();};
@@ -1674,7 +1683,7 @@ function renderStats(){var v=$("statsApp");if(!v||v.hidden||!window.GCSStats)ret
 document.querySelectorAll("#mobTabs button").forEach(function(b){b.addEventListener("click",function(){show(b.dataset.view);});});
 document.querySelectorAll("[data-goto]").forEach(function(b){b.addEventListener("click",function(){show(b.dataset.goto);});});
 $("emptyPaste").addEventListener("click",function(){show("new");$("pasteBox").focus();});
-function fromHash(){var h=(location.hash||"").slice(1);if(h==="new"||h==="process"||h==="tracker"||h==="hold"||h==="change"||h==="drafts")show(h);}
+function fromHash(){var h=(location.hash||"").slice(1);if(h==="new"||h==="process"||h==="tracker"||h==="rio"||h==="hold"||h==="change"||h==="drafts")show(h);}
 window.addEventListener("hashchange",fromHash);fromHash();
 
 /* ---------- filter options ---------- */
@@ -1713,6 +1722,7 @@ function filtered(){
   var q=$("q").value.trim().toLowerCase(),fs=$("fStatus").value,fa=$("fAssignee").value,fc=$("fClient").value,mine=$("fMine").checked,closed=$("fClosed").checked;
   return requests.filter(function(r){
     if(waiting(r))return false;
+    if(trkMode==="rio"?!isRioJob(r):isRioJob(r))return false;
     if(fs){if(r.status!==fs)return false;}else if(!closed&&CLOSED[r.status])return false;
     if(tileFilter==="urgent"&&urgency(r)!=="over")return false;
     if(tileFilter==="week"){var d=daysUntil(r.mobDate);if(d===null||d<0||d>SOON||r.status==="mob")return false;}
@@ -2115,7 +2125,7 @@ function fallbackCopy(t,msg){var ta=document.createElement("textarea");ta.value=
 
 /* ---------- form ---------- */
 var F=["clientOther","prNo","mrlWorkgroup","mrlSup","mrlSams","hireType","ctNumber","r_sap","r_peg","r_commute","r_first","r_last","r_sdfd","r_voc","r_pegstat","r_kgc","rqAssign","erms","phone","tonnage","rqPick","rqName","rqTeam","rqCompany","rqEmail","source","pName","pDiv","pEmployer","pRole","client","site","jobNo","project","siteSup","mobDate","mobMethod","shift","demobDate","demobMethod","depart","notes","cc"];
-var CBX=["needAccom"];
+var CBX=["needAccom","kgcJob"];
 function setInvalid(id,bad){var f=$(id).closest(".field");if(f)f.classList.toggle("invalid",!!bad);return !!bad;}
 function parseCC(s){return s.split(/[,;\s]+/).map(function(x){return x.trim();}).filter(Boolean);}
 function validate(){
@@ -2138,9 +2148,9 @@ function formFields(){return {
     hireType:isRTIOc()?$("hireType").value:"",ctNumber:isRTIOc()?$("ctNumber").value.trim():"",
     sapNo:isRTIOc()?$("r_sap").value.trim():"",pegasusId:isRTIOc()?$("r_peg").value.trim():"",commute:isRTIOc()?$("r_commute").value:"",firstShift:isRTIOc()?$("r_first").value:"",lastShift:isRTIOc()?$("r_last").value:"",sdfd:isRTIOc()?$("r_sdfd").value:"",voc:isRTIOc()?$("r_voc").value.trim():"",pegasusStatus:isRTIOc()?$("r_pegstat").value.trim():"",kgcComments:isRTIOc()?$("r_kgc").value.trim():"",
     mobDate:$("mobDate").value,mobMethod:$("mobMethod").value,shift:$("shift").value,demobDate:$("demobDate").value,demobMethod:$("demobMethod").value,depart:$("depart").value.trim(),
-    needFlights:/^F/i.test($("mobMethod").value)||/^F/i.test($("demobMethod").value),needAccom:$("needAccom").checked,
+    needFlights:/^F/i.test($("mobMethod").value)||/^F/i.test($("demobMethod").value),needAccom:$("needAccom").checked,kgc:$("kgcJob").checked,
     notes:$("notes").value.trim(),cc:parseCC($("cc").value)};}
-var FIELD_LABELS={source:"How received",assignedTo:"Assigned to",requesterName:"Requester",requesterCompany:"Team",requesterEmail:"Requester email",personnelName:"Personnel name",bhpErms:"BHP ERMS IO number",phone:"Mobile",employer:"Employer",role:"Role",tonnage:"Crane tonnage",client:"Client",site:"Site",jobNumber:"Job number",project:"Project / shutdown",siteSup:"Site contact",prNumber:"PR number",mrlWorkgroup:"MRL Workgroup",mrlSup:"MRL Supervisor",mrlSams:"MRL SAMS approver / travel arranger",hireType:"Hire type",ctNumber:"C&T number",sapNo:"SAP no.",pegasusId:"Pegasus ID",commute:"Commute",firstShift:"First shift",lastShift:"Last shift",sdfd:"SD/FD",voc:"VOC",pegasusStatus:"Pegasus compliant / issue",kgcComments:"KGC comments",mobDate:"Mob date",mobMethod:"Mob method",shift:"Shift",demobDate:"Demob date",demobMethod:"Demob method",depart:"Travelling from",needAccom:"Accommodation needed",notes:"Notes",cc:"CC"};
+var FIELD_LABELS={source:"How received",assignedTo:"Assigned to",requesterName:"Requester",requesterCompany:"Team",requesterEmail:"Requester email",personnelName:"Personnel name",bhpErms:"BHP ERMS IO number",phone:"Mobile",employer:"Employer",role:"Role",tonnage:"Crane tonnage",client:"Client",site:"Site",jobNumber:"Job number",project:"Project / shutdown",siteSup:"Site contact",prNumber:"PR number",kgc:"KGC job",mrlWorkgroup:"MRL Workgroup",mrlSup:"MRL Supervisor",mrlSams:"MRL SAMS approver / travel arranger",hireType:"Hire type",ctNumber:"C&T number",sapNo:"SAP no.",pegasusId:"Pegasus ID",commute:"Commute",firstShift:"First shift",lastShift:"Last shift",sdfd:"SD/FD",voc:"VOC",pegasusStatus:"Pegasus compliant / issue",kgcComments:"KGC comments",mobDate:"Mob date",mobMethod:"Mob method",shift:"Shift",demobDate:"Demob date",demobMethod:"Demob method",depart:"Travelling from",needAccom:"Accommodation needed",notes:"Notes",cc:"CC"};
 var editingId=null;
 function canEditReq(r){if(!canWrite)return false;if(myId&&r.createdBy===myId)return true;try{if(user&&user.canEdit&&user.canEdit())return true;}catch(e){}try{if(user&&user.isOwner&&user.isOwner())return true;}catch(e){}return false;}
 function setEditMode(r){
@@ -2165,12 +2175,12 @@ function startEdit(r){
   $("pRole").value=r.role||"";$("erms").value=r.bhpErms||"";$("phone").value=r.phone||"";autoP={erms:"",role:"",sap:"",peg:""};
   ["tonnage","client","site","jobNo","project","siteSup","mrlWorkgroup","mrlSup","mrlSams","mobDate","mobMethod","shift","demobDate","demobMethod","depart","notes"].forEach(function(id){var k={jobNo:"jobNumber"}[id]||id;$(id).value=r[k]||"";});
   RTIO_MAP.forEach(function(x){$(x[0]).value=r[x[1]]||"";});$("prNo").value=r.prNumber||"";
-  $("needAccom").checked=!!r.needAccom;setClient(r.client);
+  $("needAccom").checked=!!r.needAccom;$("kgcJob").checked=!!r.kgc;setClient(r.client);
   $("cc").value=(r.cc||[]).join(", ");
   show("new");window.scrollTo(0,0);
 if(typeof mrlToggle==="function")mrlToggle();bhpToggle();}
 function stopEdit(){setEditMode(null);clearForm(false);formNotice("");prefillRequester();}
-$("editCancel").addEventListener("click",function(){var id=editingId;stopEdit();show("tracker");if(id)openDrawer(id);});
+$("editCancel").addEventListener("click",function(){var id=editingId,er=requests.find(function(x){return x.id===id;});stopEdit();show(isRioJob(er)?"rio":"tracker");if(id)openDrawer(id);});
 $("editCancel2").addEventListener("click",function(){$("editCancel").click();});
 function saveEdit(){
   var r=requests.find(function(x){return x.id===editingId;});
@@ -2181,7 +2191,7 @@ function saveEdit(){
   var now=Date.now();ch.updatedAt=now;ch.history=(r.history||[]).concat([{at:now,by:myName(),text:"Details edited: "+(changed.join(", ")||"minor changes")}]);
   $("submitBtn").disabled=true;
   write(function(){return db.doc("requests/"+r.id).update(ch);}).then(function(){
-    var id=r.id;stopEdit();show("tracker");toast(r.personnelName+" updated");openDrawer(id);
+    var id=r.id;stopEdit();show(isRioJob(r)?"rio":"tracker");toast(r.personnelName+" updated");openDrawer(id);
   }).catch(function(err){formNotice(writeErr(err),"crit");}).then(function(){$("submitBtn").disabled=!canWrite;});
 }
 $("reqForm").addEventListener("submit",function(e){
@@ -2267,7 +2277,7 @@ $("clearBtn").addEventListener("click",function(){draftId=null;$("draftBanner").
 var lastJob=null,JOBF=[["client","client"],["site","site"],["jobNo","jobNumber"],["project","project"],["siteSup","siteSup"],["prNo","prNumber"],["hireType","hireType"],["ctNumber","ctNumber"],["mrlWorkgroup","mrlWorkgroup"],["mrlSup","mrlSup"],["mrlSams","mrlSams"],["mobDate","mobDate"],["mobMethod","mobMethod"],["shift","shift"],["demobDate","demobDate"],["demobMethod","demobMethod"],["depart","depart"]];
 function fillJob(r,msg){
   JOBF.forEach(function(p){$(p[0]).value=r[p[1]]||"";var f=$(p[0]).closest(".field");if(f)f.classList.remove("invalid");});
-  $("needAccom").checked=!!r.needAccom;setClient(r.client);
+  $("needAccom").checked=!!r.needAccom;$("kgcJob").checked=!!r.kgc;setClient(r.client);
   ["pName","pRole","tonnage","erms","phone","notes"].forEach(function(id){$(id).value="";});tbaReset();$("pDiv").value="";divChanged();$("pFound").hidden=true;autoP={erms:"",role:"",sap:"",peg:""};
   clearPeople();$("sameJob").hidden=true;formNotice(msg,"");$("pName").focus();
 if(typeof mrlToggle==="function")mrlToggle();bhpToggle();}
@@ -2624,7 +2634,7 @@ function applyChange(c,btn){
     if(c.kind==="swap"){
       var newRef="";
       p=nextRef().then(function(ref){newRef=ref;
-        var base={};["source","requesterName","requesterCompany","teamMailbox","requesterEmail","client","site","jobNumber","project","siteSup","prNumber","hireType","ctNumber","mrlWorkgroup","mrlSup","mrlSams","mobDate","mobMethod","shift","demobDate","demobMethod","depart","needFlights","needAccom","cc","assignedTo","tonnage"].forEach(function(k){if(r[k]!==undefined)base[k]=r[k];});
+        var base={};["source","requesterName","requesterCompany","teamMailbox","requesterEmail","client","site","jobNumber","project","siteSup","prNumber","kgc","hireType","ctNumber","mrlWorkgroup","mrlSup","mrlSams","mobDate","mobMethod","shift","demobDate","demobMethod","depart","needFlights","needAccom","cc","assignedTo","tonnage"].forEach(function(k){if(r[k]!==undefined)base[k]=r[k];});
         var doc=Object.assign(base,np,{ref:ref,status:"new",createdAt:now,updatedAt:now,createdBy:c.createdBy||"",actionedDate:todayISO(),acceptedAt:now,acceptedBy:by,changedFields:[],travelDetails:"",dasDate:"",medicalDate:"",inductionDue:"",notes:c.note||"",
           replacesId:r.id,replacesName:r.personnelName||"",
           checklist:{flights:"Pending",accom:"No"},
@@ -2640,7 +2650,7 @@ function applyChange(c,btn){
       });
     }else if(c.kind==="add"){
       p=nextRef().then(function(ref){
-        var base={};["source","requesterName","requesterCompany","teamMailbox","requesterEmail","client","site","jobNumber","project","siteSup","prNumber","hireType","ctNumber","mrlWorkgroup","mrlSup","mrlSams","mobDate","mobMethod","shift","demobDate","demobMethod","depart","needFlights","needAccom","cc","assignedTo"].forEach(function(k){if(r[k]!==undefined)base[k]=r[k];});
+        var base={};["source","requesterName","requesterCompany","teamMailbox","requesterEmail","client","site","jobNumber","project","siteSup","prNumber","kgc","hireType","ctNumber","mrlWorkgroup","mrlSup","mrlSams","mobDate","mobMethod","shift","demobDate","demobMethod","depart","needFlights","needAccom","cc","assignedTo"].forEach(function(k){if(r[k]!==undefined)base[k]=r[k];});
         var doc=Object.assign(base,np,{ref:ref,status:"new",createdAt:now,updatedAt:now,createdBy:c.createdBy||"",actionedDate:todayISO(),acceptedAt:now,acceptedBy:by,changedFields:["personnelName"],travelDetails:"",dasDate:"",medicalDate:"",inductionDue:"",notes:c.note||"",
           checklist:{flights:"Pending",accom:"No"},
           history:[{at:now,by:by,text:"Added to job "+(r.jobNumber||"")+" by personnel change"+who+", accepted into tracker"}]});
