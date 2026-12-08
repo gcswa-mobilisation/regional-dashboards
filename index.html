@@ -1547,12 +1547,12 @@ window.GCSStats=(function(){
   }
   var api={mob:function(el,o){if(api.allowed)mob(el,o);},bk:function(el,o){if(api.allowed)bk(el,o);},allowed:false};
   /* Stats are only shown to these people */
-  var VIEWERS=["chezarn.taylor@gcswa.com.au","laura.fallon@gcswa.com.au","emma.field@gcswa.com.au"];
+  var VIEWERS=["laura.fallon@gcswa.com.au"];
   function gate(){
     Promise.resolve(window.claude&&window.claude.use?window.claude.use("user"):null)
       .then(function(u){return Promise.resolve(u&&u.me?u.me():null).then(function(me){var ce=false;try{ce=!!(u&&u.canEdit&&u.canEdit());}catch(e){}return {me:me,ce:ce};});})
       .then(function(x){var me=x.me;
-        api.checked=true;var em=((me&&me.email)||"").toLowerCase();api.allowed=em?VIEWERS.indexOf(em)>=0:(!window.GCS_CONFIG&&x.ce);
+        api.checked=true;var em=((me&&me.email)||"").toLowerCase();api.allowed=!!em&&VIEWERS.indexOf(em)>=0;
         var db_=document.getElementById("dashStats");if(db_)db_.hidden=!api.allowed;
         var sa=document.getElementById("statsApp");
         if(api.allowed){if(sa&&!sa.hidden){if(window.__mobStats)window.__mobStats();if(window.__bkStats)window.__bkStats();}}
