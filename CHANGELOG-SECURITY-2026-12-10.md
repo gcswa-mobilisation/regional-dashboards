@@ -1,6 +1,6 @@
 # Security hardening change log: 10 December 2026
 
-**For Cheqy and her Claude.** Paste this whole file into Claude at the start of a session so it knows everything that changed and what the rules are now. The README.md in this repo has the standing development rules; this file is the record of what changed on 10 Dec 2026 and why.
+**For Chey and her Claude.** Paste this whole file into Claude at the start of a session so it knows everything that changed and what the rules are now. The README.md in this repo has the standing development rules; this file is the record of what changed on 10 Dec 2026 and why.
 
 Hardening was done by Sam (Etcher Solutions, GCS IT/safety consultant) with Claude, with James (ZOI IT, Microsoft 365 tenant admin) doing the tenant-side steps. The app still works the same way for staff. Nothing about how the data is stored changed.
 
