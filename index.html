@@ -2106,8 +2106,8 @@ function createDraft(r,text,label,btn,onDone){
       not_in_manifest:"Outlook access is turned off for this page. Allow Microsoft 365 for this page in claude.ai, then try again.",
       approval_required:"Creating a draft needs your approval. Open this page on claude.ai and choose Allow when asked.",
       blocked_by_policy:"Your organisation's settings block creating Outlook drafts from this page.",
-      capability_disabled:"Outlook drafts can't be created in this view. Open the page on claude.ai, or use Copy email text below.",
-      not_granted:"Outlook drafts can't be created in this view. Open the page on claude.ai, or use Copy email text below.",
+      capability_disabled:"Outlook drafts are turned off in this dashboard. Use the Copy and Open in Outlook buttons below.",
+      not_granted:"Outlook drafts are turned off in this dashboard. Use the Copy and Open in Outlook buttons below.",
       tool_error:(/Mail\.ReadWrite|ErrorAccessDenied|FORBIDDEN/i.test(err&&err.message||"")?"Your Microsoft 365 connector can read mail but isn't allowed to create drafts yet. A Microsoft 365 admin needs to grant it the Mail.ReadWrite permission.":"Outlook refused the draft. Check the email addresses on this request."),
       server_unavailable:"Outlook didn't respond. The draft may still have been created, so check your Drafts folder before trying again.",
       upstream_error:"Outlook didn't respond. The draft may still have been created, so check your Drafts folder before trying again."
@@ -3408,7 +3408,7 @@ function createDraft(r,text,label,btn,onDone){
     var p2=db&&canWrite?db.doc("bookings/"+r.id).update({history:(cur.history||[]).concat([{at:now,by:myName(),text:label+" drafted in Outlook"}]),updatedAt:now}).catch(function(){}):Promise.resolve();
     return p2.then(function(){if(onDone)return onDone();});
   }).catch(function(err){
-    var c=err&&err.code,fix={needs_reauth:"Your Microsoft 365 connection has expired. Reconnect it in claude.ai Settings → Connectors, then try again.",server_not_connected:"Microsoft 365 isn't connected to your Claude account. Add it in claude.ai Settings → Connectors, then try again.",not_in_manifest:"Outlook access is turned off for this page.",approval_required:"Creating a draft needs your approval. Choose Allow when asked.",capability_disabled:"Outlook drafts can't be created in this view. Open the page on claude.ai, or use the link below.",not_granted:"Outlook drafts can't be created in this view. Open the page on claude.ai, or use the link below."}[c]||"Couldn't create the draft. Check your Drafts folder, then try again or use the link below.";
+    var c=err&&err.code,fix={needs_reauth:"Your Microsoft 365 connection has expired. Reconnect it in claude.ai Settings → Connectors, then try again.",server_not_connected:"Microsoft 365 isn't connected to your Claude account. Add it in claude.ai Settings → Connectors, then try again.",not_in_manifest:"Outlook access is turned off for this page.",approval_required:"Creating a draft needs your approval. Choose Allow when asked.",capability_disabled:"Outlook drafts are turned off in this dashboard. Use the link below.",not_granted:"Outlook drafts are turned off in this dashboard. Use the link below."}[c]||"Couldn't create the draft. Check your Drafts folder, then try again or use the link below.";
     mailMsg('<b>'+esc(label)+':</b> '+esc(fix)+' <a class="btn small" style="text-decoration:none" href="'+esc(composeLink(e))+'" target="_blank" rel="noopener">Open new email in Outlook</a>');
   }).then(function(){btn.disabled=false;});
 }

@@ -6,14 +6,14 @@
 (function () {
   "use strict";
   var C = window.GCS_CONFIG;
-  var SCOPES = ["User.Read", "Sites.ReadWrite.All", "Mail.ReadWrite"];
+  var SCOPES = ["User.Read", "Sites.Selected"];
   var GRAPH = "https://graph.microsoft.com/v1.0";
   var POLL_MS = 15000;
 
   /* ---------- sign-in ---------- */
   var app = new msal.PublicClientApplication({
     auth: { clientId: C.clientId, authority: "https://login.microsoftonline.com/" + C.tenantId, redirectUri: location.origin + location.pathname.replace(/index\.html$/, "") },
-    cache: { cacheLocation: "localStorage" }
+    cache: { cacheLocation: "sessionStorage" }
   });
   var account = null;
   function overlay(msg, err) {
@@ -243,18 +243,12 @@
     canEdit: function () { return !!account && EDITORS.indexOf((account.username || "").toLowerCase()) >= 0; }
   };
 
-  /* ---------- Outlook drafts ---------- */
+  /* ---------- Outlook drafts ----------
+     Draft creation needed the Mail.ReadWrite permission, which has been removed
+     (least privilege). The dashboard falls back to its "Copy email" and
+     "Open new email in Outlook" buttons when this rejects. */
   var mcp = {
-    callTool: function (server, tool, input) {
-      if (tool !== "outlook_create_draft") return Promise.reject({ code: "not_in_manifest" });
-      var rec = function (a) { return (a || []).map(function (x) { return { emailAddress: { address: x } }; }); };
-      return graph("POST", "/me/messages", {
-        subject: input.subject || "",
-        body: { contentType: /html/i.test(input.bodyType || "") ? "HTML" : "Text", content: input.body || "" },
-        toRecipients: rec(input.to), ccRecipients: rec(input.cc)
-      }).then(function (m) { return { payload: { webLink: m.webLink || "" } }; })
-        .catch(function (e) { if (e.code === "invalid_argument") throw { code: "not_granted" }; throw e; });
-    }
+    callTool: function () { return Promise.reject({ code: "capability_disabled" }); }
   };
 
   /* personnel list lives in SharePoint (config/personnel), not in this public website */
