@@ -1925,13 +1925,13 @@ function renderDrawer(){
       '<b>Cancel the request for '+esc(r.personnelName)+'?</b>'+
       '<div class="field" style="margin-top:10px"><label for="cReason">Reason for cancelling <span class="req">*</span></label><select id="cReason"><option value="">Select…</option><option>No longer required</option><option>Personnel unavailable</option><option>Personnel left / not proceeding</option><option>Job cancelled or postponed</option><option>Client declined / not approved</option><option>Duplicate request</option><option>Other</option></select><span class="err">Choose a reason.</span></div>'+
       '<div class="field"><label for="cDetail">Details</label><textarea id="cDetail" rows="2" placeholder="Anything the requester should know"></textarea></div>'+
-      '<label class="chk" style="margin-bottom:6px"><input type="checkbox" id="cMailReq" checked> Draft a cancellation email to the requester</label>'+
+      '<label class="chk" style="margin-bottom:6px"><input type="checkbox" id="cMailReq" checked> Prepare a cancellation email to the requester</label>'+
       '<div class="actions" style="margin-top:10px"><button class="btn danger-solid" type="button" id="cConfirm">Cancel request</button><button class="btn" type="button" id="cBack">Keep request</button></div>'+
     '</div>'+
     '<p class="sub" id="dMsg" style="margin:8px 0 0"></p></section>';
   var mailHtml='<section class="pnl p-mail"><div class="section-h">Email</div>'+
     '<div class="actions"><button class="btn primary" type="button" id="dMailTrain">Request training from Training Team</button></div>'+
-    '<p class="sub" style="margin:6px 0 0">Creates a draft to '+TRAINING_BOX+' in your Outlook Drafts folder, in the Training Team\'s request template, for you to review and send. It also marks Training / VOC as requested.</p>'+
+    '<p class="sub" style="margin:6px 0 0">Prepares an email to '+TRAINING_BOX+' in the Training Team\'s request template, for you to copy into Outlook, review and send. It also marks Training / VOC as requested.</p>'+
     '<p class="sub" id="dMailMsg" style="margin:6px 0 0"></p></section>';
   html+='</div><div class="bk-side">'+mailHtml+'<section class="pnl p-hist"><div class="section-h">History</div>'+histSum(r)+'<ul class="log">'+(r.history||[]).slice().reverse().map(function(h){return '<li><time>'+fmtStamp(h.at)+(h.by?" · "+esc(h.by):"")+'</time>'+esc(h.text)+'</li>';}).join("")+'</ul></section>'+notesHtml+'</div></div>';
   $("dBody").innerHTML=html;
@@ -2089,7 +2089,7 @@ function mailMsg(html){var m=$("dMailMsg");if(!m)return;if(mailAppend){if(mailSl
 document.addEventListener("click",function(ev){var t=ev.target.closest&&ev.target.closest("[data-fb]");if(t&&fbTexts[+t.dataset.fb]!=null){var f=fbTexts[+t.dataset.fb];copyPreview(t.dataset.pv,f[0],f[1],f[2]);}});
 function createDraft(r,text,label,btn,onDone){
   var e=parseEmail(text);
-  btn.disabled=true;mailMsg("Creating draft in Outlook…");
+  btn.disabled=true;mailMsg("Preparing email…");
   return Promise.resolve(window.claude&&window.claude.use?window.claude.use("mcp"):null).then(function(mcp){
     if(!mcp){throw {code:"capability_disabled"};}
     var input={subject:e.subject,body:e.html,bodyType:"html"};if(e.to.length)input.to=e.to;if(e.cc.length)input.cc=e.cc;
@@ -2108,8 +2108,8 @@ function createDraft(r,text,label,btn,onDone){
       not_in_manifest:"Outlook access is turned off for this page. Allow Microsoft 365 for this page in claude.ai, then try again.",
       approval_required:"Creating a draft needs your approval. Open this page on claude.ai and choose Allow when asked.",
       blocked_by_policy:"Your organisation's settings block creating Outlook drafts from this page.",
-      capability_disabled:"Outlook drafts are turned off in this dashboard. Use the Copy and Open in Outlook buttons below.",
-      not_granted:"Outlook drafts are turned off in this dashboard. Use the Copy and Open in Outlook buttons below.",
+      capability_disabled:"Email ready. Copy it, then open a new email in Outlook and paste it in.",
+      not_granted:"Email ready. Copy it, then open a new email in Outlook and paste it in.",
       tool_error:(/Mail\.ReadWrite|ErrorAccessDenied|FORBIDDEN/i.test(err&&err.message||"")?"Your Microsoft 365 connector can read mail but isn't allowed to create drafts yet. A Microsoft 365 admin needs to grant it the Mail.ReadWrite permission.":"Outlook refused the draft. Check the email addresses on this request."),
       server_unavailable:"Outlook didn't respond. The draft may still have been created, so check your Drafts folder before trying again.",
       upstream_error:"Outlook didn't respond. The draft may still have been created, so check your Drafts folder before trying again."
@@ -2397,7 +2397,7 @@ function jobMail(key){
    '<div class="field jm-wide"><label for="jmSign">Sign-off</label><textarea id="jmSign" rows="2"></textarea></div>'+
    '<div class="jm-sec"><div class="jm-st">Preview <span class="sub jm-kgchint"'+(jmRt?'':' hidden')+'>KGC Comments (yellow) can be typed straight into the table</span></div><div id="jmPrev" class="jm-prev"></div></div>'+
    '<div id="jmMsg" class="jm-msg"></div></div>'+
-   '<div class="jm-f"><button type="button" class="btn" id="jmCopy">Copy email</button><button type="button" class="btn primary" id="jmDraft">Create Outlook draft</button></div></div>';
+   '<div class="jm-f"><button type="button" class="btn" id="jmCopy">1. Copy email</button><button type="button" class="btn primary" id="jmDraft">2. Open new email in Outlook</button></div></div>';
   document.body.appendChild(p);
   p.querySelector("#jmSubj").value="Personnel – Job "+(f.jobNumber||"")+(where?" – "+where:"")+(f.project?" ("+f.project+")":"");
   p.querySelector("#jmIntro").value="Hi,\n\nPlease see below the GCS personnel for job "+(f.jobNumber||"")+(where?" at "+where:"")+".";
@@ -2418,7 +2418,7 @@ function jobMail(key){
     else if(t.id==="jmAllChk"){jmAll=t.checked;}
     jmRender();});
   p.querySelector("#jmCopy").addEventListener("click",function(){var e=jmBuild();copyRich(e.rich,e.body,"Email copied with the table. Paste it into a new email (Ctrl+V).");});
-  p.querySelector("#jmDraft").addEventListener("click",function(){jmDraft(this);});
+  p.querySelector("#jmDraft").addEventListener("click",function(){var e=jmBuild();if(!e||!e.list.length)return;window.open(composeLink(e),"_blank","noopener");var m=$("jmMsg");if(m)m.textContent="In Outlook, select the message body (Ctrl+A) and paste (Ctrl+V) the copied email.";});
   p.querySelector("#jmRtSave").addEventListener("click",function(){jmRtSave(false);});
   p.addEventListener("focusout",function(ev){if(ev.target.dataset&&ev.target.dataset.kgc)jmPrev();});
   jmColBox();
@@ -2484,7 +2484,7 @@ function renderHold(){
           '<tr class="decline-row" data-for="'+esc(r.id)+'" hidden><td colspan="8"><div class="decline-box"><b>Decline '+esc(r.personnelName)+'?</b>'+
           '<select class="dc-reason"><option value="">Reason…</option><option>Not enough information</option><option>Personnel unavailable</option><option>Job not confirmed</option><option>Duplicate request</option><option>Not handled by Mobilisation Team</option><option>Other</option></select>'+
           '<input class="dc-detail" placeholder="Details for the requester">'+
-          '<label class="chk"><input type="checkbox" class="dc-mail" checked> Draft an email to the requester</label>'+
+          '<label class="chk"><input type="checkbox" class="dc-mail" checked> Prepare an email to the requester</label>'+
           '<button type="button" class="btn small danger-solid" data-decline-go="'+esc(r.id)+'">Decline</button><button type="button" class="btn small" data-decline-x="'+esc(r.id)+'">Keep</button><span class="err dc-err">Choose a reason.</span></div></td></tr>';
       }).join("")+'</tbody></table></div></section>';
   }).join("");
@@ -3174,7 +3174,7 @@ function renderHold(){
       '<div class="tablewrap"><table class="hold-t"><tbody>'+lines+(r.notes?'<tr><td><span class="bt bt-o">Notes</span></td><td>'+esc(r.notes)+'</td></tr>':'')+'</tbody></table></div>'+
       '<div class="decline-box" data-dfor="'+esc(r.id)+'" hidden><b>Decline '+esc(r.ref)+'?</b>'+
       '<select class="dc-reason"><option value="">Reason…</option><option>Not enough information</option><option>Dates not confirmed</option><option>Duplicate request</option><option>Already booked</option><option>Not handled by Mobilisation Team</option><option>Other</option></select>'+
-      '<input class="dc-detail" placeholder="Details for the planner"><label class="chk"><input type="checkbox" class="dc-mail" checked> Draft an email to the planner</label>'+
+      '<input class="dc-detail" placeholder="Details for the planner"><label class="chk"><input type="checkbox" class="dc-mail" checked> Prepare an email to the planner</label>'+
       '<button type="button" class="btn small danger-solid" data-hdgo="'+esc(r.id)+'">Decline</button><button type="button" class="btn small" data-hdx="'+esc(r.id)+'">Keep</button><span class="err dc-err">Choose a reason.</span></div></section>';
   }).join("");
   box.querySelectorAll("[data-hview]").forEach(function(x){x.addEventListener("click",function(){openDrawer(x.dataset.hview);});});
@@ -3302,7 +3302,7 @@ function renderDrawer(){
     '<div id="bkCancelBox" class="cancel-box" hidden><b>Cancel '+esc(r.ref)+'?</b>'+
       '<div class="field" style="margin-top:10px"><label for="bkCReason">Reason <span class="req">*</span></label><select id="bkCReason"><option value="">Select…</option><option>No longer required</option><option>Job cancelled or postponed</option><option>Personnel changed</option><option>Dates changed – new request submitted</option><option>Duplicate request</option><option>Other</option></select><span class="err">Choose a reason.</span></div>'+
       '<div class="field"><label for="bkCDetail">Details</label><textarea id="bkCDetail" rows="2"></textarea></div>'+
-      '<label class="chk"><input type="checkbox" id="bkCMail" checked> Draft a cancellation email to the requester</label>'+
+      '<label class="chk"><input type="checkbox" id="bkCMail" checked> Prepare a cancellation email to the requester</label>'+
       '<p class="sub">Remember to cancel anything already booked with suppliers.</p>'+
       '<div class="actions" style="margin-top:10px"><button class="btn danger-solid" type="button" id="bkCConfirm">Cancel request</button><button class="btn" type="button" id="bkCBack">Keep request</button></div></div>'+
     '<p class="sub" id="bkDMsg" style="margin:8px 0 0"></p></div>'+
@@ -3397,7 +3397,7 @@ var mailState={id:null,html:""};
 function mailMsg(html){var m=$("bkMailMsg");if(!m)return;m.innerHTML=html;mailState={id:openId,html:html};}
 function composeLink(e){var q=["to="+encodeURIComponent(e.to.join(";")),"subject="+encodeURIComponent(e.subject),"body="+encodeURIComponent(e.body)];if(e.cc.length)q.splice(1,0,"cc="+encodeURIComponent(e.cc.join(";")));return "https://outlook.office.com/mail/deeplink/compose?"+q.join("&");}
 function createDraft(r,text,label,btn,onDone){
-  var e=parseEmail(text);btn.disabled=true;mailMsg("Creating draft in Outlook…");
+  var e=parseEmail(text);btn.disabled=true;mailMsg("Preparing email…");
   return Promise.resolve(window.claude&&window.claude.use?window.claude.use("mcp"):null).then(function(mcp){
     if(!mcp)throw {code:"capability_disabled"};
     var input={subject:e.subject,body:e.html,bodyType:"html"};if(e.to.length)input.to=e.to;if(e.cc.length)input.cc=e.cc;
@@ -3410,7 +3410,7 @@ function createDraft(r,text,label,btn,onDone){
     var p2=db&&canWrite?db.doc("bookings/"+r.id).update({history:(cur.history||[]).concat([{at:now,by:myName(),text:label+" drafted in Outlook"}]),updatedAt:now}).catch(function(){}):Promise.resolve();
     return p2.then(function(){if(onDone)return onDone();});
   }).catch(function(err){
-    var c=err&&err.code,fix={needs_reauth:"Your Microsoft 365 connection has expired. Reconnect it in claude.ai Settings → Connectors, then try again.",server_not_connected:"Microsoft 365 isn't connected to your Claude account. Add it in claude.ai Settings → Connectors, then try again.",not_in_manifest:"Outlook access is turned off for this page.",approval_required:"Creating a draft needs your approval. Choose Allow when asked.",capability_disabled:"Outlook drafts are turned off in this dashboard. Use the link below.",not_granted:"Outlook drafts are turned off in this dashboard. Use the link below."}[c]||"Couldn't create the draft. Check your Drafts folder, then try again or use the link below.";
+    var c=err&&err.code,fix={needs_reauth:"Your Microsoft 365 connection has expired. Reconnect it in claude.ai Settings → Connectors, then try again.",server_not_connected:"Microsoft 365 isn't connected to your Claude account. Add it in claude.ai Settings → Connectors, then try again.",not_in_manifest:"Outlook access is turned off for this page.",approval_required:"Creating a draft needs your approval. Choose Allow when asked.",capability_disabled:"Email ready. Open it in Outlook with the link below.",not_granted:"Email ready. Open it in Outlook with the link below."}[c]||"Couldn't create the draft. Check your Drafts folder, then try again or use the link below.";
     mailMsg('<b>'+esc(label)+':</b> '+esc(fix)+' <a class="btn small" style="text-decoration:none" href="'+esc(composeLink(e))+'" target="_blank" rel="noopener">Open new email in Outlook</a>');
   }).then(function(){btn.disabled=false;});
 }
