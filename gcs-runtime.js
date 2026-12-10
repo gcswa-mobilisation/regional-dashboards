@@ -11,6 +11,12 @@
   var POLL_MS = 15000;
 
   /* ---------- sign-in ---------- */
+  /* Clear sign-in tokens left in localStorage by the previous version (now sessionStorage). */
+  try {
+    Object.keys(localStorage).forEach(function (k) {
+      if (/msal|login\.windows\.net|login\.microsoftonline\.com/i.test(k)) localStorage.removeItem(k);
+    });
+  } catch (e) {}
   var app = new msal.PublicClientApplication({
     auth: { clientId: C.clientId, authority: "https://login.microsoftonline.com/" + C.tenantId, redirectUri: location.origin + location.pathname.replace(/index\.html$/, "") },
     cache: { cacheLocation: "sessionStorage" }
