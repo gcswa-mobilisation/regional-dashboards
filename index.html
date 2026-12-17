@@ -1712,7 +1712,7 @@ function renderSummary(){
     else{tileFilter="";$("fStatus").value="";}
     render();});});
 }
-var ASSIGNEES=["Emma","Caitlin & Renee","Rhi & Megan","Alyssa"];
+var ASSIGNEES=["Cindy/Rose","Rikki/Yaz","Koby","Mary","Rhi/Renee","Caitlin/Megan","Emma"];
 function renderAssignees(){
   var sel=$("fAssignee"),cur=sel.value,names={};ASSIGNEES.forEach(function(n){names[n]=1;});
   requests.forEach(function(r){if(r.assignedTo)names[r.assignedTo]=1;});
@@ -3086,7 +3086,7 @@ var STATUSES=[{k:"new",l:"New",c:"bs-new"},{k:"info",l:"Info needed",c:"bs-info"
 var CLOSED={done:1,cancel:1};
 var TYPES=[{k:"flights",l:"Flights",s:"fl"},{k:"accom",l:"Accommodation",s:"ac"},{k:"vehicle",l:"Vehicles",s:"ve"}];
 var BSTAT=["Not started","Requested","Change needed","Booked","Not needed","Cancelled"];
-var ASSIGNEES=["Emma","Caitlin & Renee","Rhi & Megan","Alyssa"];
+var ASSIGNEES=["Cindy/Rose","Rikki/Yaz","Koby","Mary","Rhi/Renee","Caitlin/Megan","Emma","Alyssa"];
 var PLANNING="onboarding@gcswa.com.au";
 var TEAM_MAIL={"Regional Mobilisation Team":"onboarding@gcswa.com.au","Regional Planning Team":"planning@gcswa.com.au","Metro Planning Team":"bookings@gcswa.com.au","SW Planning Team":"swplanning@gcswa.com.au","Training Team":"training@gcswa.com.au"};
 var db=null,user=null,myId=null,canWrite=true,rows=[],openId=null,tileFilter="",loaded=false,editingId=null,varMode=false,bvars=[],bvCur=null,bkHoldSub="new";
