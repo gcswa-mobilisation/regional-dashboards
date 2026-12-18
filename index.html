@@ -1968,7 +1968,7 @@ function cancelRequest(r,btn){
 function reinstate(r,btn){
   var now=Date.now(),back=r.prevStatus&&r.prevStatus!=="cancel"?r.prevStatus:"new";
   btn.disabled=true;
-  write(function(){return db.doc("requests/"+r.id).update({status:back,updatedAt:now,history:(r.history||[]).concat([{at:now,by:myName(),text:"Reinstated (Cancelled → "+st(back).l+")"}])});})
+  write(function(){return db.doc("requests/"+r.id).update({status:back,jobCancelled:false,updatedAt:now,history:(r.history||[]).concat([{at:now,by:myName(),text:"Reinstated (Cancelled → "+st(back).l+")"}])});})
     .then(function(){toast(r.personnelName+" reinstated");}).catch(function(e){var m=$("dMsg");if(m)m.textContent=writeErr(e);btn.disabled=false;});
 }
 function hi(r){return "Hi "+((r.requesterName||"").split(" ")[0]||"there")+",";}
