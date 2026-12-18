@@ -1067,7 +1067,7 @@ tr.grp .pr-chip:hover{background:#fff}
     <div id="jcEditor" hidden>
       <div class="jc-card jc-job"><div class="jc-top"><div id="jcHead"></div><button type="button" class="btn small" id="jcBack">← Pick a different job</button></div></div>
       <div class="jc-card jc-details"><h3>Job details <span class="sub">changes here apply to everyone on the job, and update each person's row below</span></h3><div class="row chg-grid" id="jcFields"></div></div>
-      <div class="jc-card jc-people"><h3>People on this job <span class="sub">change anyone's details individually; edited cells are highlighted</span></h3><div class="tablewrap"><table class="hold-t"><thead><tr><th>Name</th><th>Role</th><th>Crane</th><th>Mob date</th><th>Mob method</th><th>Demob date</th><th>Demob method</th><th>Person</th></tr></thead><tbody id="jcPeople"></tbody></table></div>
+      <div class="jc-card jc-people"><h3>People on this job <span class="sub">change anyone's details individually; edited cells are highlighted</span></h3><div class="tablewrap"><table class="hold-t"><thead><tr><th>Name</th><th>Role</th><th>Crane</th><th>Mob date</th><th>Mob method</th><th>Demob date</th><th>Demob method</th><th>Shift</th><th>Person</th></tr></thead><tbody id="jcPeople"></tbody></table></div>
         <div id="jcAdds"></div><button type="button" class="btn small" id="jcAddBtn" style="margin-top:10px">+ Add a person to this job</button></div>
       <div class="jc-card jc-reason"><h3>Notes <span class="sub">optional – anything the Mobilisation Team should know</span></h3><div class="field"><label for="jcNote">Notes</label><textarea id="jcNote" rows="2" placeholder="e.g. Client pushed the shutdown back two days and needs an extra rigger"></textarea></div>
         <div class="actions"><button type="button" class="btn primary" id="jcSend">Send changes for approval</button><span class="sub" id="jcMsg" style="color:var(--crit)"></span></div></div>
@@ -1759,7 +1759,7 @@ function groups(list){
 var SECS=[{k:"job",l:"Job Details"},{k:"travel",l:"Travel Information"},{k:"comp",l:"Compliance"},{k:"notes",l:"Notes"},{k:"asg",l:"Assigned"}];
 var COLS=[
  {s:"job",l:"Comms Rcvd"},{s:"job",l:"Comms Actioned"},{s:"job",l:"Client"},{s:"job",l:"Site"},{s:"job",l:"Job #"},{s:"job",l:"First Name"},{s:"job",l:"Last Name"},{s:"job",l:"Role"},{s:"job",l:"Crane Tonnage"},{s:"job",l:"Job Status"},
- {s:"travel",l:"Mob Date"},{s:"travel",l:"Mob Method"},{s:"travel",l:"Demob Date"},{s:"travel",l:"Demob Method"},{s:"travel",l:"Travel Received"},{s:"travel",l:"Humanz Travel"},
+ {s:"travel",l:"Mob Date"},{s:"travel",l:"Mob Method"},{s:"travel",l:"Demob Date"},{s:"travel",l:"Demob Method"},{s:"travel",l:"Shift"},{s:"travel",l:"Travel Received"},{s:"travel",l:"Humanz Travel"},
  {s:"comp",l:"DAS"},{s:"comp",l:"Medical"},{s:"comp",l:"MP Sent"},{s:"comp",l:"Inductions"},{s:"comp",l:"Site Access"},{s:"comp",l:"Training / VOC"},
  {s:"notes",l:"Notes"},{s:"asg",l:"Assigned"}];
 COLS.forEach(function(c,i){c.first=i===0||COLS[i-1].s!==c.s;});
@@ -1771,16 +1771,17 @@ function noteLines(r){
   var out=[],base=String(r.notes||"").replace(/^SAMPLE from bookings tracker \([^)]*\)\.\s*/,"").trim();
   if(base)base.split(/\r?\n/).forEach(function(l){if(l.trim())out.push({d:"",t:l.trim()});});
   (r.history||[]).forEach(function(x){if(/^Note: /.test(x.text||"")){var d=new Date(x.at);out.push({d:("0"+d.getDate()).slice(-2)+"/"+("0"+(d.getMonth()+1)).slice(-2),by:x.by||"",t:x.text.slice(6)});}});
+  if(r.jobCancelled&&!CLOSED[r.status])out.push({d:"",t:"CANCEL"+(r.jobCancelReason?" – "+r.jobCancelReason:" – job cancelled"),c:1});
   return out;
 }
 function dShort(iso){if(!iso)return "";var p=iso.split("-");return p[2]+"/"+p[1];}
 function stampISO(ms){if(!ms)return "";var d=new Date(ms);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10);}
 function ckCell(r,k,extra){var c=CHECKS.filter(function(x){return x.k===k;})[0],v=chkVal(r,c);return ['c '+xlCls(c,v),esc(v)+(extra?" "+esc(extra):"")];}
 function xlCls(c,v){if(/^(Not started|Not sent|Not checked)$/.test(v))return "x-o";if(/^(Not needed|N\/A|No)$/.test(v))return "x-n";if(c.ok.indexOf(v)>=0)return "x-g";if(v==="Needed")return "x-r";return "x-a";}
-var HLCOL={client:[2],site:[3],jobNumber:[4],personnelName:[5,6],role:[7],tonnage:[8],mobDate:[10],mobMethod:[11],demobDate:[12],demobMethod:[13]};
+var HLCOL={client:[2],site:[3],jobNumber:[4],personnelName:[5,6],role:[7],tonnage:[8],mobDate:[10],mobMethod:[11],demobDate:[12],demobMethod:[13],shift:[14]};
 function hlCols(r){var o={};(r.changedFields||[]).forEach(function(k){(HLCOL[k==="*"?"personnelName":k]||[9]).forEach(function(i){o[i]=1;});});return o;}
 function hlLabels(keys){var L={personnelName:"Name",client:"Client",jobNumber:"Job number"};return (keys||[]).filter(function(k){return k!=="*";}).map(function(k){var f=CJL.concat(PERSF).filter(function(x){return x[0]===k;})[0];return L[k]||(f?f[1]:k);}).filter(function(v,i,a){return a.indexOf(v)===i;}).join(", ");}
-function rowCls(r){if(r.status==="cancel")return "r-grey";if(r.status==="mob"||r.status==="done")return "r-green";if(r.status==="info"||urgency(r)==="over")return "r-red";if(r.status==="new")return "r-blue";return "";}
+function rowCls(r){if(r.status==="cancel")return "r-grey";if(r.jobCancelled&&!CLOSED[r.status])return "r-red";if(r.status==="mob"||r.status==="done")return "r-green";if(r.status==="info"||urgency(r)==="over")return "r-red";if(r.status==="new")return "r-blue";return "";}
 function mobCls(r){if(QUIET[r.status])return "";var d=daysUntil(r.mobDate);if(d===null||d<0)return "";if(d<=1)return "m-pink";if(d===2)return "m-purple";return "";}
 function render(){
   if(!$("thead").children.length)secHead();
@@ -1813,13 +1814,13 @@ function render(){
         ['c',esc(r.role||"")+(r.employer&&!/^Direct/.test(r.employer)?' <span class="sub">· '+esc(r.employer.replace(/^[^-]*-\s*/,""))+'</span>':'')],
         ['c',esc(r.tonnage||"")],
         ['c','<b>'+esc(r.status==="new"?"New":s.l)+'</b>'+(pendingFor(r).length?' <span class="pend-tag" title="'+esc(pendingFor(r).map(chgSummary).join("; "))+'">Change pending</span>':'')],
-        ['c '+mobCls(r),esc(dShort(r.mobDate))+esc(dueNote)],['c',esc(r.mobMethod||"")],['c',esc(dShort(r.demobDate))],['c',esc(r.demobMethod||"")],
+        ['c '+mobCls(r),esc(dShort(r.mobDate))+esc(dueNote)],['c',esc(r.mobMethod||"")],['c',esc(dShort(r.demobDate))],['c',esc(r.demobMethod||"")],['c',esc(r.shift||"")],
         ckCell(r,"flights"),ckCell(r,"accom"),
         ckCell(r,"das",r.dasDate&&chkVal(r,CHECKS[0])==="Booked"?dShort(r.dasDate):""),
         ckCell(r,"medical",r.medicalDate&&chkVal(r,CHECKS[1])==="Booked"?dShort(r.medicalDate):""),ckCell(r,"mobPack"),
         ckCell(r,"inductions",r.inductionDue&&chkVal(r,CHECKS[3])!=="Complete"&&chkVal(r,CHECKS[3])!=="N/A"?"due "+dShort(r.inductionDue):""),
         ckCell(r,"siteAccess"),ckCell(r,"training"),
-        ['c note-all',notes.map(function(n){return '<div class="nl">'+(n.d?'<span class="nd">'+esc(n.d)+'</span> ':'')+esc(n.t)+'</div>';}).join("")],
+        ['c note-all',notes.map(function(n){return '<div class="nl">'+(n.d?'<span class="nd">'+esc(n.d)+'</span> ':'')+(n.c?'<b>'+esc(n.t)+'</b>':esc(n.t))+'</div>';}).join("")],
         ['c',r.assignedTo?'<span class="who-chip"><span class="av">'+esc(initials(r.assignedTo))+'</span>'+esc(r.assignedTo)+'</span>':'<span class="sub">Unassigned</span>']
       ];
       var HL=hlCols(r),all=(r.changedFields||[]).indexOf("*")>=0;
@@ -2623,8 +2624,8 @@ function applyChange(c,btn){
   var p=Promise.resolve();
   if(c.type==="job"&&c.kind==="cancel"){
     (c.targetIds||[]).forEach(function(id){p=p.then(function(){var r=requests.find(function(x){return x.id===id;});if(!r||CLOSED[r.status])return;
-      return write(function(){return db.doc("requests/"+id).update({status:"cancel",prevStatus:r.status,cancelReason:"Job cancelled (variation request)",cancelDetail:c.note||"",cancelledAt:now,cancelledBy:by,updatedAt:now,
-        history:(r.history||[]).concat([{at:now,by:by,text:"Job cancellation accepted"+who+(c.note?": "+c.note:"")}])});});});});
+      return write(function(){return db.doc("requests/"+id).update({jobCancelled:true,jobCancelReason:c.note||"",jobCancelledAt:now,jobCancelledBy:by,updatedAt:now,
+        history:(r.history||[]).concat([{at:now,by:by,text:"Job cancellation accepted"+who+(c.note?": "+c.note:"")+". Marked CANCEL in the tracker until the line is closed."}])});});});});
   }else if(c.type==="job"){
     (c.targetIds||[]).forEach(function(id){p=p.then(function(){var r=requests.find(function(x){return x.id===id;});if(!r||CLOSED[r.status])return;
       var ch={updatedAt:now};Object.keys(c.fields).forEach(function(k){ch[k]=c.fields[k].to;});
@@ -2697,14 +2698,14 @@ function jcOpen(key){
     (pend.length?'<div class="chg-pending" style="margin:8px 0 0"><b>Already waiting for the Mobilisation Team:</b>'+pend.map(function(c){return '<div>'+esc(chgSummary(c))+'</div>';}).join("")+'</div>':'');
   $("jcFields").innerHTML=CJF.map(function(x){var v=f[x[0]]||"",differ=G.items.some(function(r){return (r[x[0]]||"")!==v;});
     return '<div class="field"><label for="jc_'+x[0]+'">'+esc(x[1])+'</label>'+(x[2]==="sel"?'<select id="jc_'+x[0]+'" data-orig="'+esc(v)+'">'+optList(x[0],v)+'</select>':'<input id="jc_'+x[0]+'" data-orig="'+esc(v)+'" type="'+(x[2]==="date"?"date":"text")+'" value="'+esc(v)+'">')+(differ?'<span class="hint">Differs between people – a change here sets it for everyone</span>':'')+'</div>';}).join("");
-  var PF=[["role","text"],["tonnage","text"],["mobDate","date"],["mobMethod","sel"],["demobDate","date"],["demobMethod","sel"]];
+  var PF=[["role","text"],["tonnage","text"],["mobDate","date"],["mobMethod","sel"],["demobDate","date"],["demobMethod","sel"],["shift","sel"]];
   $("jcPeople").innerHTML=G.items.map(function(r){
     return '<tr data-id="'+esc(r.id)+'"><td><b>'+esc(r.personnelName)+'</b>'+(r.employer?'<div class="sub">'+esc(r.employer.replace(/^Direct - /,""))+'</div>':'')+'</td>'+
       PF.map(function(x){var v=r[x[0]]||"";return '<td>'+(x[1]==="sel"?'<select class="jp" data-k="'+x[0]+'" data-orig="'+esc(v)+'">'+optList(x[0],v)+'</select>':'<input class="jp" data-k="'+x[0]+'" data-orig="'+esc(v)+'" type="'+(x[1]==="date"?"date":"text")+'" value="'+esc(v)+'"'+(x[0]==="role"?' list="roles"':x[0]==="tonnage"?' list="tonnages"':'')+'>')+'</td>';}).join("")+
       '<td><select class="jc-act"><option value="">Keep</option><option value="swap">Replace with someone else (adds a new line)</option><option value="remove">Remove from job</option></select>'+
       '<div class="jc-swap" hidden><input class="jc-sname" list="personnelList" placeholder="New person *"><input class="jc-srole" list="roles" placeholder="Role *"><input class="jc-ston" list="tonnages" placeholder="Crane tonnage"></div></td></tr>';}).join("");
   $("jcPeople").querySelectorAll("tr").forEach(function(tr){tr.querySelectorAll(".jp").forEach(function(i){i.addEventListener("input",function(){i.classList.toggle("jp-ch",i.value!==(i.dataset.orig||""));});i.addEventListener("change",function(){i.classList.toggle("jp-ch",i.value!==(i.dataset.orig||""));});});});
-  ["mobDate","mobMethod","demobDate","demobMethod"].forEach(function(k){var jf=$("jc_"+k);if(!jf)return;var prev=jf.value;jf.addEventListener("change",function(){var nv=jf.value;$("jcPeople").querySelectorAll('.jp[data-k="'+k+'"]').forEach(function(i){if(i.value===prev){i.value=nv;i.classList.toggle("jp-ch",nv!==(i.dataset.orig||""));}});prev=nv;});});
+  ["mobDate","mobMethod","demobDate","demobMethod","shift"].forEach(function(k){var jf=$("jc_"+k);if(!jf)return;var prev=jf.value;jf.addEventListener("change",function(){var nv=jf.value;$("jcPeople").querySelectorAll('.jp[data-k="'+k+'"]').forEach(function(i){if(i.value===prev){i.value=nv;i.classList.toggle("jp-ch",nv!==(i.dataset.orig||""));}});prev=nv;});});
   $("jcPeople").querySelectorAll(".jc-act").forEach(function(s){s.addEventListener("change",function(){s.parentNode.querySelector(".jc-swap").hidden=s.value!=="swap";});});
   $("jcPeople").querySelectorAll(".jc-sname").forEach(function(i){i.addEventListener("change",function(){var p=PIDX[i.value.trim().toLowerCase()],role=i.parentNode.querySelector(".jc-srole");if(p&&!role.value)role.value=(p.t||"").replace(/^\[[^\]]*\]\s*/,"");});});
   $("jcAdds").innerHTML="";$("jcNote").value="";$("jcMsg").textContent="";
